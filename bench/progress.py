@@ -13,7 +13,7 @@ import sys
 HERE = pathlib.Path(__file__).parent
 LOG = pathlib.Path(sys.argv[1])
 LONG = 6  # the 60-second clip counts as about six short ones
-TOOLS = [("remotion", "Remotion", "clips", 12, "clip"), ("cycles", "Blender Cycles", "scenes", 6, "scene"), ("eevee", "Blender EEVEE", "scenes", 6, "scene")]
+TOOLS = [("remotion", "Remotion", "clips", 12, "clip"), ("eevee", "Blender EEVEE", "scenes", 6, "scene"), ("cycles", "Blender Cycles", "scenes", 6, "scene")]
 
 
 def status():
@@ -34,7 +34,7 @@ def status():
         weight = lambda names: sum(LONG if key == "remotion" and n.startswith("12") else 1 for n in names)
         whole = total + (LONG - 1 if key == "remotion" else 0)
         passed = any(n in began for n in order[i + 1 :])
-        state = "waiting" if key not in began else "done" if len(done) == total else "stopped" if passed else "running"
+        state = "done" if len(done) == total else "waiting" if key not in began else "stopped" if passed else "running"
         left = None
         if state == "running" and done:
             saved = datetime.datetime.fromtimestamp(path.stat().st_mtime)
@@ -66,7 +66,7 @@ async function tick(){try{
  box.replaceChildren();
  for(const r of d.rows){const s=add(box,"section",r.state),t=add(s,"div","top");add(t,"span","",r.label);add(t,"span","",`${r.done} of ${r.total}`);
   const b=add(s,"div","track");b.setAttribute("role","progressbar");b.setAttribute("aria-label",r.label);b.setAttribute("aria-valuenow",Math.round(r.share*100));add(b,"div","fill").style.width=r.share*100+"%";
-  let m={waiting:"Waiting for its turn",done:"Done",stopped:"Stopped early: tell Claude in the chat"}[r.state];
+  let m={waiting:"On hold: it was running when the PC froze",done:"Done",stopped:"Stopped early: tell Claude in the chat"}[r.state];
   if(r.state=="running")m=r.left==null?`Working on the first ${r.unit}, no time estimate yet`:r.left<20?`Taking longer than the average ${r.unit}`:`${mins(r.left)} left (estimate)`;
   if(r.last)m+=` · last: ${r.last[0]}, ${r.last[1].toFixed(1)} s`;add(s,"p","",m)}
  document.getElementById("foot").textContent=`Updated ${d.time}, refreshes every 5 seconds. vork crashed earlier and will be retried at the end.`;

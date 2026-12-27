@@ -35,9 +35,11 @@ def main():
     for scene in SCENES:
         if scene in results["scenes"]:
             continue
+        cool()
         _, _, reference = render(scene, 1024, "--frames", FRAMES)
         errors, samples = {}, None
         for n in (1, 2, 4, 8, 16, 32, 64, 128, 256, 512):
+            cool()
             _, _, pictures = render(scene, n, "--frames", FRAMES)
             pairs = [str(p) for a, b in zip(reference, pictures) for p in (a, b)]
             out = subprocess.run([str(FLIP), *pairs], capture_output=True, text=True, check=True).stdout.split()
