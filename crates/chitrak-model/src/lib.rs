@@ -119,6 +119,18 @@ pub struct Material {
     pub cover: Cover,
     pub both_sides: bool,
     pub unlit: bool,
+    /// A clear varnish over the material.
+    pub coat: f32,
+    pub coat_rough: f32,
+    pub coat_picture: Option<Texture>,
+    pub coat_rough_picture: Option<Texture>,
+    pub coat_normal_picture: Option<Texture>,
+    pub coat_normal_scale: f32,
+    /// The soft shine of cloth.
+    pub sheen: [f32; 3],
+    pub sheen_rough: f32,
+    pub sheen_picture: Option<Texture>,
+    pub sheen_rough_picture: Option<Texture>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

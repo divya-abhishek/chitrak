@@ -498,3 +498,46 @@ fn paint(c: &mut RenderContext, p: &usvg::Paint, opacity: f32, t: Affine) {
 fn color(c: usvg::Color, opacity: f32) -> AlphaColor<Srgb> {
     AlphaColor::from_rgba8(c.red, c.green, c.blue, 255).multiply_alpha(opacity)
 }
+
+/// A PNG or JPEG file as red, green, blue and opacity, not premultiplied.
+pub fn pixels(data: &[u8], room: &mut u64) -> Result<([u32; 2], Vec<u8>), Problem> {
+    if data.starts_with(&[0xFF, 0xD8]) {
+        let photo = jpeg(data, room)?;
+        let size = [photo.width().into(), photo.height().into()];
+        return Ok((size, photo.data_as_u8_slice().to_vec()));
+    }
+    if !data.starts_with(b"\x89PNG") {
+        return Err((
+            "is not a PNG or JPEG file".into(),
+            "Save the picture as PNG or JPEG".into(),
+        ));
+    }
+    let mut decoder = png::Decoder::new(Cursor::new(data));
+    decoder.set_transformations(png::Transformations::normalize_to_color8());
+    let info = decoder.read_header_info().map_err(unusable)?;
+    let size = [info.width, info.height];
+    reserve(size[0], size[1], room)?;
+    let mut reader = decoder.read_info().map_err(unusable)?;
+    let bytes = reader
+        .output_buffer_size()
+        .ok_or_else(|| unusable("it is too large"))?;
+    let mut raw = vec![0; bytes];
+    let info = reader.next_frame(&mut raw).map_err(unusable)?;
+    raw.truncate(info.buffer_size());
+    let out: Vec<u8> = match info.color_type {
+        png::ColorType::Rgba => raw,
+        png::ColorType::Rgb => {
+            let rgb = raw.as_chunks::<3>().0;
+            rgb.iter().flat_map(|[r, g, b]| [*r, *g, *b, 255]).collect()
+        }
+        png::ColorType::GrayscaleAlpha => {
+            let grey = raw.as_chunks::<2>().0;
+            grey.iter().flat_map(|[v, a]| [*v, *v, *v, *a]).collect()
+        }
+        _ => raw.iter().flat_map(|v| [*v, *v, *v, 255]).collect(),
+    };
+    if out.len() as u64 != u64::from(size[0]) * u64::from(size[1]) * 4 {
+        return Err(unusable("it is incomplete"));
+    }
+    Ok((size, out))
+}

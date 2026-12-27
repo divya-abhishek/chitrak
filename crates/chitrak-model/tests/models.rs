@@ -28,22 +28,8 @@ fn the_approved_models_load_and_name_what_is_missing() {
         ),
         ("AnimatedMorphCube", 1, 1, &[]),
         ("Fox", 1, 3, &[]),
-        (
-            "SheenChair",
-            4,
-            0,
-            &["KHR_materials_sheen", "KHR_materials_variants"],
-        ),
-        (
-            "ToyCar",
-            3,
-            0,
-            &[
-                "KHR_materials_clearcoat",
-                "KHR_materials_sheen",
-                "KHR_materials_transmission",
-            ],
-        ),
+        ("SheenChair", 4, 0, &["KHR_materials_variants"]),
+        ("ToyCar", 3, 0, &["KHR_materials_transmission"]),
         ("WaterBottle", 1, 0, &[]),
         ("hall", 9, 0, &[]),
     ] {
@@ -350,4 +336,24 @@ fn vertex_data_with_an_unknown_name_is_named_and_left_out() {
     json["animations"][0]["channels"][0]["target"]["path"] = "sparkle".into();
     let model = open(json.to_string().as_bytes()).unwrap();
     assert_eq!(model.missing, ["animation of an unknown property"]);
+}
+
+#[test]
+fn varnish_and_cloth_are_read() {
+    let load = |name: &str| {
+        let file = format!(
+            "{}/../../suites/assets/models/{name}.glb",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let data = std::fs::read(file).unwrap();
+        Model::new(&data, &|_| Err("no".into()), &mut (2 << 30)).unwrap()
+    };
+    let car = load("ToyCar").materials;
+    assert!(car.iter().any(|m| m.coat == 1.0) && car.iter().any(|m| m.sheen[0] > 0.0));
+    let chair = load("SheenChair").materials;
+    assert!(
+        chair
+            .iter()
+            .any(|m| m.sheen[0] > 0.0 && m.sheen_rough > 0.0 && m.coat == 0.0)
+    );
 }

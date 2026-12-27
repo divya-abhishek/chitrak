@@ -5,6 +5,7 @@ use std::path::{Component, Path, PathBuf};
 
 use chitrak_draw::Artist;
 use chitrak_scene::{Error, Kind, Object, Prop, Scene, Value};
+use chitrak_world::Stage;
 use vello_cpu::kurbo::BezPath;
 
 const MAX_FILE: u64 = 32 << 20;
@@ -188,12 +189,17 @@ fn around(path: &Path, data: &[u8]) -> Result<Scene, Failure> {
     Ok(scene)
 }
 
-/// Loads a scene with its fonts and pictures, ready to draw, and names every file it uses.
-pub fn open(
-    file: &Path,
-    set: &[(String, String)],
-    allow: &[PathBuf],
-) -> Result<(Artist, Vec<PathBuf>), Failure> {
+/// A scene with everything loaded, ready to draw.
+pub struct Open {
+    pub artist: Artist,
+    /// The 3D part, if there is one.
+    pub stage: Option<Stage>,
+    /// Every file the scene uses.
+    pub used: Vec<PathBuf>,
+}
+
+/// Loads a scene with its fonts, pictures and models.
+pub fn open(file: &Path, set: &[(String, String)], allow: &[PathBuf]) -> Result<Open, Failure> {
     let (scene, folders) = load(file, set, allow)?;
     let used = RefCell::new(vec![file.canonicalize().unwrap_or_default()]);
     let read = |name: &str| {
@@ -205,11 +211,24 @@ pub fn open(
         used.borrow_mut().push(path.clone());
         std::fs::read(path).map_err(|e| e.to_string())
     };
-    let artist = Artist::new(scene, &read).map_err(|errors| Failure {
-        code: SCENE_ERROR,
-        errors,
-    })?;
-    Ok((artist, used.into_inner()))
+    let stage = Stage::load(&scene, &read);
+    let artist = Artist::new(scene, &read);
+    match (artist, stage) {
+        (Ok(artist), Ok(stage)) => Ok(Open {
+            artist,
+            stage,
+            used: used.into_inner(),
+        }),
+        (artist, stage) => {
+            let mut errors = artist.err().unwrap_or_default();
+            errors.extend(stage.err().unwrap_or_default());
+            errors.sort_by_key(|e| e.line);
+            Err(Failure {
+                code: SCENE_ERROR,
+                errors,
+            })
+        }
+    }
 }
 
 fn objects(list: &[Object], folders: &Folders, report: &mut impl FnMut(usize, u8, String, String)) {

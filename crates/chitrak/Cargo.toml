@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 wgpu.workspace = true
 chitrak-draw = { path = "../chitrak-draw" }
+chitrak-world = { path = "../chitrak-world" }
 chitrak-scene = { path = "../chitrak-scene" }
 chitrak-encode = { path = "../chitrak-encode" }
 chitrak-experimental = { path = "../chitrak-experimental" }

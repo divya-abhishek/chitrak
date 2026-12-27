@@ -12,11 +12,11 @@ mod text;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use chitrak_scene::{Color, Error, Kind, Object, Paint, Prop, Scene, Stop, Value};
-use eval::{Look, Moment};
+use chitrak_scene::{Color, Error, Kind, Moment, Object, Paint, Prop, Scene, Stop, Value};
+use eval::Look;
 use parley::PositionedLayoutItem;
 use picture::Picture;
-pub use picture::svg_size;
+pub use picture::{pixels, svg_size};
 use text::{Font, Laid, Texts};
 use vello_cpu::color::HueDirection;
 use vello_cpu::kurbo::{
@@ -105,7 +105,10 @@ impl Artist {
     }
 
     /// The frame as red, green, blue and opacity, 8 bits each, not premultiplied.
-    pub fn draw(&self, frame: u32, canvas: &mut Canvas) -> Vec<u8> {
+    ///
+    /// `world` is the 3D picture of this frame in the size of the canvas,
+    /// premultiplied. Scenes without 3D need none.
+    pub fn draw(&self, frame: u32, canvas: &mut Canvas, world: Option<&[u8]>) -> Vec<u8> {
         let [w, h] = [canvas.context.width(), canvas.context.height()];
         let scale = Affine::scale_non_uniform(
             f64::from(w) / f64::from(self.scene.size[0]),
@@ -117,12 +120,46 @@ impl Artist {
         c.fill_rect(&Rect::new(0.0, 0.0, w.into(), h.into()));
         let time = Moment::of_frame(frame, self.scene.fps);
         for o in &self.scene.objects {
-            self.object(canvas, o, time, scale);
+            if o.kind == Kind::World {
+                self.world(canvas, o, time, world);
+            } else {
+                self.object(canvas, o, time, scale);
+            }
         }
         canvas.context.flush();
         let mut pixels = Pixmap::new(w, h);
         canvas.context.render(&mut pixels, &mut canvas.resources);
         pixels.take_rgba8(ImageAlphaType::Alpha)
+    }
+
+    /// Whether anything 3D can be seen in this frame.
+    pub fn shows_world(&self, frame: u32) -> bool {
+        let time = Moment::of_frame(frame, self.scene.fps);
+        let mut worlds = self.scene.objects.iter().filter(|o| o.kind == Kind::World);
+        worlds.any(|o| {
+            shown(o, time).is_some_and(|t| self.look(o, t).number(Prop::Opacity, 1.0) > 0.0)
+        })
+    }
+
+    /// Lays the finished 3D picture over what is already drawn, pixel on pixel.
+    fn world(&self, canvas: &mut Canvas, o: &Object, time: Moment, picture: Option<&[u8]>) {
+        let [w, h] = [canvas.context.width(), canvas.context.height()];
+        let mut photo = Pixmap::new(w, h);
+        let Some(picture) = picture.filter(|p| p.len() == photo.data_as_u8_slice().len()) else {
+            return;
+        };
+        let Some(time) = shown(o, time) else { return };
+        let opacity = self.look(o, time).number(Prop::Opacity, 1.0) as f32;
+        photo.data_as_u8_slice_mut().copy_from_slice(picture);
+        let c = &mut canvas.context;
+        c.push_layer(None, None, Some(opacity), None, None);
+        c.set_transform(Affine::IDENTITY);
+        c.set_paint(ImageBrush {
+            image: ImageSource::Pixmap(Arc::new(photo)),
+            sampler: ImageSampler::new().with_quality(ImageQuality::Low),
+        });
+        c.fill_rect(&Rect::new(0.0, 0.0, w.into(), h.into()));
+        c.pop_layer();
     }
 
     fn prepare(
@@ -135,11 +172,7 @@ impl Artist {
     ) {
         for o in objects {
             if o.kind == Kind::World {
-                errors.push(Error::new(
-                    o.line,
-                    "3D cannot be drawn yet",
-                    "Remove the world to draw the 2D part",
-                ));
+                // chitrak-world loads and draws what is inside.
                 continue;
             }
             self.prepare(&o.objects, load, room, failed, errors);
@@ -214,18 +247,7 @@ impl Artist {
     }
 
     fn object(&self, canvas: &mut Canvas, o: &Object, time: Moment, parent: Affine) {
-        let mut time = time;
-        if let Some(Value::Time(end)) = o.set.get(&Prop::End)
-            && !time.before(*end)
-        {
-            return;
-        }
-        if let Some(Value::Time(start)) = o.set.get(&Prop::Start) {
-            if time.before(*start) {
-                return;
-            }
-            time = time.minus(*start);
-        }
+        let Some(time) = shown(o, time) else { return };
         let look = self.look(o, time);
         let (opacity, scale, blur) = (
             look.number(Prop::Opacity, 1.0) as f32,
@@ -252,7 +274,7 @@ impl Artist {
             (Kind::Group, _) => Form::Group,
             (Kind::Box, _) => Form::Box,
             (Kind::Circle, _) => Form::Circle,
-            // Artist::new refuses scenes with a world.
+            // Only a world has the other kinds.
             _ => return,
         };
         let area = form.area(&look);
@@ -729,4 +751,20 @@ fn spread(stops: &[Stop]) -> Vec<ColorStop> {
             color: solid(s.color).into(),
         })
         .collect()
+}
+
+/// The time since the object appeared, or `None` while it is not shown.
+fn shown(o: &Object, time: Moment) -> Option<Moment> {
+    let at = |p| match o.set.get(&p) {
+        Some(Value::Time(t)) => Some(*t),
+        _ => None,
+    };
+    if at(Prop::End).is_some_and(|end| !time.before(end)) {
+        return None;
+    }
+    match at(Prop::Start) {
+        Some(start) if time.before(start) => None,
+        Some(start) => Some(time.minus(start)),
+        None => Some(time),
+    }
 }

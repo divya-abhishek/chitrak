@@ -193,6 +193,7 @@ dependencies = [
  "chitrak-encode",
  "chitrak-experimental",
  "chitrak-scene",
+ "chitrak-world",
  "clap",
  "nv-flip",
  "png",
@@ -246,6 +247,19 @@ version = "0.0.0"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "chitrak-world"
+version = "0.0.0"
+dependencies = [
+ "bytemuck",
+ "chitrak-draw",
+ "chitrak-model",
+ "chitrak-scene",
+ "pollster",
+ "serde_json",
+ "wgpu",
 ]
 
 [[package]]

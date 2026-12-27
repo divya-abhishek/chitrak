@@ -10,11 +10,14 @@ use std::time::Instant;
 use chitrak_draw::{Artist, Canvas};
 use chitrak_encode::{QUALITY, VideoSpec, encode_nv12, to_nv12};
 use chitrak_scene::{Color, Error};
+use chitrak_world::{Choice, Gpu, Quality, World};
 
 use crate::check::{self, Failure, SCENE_ERROR};
 
 /// Exit codes from the brief. 1 is for a disk that cannot be written to.
 const DISK_ERROR: u8 = 1;
+const GPU_ERROR: u8 = 4;
+const MEMORY_ERROR: u8 = 5;
 const ENCODER_ERROR: u8 = 6;
 const MAX_SIDE: u32 = chitrak_scene::MAX_SIDE as u32;
 /// Memory that frames in progress may use together.
@@ -28,6 +31,10 @@ pub struct Job<'a> {
     pub size: Option<&'a str>,
     pub set: &'a [(String, String)],
     pub allow: &'a [PathBuf],
+    /// How often each 3D frame is drawn and averaged.
+    pub quality: Quality,
+    /// What draws 3D.
+    pub device: &'a Choice,
     /// Show the progress while working.
     pub show: bool,
 }
@@ -105,7 +112,11 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
         ));
     }
 
-    let (artist, used) = check::open(job.file, job.set, job.allow)?;
+    let check::Open {
+        artist,
+        stage,
+        used,
+    } = check::open(job.file, job.set, job.allow)?;
     if let Ok(full) = job.out.canonicalize()
         && used.contains(&full)
     {
@@ -118,18 +129,35 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
     let frames = range(job, &kind, artist.frames())?;
     let size = size(job.size, artist.scene().size)?;
     let mut notes = vec![];
+    let world = match stage {
+        Some(stage) if frames.clone().any(|n| artist.shows_world(n)) => {
+            notes.extend_from_slice(stage.notes());
+            let gpu = Gpu::open(job.device).map_err(gpu_failed)?;
+            notes.push(format!("{} drew the 3D part.", gpu.name()));
+            if gpu.is_software() && *job.device == Choice::Auto {
+                notes.push(
+                    "No graphics card was found, so the processor drew it, which is slower.".into(),
+                );
+            }
+            let world = World::from_stage(stage, &gpu, size, job.quality).map_err(gpu_failed)?;
+            Some(Mutex::new(world))
+        }
+        _ => None,
+    };
+    let film = Film {
+        artist,
+        world,
+        size,
+    };
     match kind {
         Kind::Picture => {
-            let data = png(
-                &artist,
-                size,
-                artist.draw(frames.start, &mut artist.canvas_at(size)),
-            )?;
+            let rgba = film.frame(frames.start, &mut film.artist.canvas_at(size))?;
+            let data = png(&film.artist, size, rgba)?;
             save(job.out, |part| {
                 std::fs::write(part, &data).map_err(|e| disk(job.out, e))
             })?;
         }
-        Kind::Folder => folder(job, &artist, size, frames.clone())?,
+        Kind::Folder => folder(job, &film, frames.clone())?,
         Kind::Video => {
             if size.iter().any(|s| s % 2 != 0) {
                 return Err(fail(
@@ -141,12 +169,10 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
                     "Change the size in the scene, or choose one with --size",
                 ));
             }
-            if see_through(&artist) {
+            if see_through(&film.artist) {
                 notes.push("MP4 cannot be transparent, so the scene is on black. Give a folder name instead of a file for transparent PNG pictures.".to_string());
             }
-            save(job.out, |part| {
-                video(job, part, &artist, size, frames.clone())
-            })?;
+            save(job.out, |part| video(job, part, &film, frames.clone()))?;
         }
     }
     Ok(Done {
@@ -157,6 +183,34 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
         seconds: start.elapsed().as_secs_f64(),
         notes,
     })
+}
+
+fn gpu_failed(e: String) -> Failure {
+    if e.contains("out of memory") {
+        let fix = "Try a smaller --size, or --device cpu";
+        return fail(MEMORY_ERROR, "the graphics card is out of memory", fix);
+    }
+    let fix = "Try --device cpu, or run chitrak doctor to test every device";
+    fail(GPU_ERROR, e, fix)
+}
+
+/// Everything that draws frames.
+struct Film {
+    artist: Artist,
+    /// One frame at a time: the graphics card is shared.
+    world: Option<Mutex<World>>,
+    size: [u32; 2],
+}
+
+impl Film {
+    fn frame(&self, n: u32, canvas: &mut Canvas) -> Result<Vec<u8>, Failure> {
+        let world = self.world.as_ref().filter(|_| self.artist.shows_world(n));
+        let picture = world
+            .map(|w| w.lock().unwrap_or_else(PoisonError::into_inner).draw(n))
+            .transpose()
+            .map_err(gpu_failed)?;
+        Ok(self.artist.draw(n, canvas, picture.as_deref()))
+    }
 }
 
 fn range(job: &Job, kind: &Kind, count: u32) -> Result<Range<u32>, Failure> {
@@ -296,7 +350,7 @@ fn png(artist: &Artist, [w, h]: [u32; 2], rgba: Vec<u8>) -> Result<Vec<u8>, Fail
     Ok(out)
 }
 
-fn folder(job: &Job, artist: &Artist, size: [u32; 2], frames: Range<u32>) -> Result<(), Failure> {
+fn folder(job: &Job, film: &Film, frames: Range<u32>) -> Result<(), Failure> {
     let name = |n: u32| format!("frame-{n:05}.png");
     if job.out.exists() {
         let old = std::fs::read_dir(job.out).map_err(|e| disk(job.out, e))?;
@@ -330,22 +384,17 @@ fn folder(job: &Job, artist: &Artist, size: [u32; 2], frames: Range<u32>) -> Res
     }
     let make = |n, rgba| {
         let path = job.out.join(name(n));
-        let data = png(artist, size, rgba)?;
+        let data = png(&film.artist, film.size, rgba)?;
         std::fs::write(&path, data).map_err(|e| disk(&path, e))
     };
-    in_order(job, artist, size, frames.clone(), make, |next| {
+    in_order(job, film, frames.clone(), make, |next| {
         frames.clone().try_for_each(|_| next()?)
     })
 }
 
-fn video(
-    job: &Job,
-    path: &Path,
-    artist: &Artist,
-    size: [u32; 2],
-    frames: Range<u32>,
-) -> Result<(), Failure> {
-    let [width, height] = size;
+fn video(job: &Job, path: &Path, film: &Film, frames: Range<u32>) -> Result<(), Failure> {
+    let artist = &film.artist;
+    let [width, height] = film.size;
     let [fps_num, fps_den] = artist.scene().fps;
     let spec = VideoSpec {
         width,
@@ -364,11 +413,19 @@ fn video(
         }
         to_nv12(&rgba, width as usize)
     };
-    in_order(job, artist, size, frames.clone(), make, |next| {
-        encode_nv12(path, spec, frames.len() as u32, &mut |_| {
-            next().map_err(|f| f.errors[0].message.clone())
-        })
-        .map_err(|e| {
+    in_order(job, film, frames.clone(), make, |next| {
+        let mut stopped = None;
+        let done = encode_nv12(path, spec, frames.len() as u32, &mut |_| {
+            next().map_err(|f| {
+                let message = f.errors[0].message.clone();
+                stopped = Some(f);
+                message
+            })
+        });
+        if let Some(why) = stopped {
+            return Err(why);
+        }
+        done.map_err(|e| {
             fail(
                 ENCODER_ERROR,
                 e,
@@ -384,7 +441,7 @@ struct Queue<T> {
 }
 
 struct State<T> {
-    ready: BTreeMap<u32, T>,
+    ready: BTreeMap<u32, Result<T, Failure>>,
     /// The frame that is needed next.
     next: u32,
     stop: bool,
@@ -411,13 +468,13 @@ impl<T> Drop for StopAtEnd<'_, T> {
 /// Draws frames on all processor threads and hands them to `consume` in order.
 fn in_order<T: Send>(
     job: &Job,
-    artist: &Artist,
-    size: [u32; 2],
+    film: &Film,
     frames: Range<u32>,
     make: impl Fn(u32, Vec<u8>) -> T + Sync,
     consume: impl FnOnce(&mut dyn FnMut() -> Result<T, Failure>) -> Result<(), Failure>,
 ) -> Result<(), Failure> {
     // A thread holds its drawing, the finished pixels, and up to two frames that wait.
+    let (artist, size) = (&film.artist, film.size);
     let each = u64::from(size[0]) * u64::from(size[1]) * 4 * 4;
     let cores = std::thread::available_parallelism().map_or(1, |n| n.get() as u64);
     let threads = cores.min(MEMORY / each).min(frames.len() as u64).max(1) as u32;
@@ -449,10 +506,8 @@ fn in_order<T: Send>(
                 return;
             }
             drop(state);
-            let done = make(
-                n,
-                artist.draw(n, canvas.get_or_insert_with(|| artist.canvas_at(size))),
-            );
+            let canvas = canvas.get_or_insert_with(|| artist.canvas_at(size));
+            let done = film.frame(n, canvas).map(|rgba| make(n, rgba));
             queue.lock().ready.insert(n, done);
             queue.changed.notify_all();
         }
@@ -476,7 +531,7 @@ fn in_order<T: Send>(
                         told = Instant::now();
                         eprint!("\r{} of {} frames ", n + 1 - frames.start, frames.len());
                     }
-                    return Ok(frame);
+                    return frame;
                 }
                 if state.stop {
                     return Err(fail(

@@ -151,7 +151,7 @@ impl Laid {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::eval::Moment;
+    use chitrak_scene::Moment;
     use chitrak_scene::Scene;
 
     const SUITES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../suites");

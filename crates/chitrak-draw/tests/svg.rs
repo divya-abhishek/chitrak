@@ -73,7 +73,7 @@ fn fifty_svg_files_match_resvg() {
         let scene = Scene::parse(&scene, &[]).unwrap();
         let artist = Artist::new(scene, &|_| Ok(data.clone()))
             .unwrap_or_else(|e| panic!("{name}: {}", e[0].message));
-        let ours = artist.draw(0, &mut artist.canvas());
+        let ours = artist.draw(0, &mut artist.canvas(), None);
         let ours: Vec<u8> = ours
             .as_chunks::<4>()
             .0

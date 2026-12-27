@@ -3,12 +3,14 @@
 
 mod json;
 mod lex;
+mod moment;
 mod props;
 mod read;
 mod value;
 
 use std::collections::BTreeMap;
 
+pub use moment::{Moment, ease};
 pub use props::{Kind, Prop, property_names};
 pub use value::{Color, Ease, Key, Length, Paint, Stop, Time, Value};
 

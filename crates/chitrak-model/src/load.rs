@@ -14,8 +14,10 @@ use crate::matrix::unit;
 use crate::*;
 
 /// Extensions that are read completely.
-const KNOWN: [&str; 4] = [
+const KNOWN: [&str; 6] = [
+    "KHR_materials_clearcoat",
     "KHR_materials_emissive_strength",
+    "KHR_materials_sheen",
     "KHR_materials_unlit",
     "KHR_mesh_quantization",
     "KHR_texture_transform",
@@ -183,7 +185,10 @@ pub fn load(
         };
         images.push(bytes);
     }
-    let mut materials: Vec<Material> = document.materials().map(|m| material(&m)).collect();
+    let mut materials: Vec<Material> = document
+        .materials()
+        .map(|m| material(&document, &m))
+        .collect::<Check<_>>()?;
     materials.push(Material::plain());
     let model = Model {
         nodes,
@@ -540,7 +545,7 @@ impl Loader<'_> {
 }
 
 impl Material {
-    fn plain() -> Material {
+    pub fn plain() -> Material {
         Material {
             name: String::new(),
             color: [1.0; 4],
@@ -557,11 +562,46 @@ impl Material {
             cover: Cover::Opaque,
             both_sides: false,
             unlit: false,
+            coat: 0.0,
+            coat_rough: 0.0,
+            coat_picture: None,
+            coat_rough_picture: None,
+            coat_normal_picture: None,
+            coat_normal_scale: 1.0,
+            sheen: [0.0; 3],
+            sheen_rough: 0.0,
+            sheen_picture: None,
+            sheen_rough_picture: None,
         }
     }
 }
 
-fn material(m: &gltf::Material) -> Material {
+/// One number of an extension, between 0 and `most`.
+fn factor(v: Option<&Value>, or: f32, most: f64) -> f32 {
+    v.and_then(Value::as_f64)
+        .map_or(or, |n| n.clamp(0.0, most) as f32)
+}
+
+fn material(document: &Document, m: &gltf::Material) -> Check<Material> {
+    let (coat, sheen) = (
+        m.extension_value("KHR_materials_clearcoat"),
+        m.extension_value("KHR_materials_sheen"),
+    );
+    let inside = |e: Option<&Value>, name: &str| -> Check<Option<Texture>> {
+        let Some(info) = e.and_then(|e| e.get(name)) else {
+            return Ok(None);
+        };
+        let number = |name| info.get(name).and_then(Value::as_u64);
+        let found = number("index").and_then(|i| document.textures().nth(usize::try_from(i).ok()?));
+        let Some(found) = found else {
+            return broken("it uses a picture that does not exist");
+        };
+        let moved = info
+            .get("extensions")
+            .and_then(|e| e.get("KHR_texture_transform"));
+        let set = number("texCoord").unwrap_or(0).min(1) as u32;
+        Ok(Some(texture(&found, set, moved)))
+    };
     let pbr = m.pbr_metallic_roughness();
     let strength = m
         .extension_value("KHR_materials_emissive_strength")
@@ -576,7 +616,7 @@ fn material(m: &gltf::Material) -> Material {
             )
         })
     };
-    Material {
+    Ok(Material {
         name: m.name().unwrap_or("").into(),
         color: pbr.base_color_factor(),
         metal: pbr.metallic_factor(),
@@ -608,7 +648,28 @@ fn material(m: &gltf::Material) -> Material {
         },
         both_sides: m.double_sided(),
         unlit: m.extension_value("KHR_materials_unlit").is_some(),
-    }
+        coat: factor(coat.and_then(|c| c.get("clearcoatFactor")), 0.0, 1.0),
+        coat_rough: factor(
+            coat.and_then(|c| c.get("clearcoatRoughnessFactor")),
+            0.0,
+            1.0,
+        ),
+        coat_picture: inside(coat, "clearcoatTexture")?,
+        coat_rough_picture: inside(coat, "clearcoatRoughnessTexture")?,
+        coat_normal_picture: inside(coat, "clearcoatNormalTexture")?,
+        coat_normal_scale: factor(
+            coat.and_then(|c| c.get("clearcoatNormalTexture")?.get("scale")),
+            1.0,
+            100.0,
+        ),
+        sheen: [0, 1, 2].map(|i| {
+            let color = sheen.and_then(|s| s.get("sheenColorFactor")?.get(i));
+            factor(color, 0.0, 1.0)
+        }),
+        sheen_rough: factor(sheen.and_then(|s| s.get("sheenRoughnessFactor")), 0.0, 1.0),
+        sheen_picture: inside(sheen, "sheenColorTexture")?,
+        sheen_rough_picture: inside(sheen, "sheenRoughnessTexture")?,
+    })
 }
 
 fn texture(t: &gltf::Texture, set: u32, moved: Option<&Value>) -> Texture {

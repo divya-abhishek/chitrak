@@ -41,6 +41,12 @@ enum Command {
         /// Make it larger or smaller, such as 1280x720
         #[arg(long)]
         size: Option<String>,
+        /// How smooth 3D looks: draft is quick and grainy
+        #[arg(long, value_enum, default_value = "final")]
+        quality: Quality,
+        /// What draws 3D: auto, cpu, or part of a graphics card's name
+        #[arg(long, default_value = "auto")]
+        device: String,
         /// Replace the value of a `let` line, as name=value
         #[arg(long, value_parser = name_value)]
         set: Vec<(String, String)>,
@@ -75,6 +81,12 @@ enum Command {
     },
 }
 
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum Quality {
+    Draft,
+    Final,
+}
+
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Doctor { out, json } => doctor(&out, json),
@@ -84,6 +96,8 @@ fn main() -> ExitCode {
             frame,
             frames,
             size,
+            quality,
+            device,
             set,
             allow_dir,
             json,
@@ -96,6 +110,15 @@ fn main() -> ExitCode {
                 size: size.as_deref(),
                 set: &set,
                 allow: &allow_dir,
+                quality: match quality {
+                    Quality::Draft => chitrak_world::Quality::Draft,
+                    Quality::Final => chitrak_world::Quality::Final,
+                },
+                device: &match device.as_str() {
+                    "auto" => chitrak_world::Choice::Auto,
+                    "cpu" => chitrak_world::Choice::Cpu,
+                    _ => chitrak_world::Choice::Named(device),
+                },
                 show: !json,
             },
             json,
@@ -123,7 +146,12 @@ fn name_value(s: &str) -> Result<(String, String), String> {
 fn check(file: &Path, set: &[(String, String)], allow: &[PathBuf], json: bool) -> ExitCode {
     match check::open(file, set, allow) {
         Ok(_) if json => print_json(&serde_json::json!({ "ok": true, "file": file, "errors": [] })),
-        Ok(_) => println!("{}: no mistakes found", file.display()),
+        Ok(open) => {
+            for note in open.stage.iter().flat_map(|s| s.notes()) {
+                println!("note: {note}");
+            }
+            println!("{}: no mistakes found", file.display());
+        }
         Err(f) => return failed(file, &f, json),
     }
     ExitCode::SUCCESS

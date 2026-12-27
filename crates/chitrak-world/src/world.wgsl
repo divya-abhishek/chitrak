@@ -1,0 +1,371 @@
+// Draws every surface of the world, and the depth that shadows need.
+struct Frame {
+    clip: mat4x4f,
+    // Where the eye is, and 1 without perspective.
+    eye: vec4f,
+    // The three sides of the view, and how far a pixel at the edge looks aside.
+    right: vec4f,
+    up: vec4f,
+    back: vec4f,
+    // Sine and cosine of its turn, power, 1 if it is seen.
+    sky: vec4f,
+    // Number of lights, blurred copies of the sky, sharpness of pictures, unused.
+    n: vec4f,
+    // This subframe from 0 to 1 for see-through things, sides of the picture in pixels.
+    sample: vec4f,
+}
+
+struct Draw {
+    model: mat4x4f,
+    normal: array<vec4f, 3>,
+    color: vec4f,
+    // The light it gives off, and 1 if it is not lit.
+    glow: vec4f,
+    // Metal, rough, normal scale, shade strength.
+    surface: vec4f,
+    // Varnish, its roughness, its normal scale, opacity below which there are holes.
+    coat: vec4f,
+    sheen: vec4f,
+    // 0 solid 1 with holes 2 see-through, both sides, mirrored, a number of its own.
+    kind: vec4f,
+    // For each picture: how its places are turned, moved, which set, and whether it exists.
+    places: array<array<vec4f, 2>, 10>,
+}
+
+struct Light {
+    // Place, or direction towards a sun. Last: 0 sun, 1 point, 2 spot, 3 area.
+    at: vec4f,
+    // Where it shines, and the cosine of half its cone.
+    toward: vec4f,
+    // Strength, and how soft the cone ends.
+    power: vec4f,
+    // Distance between two samples on the lamp, first shadow, number of shadows, size of a shadow pixel.
+    shape: vec4f,
+}
+
+@group(0) @binding(0) var<uniform> frame: Frame;
+@group(0) @binding(1) var<storage, read> draws: array<Draw>;
+@group(0) @binding(2) var<storage, read> lights: array<Light>;
+@group(0) @binding(3) var<storage, read> shadow_clips: array<mat4x4f>;
+@group(0) @binding(4) var shadows: texture_depth_2d_array;
+@group(0) @binding(5) var shadow_sampler: sampler_comparison;
+@group(0) @binding(6) var sky_shine: texture_cube<f32>;
+@group(0) @binding(7) var sky_matt: texture_cube<f32>;
+@group(0) @binding(8) var reflected: texture_2d<f32>;
+@group(0) @binding(9) var smooth_sampler: sampler;
+// Only while shadows are drawn: the view of the light, with the subframe in the second part.
+struct Cast {
+    clip: mat4x4f,
+    sample: vec4f,
+}
+@group(0) @binding(10) var<uniform> cast_: Cast;
+
+@group(1) @binding(0) var t_color: texture_2d<f32>;
+@group(1) @binding(1) var t_metal_rough: texture_2d<f32>;
+@group(1) @binding(2) var t_normal: texture_2d<f32>;
+@group(1) @binding(3) var t_glow: texture_2d<f32>;
+@group(1) @binding(4) var t_shade: texture_2d<f32>;
+@group(1) @binding(5) var t_coat: texture_2d<f32>;
+@group(1) @binding(6) var t_coat_rough: texture_2d<f32>;
+@group(1) @binding(7) var t_coat_normal: texture_2d<f32>;
+@group(1) @binding(8) var t_sheen: texture_2d<f32>;
+@group(1) @binding(9) var t_sheen_rough: texture_2d<f32>;
+@group(1) @binding(10) var s_color: sampler;
+@group(1) @binding(11) var s_metal_rough: sampler;
+@group(1) @binding(12) var s_normal: sampler;
+@group(1) @binding(13) var s_glow: sampler;
+@group(1) @binding(14) var s_shade: sampler;
+@group(1) @binding(15) var s_coat: sampler;
+@group(1) @binding(16) var s_coat_rough: sampler;
+@group(1) @binding(17) var s_coat_normal: sampler;
+@group(1) @binding(18) var s_sheen: sampler;
+@group(1) @binding(19) var s_sheen_rough: sampler;
+
+const PI = 3.14159265359;
+
+struct In {
+    @location(0) at: vec3f,
+    @location(1) normal: vec3f,
+    @location(2) tangent: vec4f,
+    @location(3) uv: vec4f,
+    @location(4) color: vec4f,
+    // Its number in `draws`. Direct3D 12 does not count instances from the first one asked for.
+    @location(5) draw: u32,
+}
+
+struct V {
+    @builtin(position) clip: vec4f,
+    @location(0) at: vec3f,
+    @location(1) normal: vec3f,
+    @location(2) tangent: vec4f,
+    @location(3) uv: vec4f,
+    @location(4) color: vec4f,
+    @location(5) @interpolate(flat) draw: u32,
+}
+
+fn moved(v: In) -> V {
+    var out: V;
+    let at = draws[v.draw].model * vec4f(v.at, 1.0);
+    let n = draws[v.draw].normal;
+    out.at = at.xyz;
+    out.normal = n[0].xyz * v.normal.x + n[1].xyz * v.normal.y + n[2].xyz * v.normal.z;
+    out.tangent = vec4f((draws[v.draw].model * vec4f(v.tangent.xyz, 0.0)).xyz, v.tangent.w);
+    out.uv = v.uv;
+    out.color = v.color;
+    out.draw = v.draw;
+    return out;
+}
+
+@vertex
+fn vs(v: In) -> V {
+    var out = moved(v);
+    out.clip = frame.clip * vec4f(out.at, 1.0);
+    return out;
+}
+
+@vertex
+fn vs_shadow(v: In) -> V {
+    var out = moved(v);
+    out.clip = cast_.clip * vec4f(out.at, 1.0);
+    return out;
+}
+
+fn place(d: u32, slot: u32, uv: vec4f) -> vec2f {
+    let turn = draws[d].places[slot][0];
+    let move_ = draws[d].places[slot][1];
+    let at = select(uv.xy, uv.zw, move_.z > 0.5);
+    return vec2f(turn.x * at.x + turn.y * at.y, turn.z * at.x + turn.w * at.y) + move_.xy;
+}
+
+// See-through things cover a pixel in only some of the subframes, so they need no order.
+fn hidden(d: u32, alpha: f32, pixel: vec2f, sample: f32) -> bool {
+    let kind = draws[d].kind;
+    if kind.x == 1.0 { return alpha < draws[d].coat.w; }
+    if kind.x == 0.0 { return false; }
+    let p = floor(pixel) + kind.w * 47.0;
+    let noise = fract(52.9829189 * fract(dot(p, vec2f(0.06711056, 0.00583715))));
+    return alpha <= fract(sample + noise);
+}
+
+@fragment
+fn fs_shadow(v: V) {
+    let alpha = draws[v.draw].color.a * v.color.a * textureSample(t_color, s_color, place(v.draw, 0u, v.uv)).a;
+    if hidden(v.draw, alpha, v.clip.xy, cast_.sample.x) { discard; }
+}
+
+fn shine(a: f32, nh: f32, nl: f32, nv: f32) -> f32 {
+    let q = nh * nh * (a * a - 1.0) + 1.0;
+    let d = a * a / (PI * q * q);
+    let g = nl * sqrt(nv * nv * (1.0 - a * a) + a * a) + nv * sqrt(nl * nl * (1.0 - a * a) + a * a);
+    return d * 0.5 / max(g, 1e-7);
+}
+
+// A normal from a picture. Without tangents they follow from how the picture lies on the surface.
+fn bent(n: vec3f, tangent: vec4f, dp1: vec3f, dp2: vec3f, uv1: vec2f, uv2: vec2f, t: vec3f, scale: f32) -> vec3f {
+    let m = (t * 2.0 - 1.0) * vec3f(scale, scale, 1.0);
+    var x = tangent.xyz;
+    var y: vec3f;
+    if dot(x, x) > 1e-20 {
+        x = normalize(x - n * dot(n, x));
+        y = cross(n, x) * tangent.w;
+    } else {
+        let a = cross(dp2, n);
+        let b = cross(n, dp1);
+        let way = sign(dot(cross(dp1, dp2), n));
+        x = (a * uv1.x + b * uv2.x) * way;
+        // Places in glTF count downwards, and green points up.
+        y = -(a * uv1.y + b * uv2.y) * way;
+        let size = max(dot(x, x), dot(y, y));
+        if size < 1e-30 { return n; }
+        x /= sqrt(size);
+        y /= sqrt(size);
+    }
+    return normalize(x * m.x + y * m.y + n * m.z);
+}
+
+// Rough surfaces shine most a little nearer to their normal than a mirror (Lagarde and de Rousiers 2014).
+fn mirrored(eye: vec3f, n: vec3f, rough: f32) -> vec3f {
+    let s = 1.0 - rough * rough;
+    return normalize(mix(n, reflect(-eye, n), s * (sqrt(s) + rough * rough)));
+}
+
+fn turned(d: vec3f) -> vec3f {
+    return vec3f(frame.sky.y * d.x - frame.sky.x * d.z, d.y, frame.sky.x * d.x + frame.sky.y * d.z);
+}
+
+fn lit(light: u32, at: vec3f, face: vec3f, l: vec3f) -> f32 {
+    let shape = lights[light].shape;
+    let first = u32(shape.y);
+    let side = face * sign(dot(face, l));
+    for (var i = first; i < first + u32(shape.z); i++) {
+        let c = shadow_clips[i];
+        let w = dot(vec4f(c[0].w, c[1].w, c[2].w, c[3].w), vec4f(at, 1.0));
+        if w <= 0.0 { continue; }
+        // Asks a little beside the surface, so that it does not shade itself.
+        let pixel = shape.w * w;
+        let p = c * vec4f(at + side * pixel * 1.5 + l * pixel * 0.75, 1.0);
+        let q = p.xyz / p.w;
+        if all(abs(q.xy) < vec2f(1.0)) {
+            let uv = vec2f(q.x, -q.y) * 0.5 + 0.5;
+            // Behind everything that throws a shadow, the depth would be below 0, which is empty.
+            return textureSampleCompareLevel(shadows, shadow_sampler, uv, i, clamp(q.z + 2e-6, 0.0, 1.0));
+        }
+    }
+    return 1.0;
+}
+
+@fragment
+fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
+    let i = v.draw;
+    let sharp = frame.n.z;
+    var base = textureSampleBias(t_color, s_color, place(i, 0u, v.uv), sharp) * draws[i].color * v.color;
+    let mr = textureSampleBias(t_metal_rough, s_metal_rough, place(i, 1u, v.uv), sharp);
+    let normal_at = place(i, 2u, v.uv);
+    let normal_t = textureSampleBias(t_normal, s_normal, normal_at, sharp).xyz;
+    let glow_t = textureSampleBias(t_glow, s_glow, place(i, 3u, v.uv), sharp).rgb;
+    let shade_t = textureSampleBias(t_shade, s_shade, place(i, 4u, v.uv), sharp).r;
+    let coat_t = textureSampleBias(t_coat, s_coat, place(i, 5u, v.uv), sharp).r;
+    let coat_rough_t = textureSampleBias(t_coat_rough, s_coat_rough, place(i, 6u, v.uv), sharp).g;
+    let coat_normal_at = place(i, 7u, v.uv);
+    let coat_normal_t = textureSampleBias(t_coat_normal, s_coat_normal, coat_normal_at, sharp).xyz;
+    let sheen_t = textureSampleBias(t_sheen, s_sheen, place(i, 8u, v.uv), sharp).rgb;
+    let sheen_rough_t = textureSampleBias(t_sheen_rough, s_sheen_rough, place(i, 9u, v.uv), sharp).a;
+    let dp1 = dpdx(v.at);
+    let dp2 = dpdy(v.at);
+    let normal_1 = dpdx(normal_at);
+    let normal_2 = dpdy(normal_at);
+    let coat_1 = dpdx(coat_normal_at);
+    let coat_2 = dpdy(coat_normal_at);
+
+    let kind = draws[i].kind;
+    let outside = front != (kind.z > 0.5);
+    if !outside && kind.y < 0.5 { discard; }
+    if hidden(i, base.a, v.clip.xy, frame.sample.x) { discard; }
+    let glow = draws[i].glow;
+    if glow.w > 0.5 { return vec4f(base.rgb, 1.0); }
+
+    let eye = normalize(select(frame.eye.xyz - v.at, frame.back.xyz, frame.eye.w > 0.5));
+    var face = cross(dp1, dp2);
+    face = face / max(length(face), 1e-30);
+    let own = normalize(v.normal) * select(-1.0, 1.0, outside);
+    var n = own;
+    if draws[i].places[2][1].w > 0.5 {
+        n = bent(own, v.tangent, dp1, dp2, normal_1, normal_2, normal_t, draws[i].surface.z);
+    }
+    var coat_n = own;
+    if draws[i].places[7][1].w > 0.5 {
+        coat_n = bent(own, v.tangent, dp1, dp2, coat_1, coat_2, coat_normal_t, draws[i].coat.z);
+    }
+
+    let color = max(base.rgb, vec3f(0.0));
+    let metal = clamp(draws[i].surface.x * mr.b, 0.0, 1.0);
+    let rough = clamp(draws[i].surface.y * mr.g, 0.0, 1.0);
+    let head_on = mix(vec3f(0.04), color, metal);
+    let nv = clamp(dot(n, eye), 0.001, 1.0);
+    let table = textureSampleLevel(reflected, smooth_sampler, vec2f(nv, rough), 0.0).rg;
+    // Light that bounces between the tiny facets is not lost (Fdez-Aguera 2019).
+    let once = head_on * table.x + table.y;
+    let all = table.x + table.y;
+    let average = head_on + (1.0 - head_on) / 21.0;
+    let again = (1.0 - all) * once * average / (1.0 - average * (1.0 - all));
+    let matt = color * (1.0 - metal) * (1.0 - once - again);
+
+    let coat = clamp(draws[i].coat.x * coat_t, 0.0, 1.0);
+    let coat_rough = clamp(draws[i].coat.y * coat_rough_t, 0.0, 1.0);
+    let coat_nv = clamp(dot(coat_n, eye), 0.001, 1.0);
+    let coat_table = textureSampleLevel(reflected, smooth_sampler, vec2f(coat_nv, coat_rough), 0.0).rg;
+    let coat_all = 0.04 * coat_table.x + coat_table.y;
+    let sheen = draws[i].sheen.rgb * sheen_t;
+    let sheen_rough = clamp(draws[i].sheen.a * sheen_rough_t, 0.05, 1.0);
+    let sheen_all = textureSampleLevel(reflected, smooth_sampler, vec2f(nv, sheen_rough), 0.0).b;
+    let under_sheen = 1.0 - max(sheen.r, max(sheen.g, sheen.b)) * sheen_all;
+    let under_coat = 1.0 - coat * coat_all;
+
+    let levels = frame.n.y - 1.0;
+    let sky_n = textureSampleLevel(sky_matt, smooth_sampler, turned(n), 0.0).rgb;
+    let sky_r = textureSampleLevel(sky_shine, smooth_sampler, turned(mirrored(eye, n, rough)), rough * levels).rgb;
+    let sky_c = textureSampleLevel(sky_shine, smooth_sampler, turned(mirrored(eye, coat_n, coat_rough)), coat_rough * levels).rgb;
+    let shade = mix(1.0, shade_t, draws[i].surface.w);
+    var sum = (once * sky_r + (again + matt) * sky_n) * under_sheen + sheen * sheen_all * sky_n;
+    sum = (sum * under_coat + coat * coat_all * sky_c) * shade * frame.sky.z;
+
+    let a0 = rough * rough;
+    let coat_a0 = coat_rough * coat_rough;
+    let bounce = 1.0 + head_on * (1.0 / max(all, 0.05) - 1.0);
+    for (var k = 0u; k < u32(frame.n.x); k++) {
+        let light = lights[k];
+        var l = light.at.xyz;
+        var power = light.power.rgb;
+        // Each sample stands for its part of the lamp, so its shine is that much wider.
+        var wide = light.shape.x * 0.5;
+        if light.at.w > 0.5 {
+            l = light.at.xyz - v.at;
+            let d2 = max(dot(l, l), 1e-8);
+            l /= sqrt(d2);
+            power /= d2;
+            wide = min(wide / sqrt(d2), 1.0);
+            let aim = dot(-l, light.toward.xyz);
+            if light.at.w > 2.5 {
+                power *= max(aim, 0.0);
+            } else if light.at.w > 1.5 {
+                let cone = light.toward.w;
+                power *= smoothstep(0.0, max((1.0 - cone) * light.power.w, 1e-5), aim - cone);
+            }
+        }
+        let nl = dot(n, l);
+        let coat_nl = dot(coat_n, l);
+        if (nl <= 0.0 && (coat == 0.0 || coat_nl <= 0.0)) || dot(own, l) <= 0.0 || max(power.r, max(power.g, power.b)) <= 0.0 { continue; }
+        let reaches = lit(k, v.at, face, l);
+        if reaches <= 0.0 { continue; }
+        let h = normalize(l + eye);
+        let f = pow(1.0 - max(dot(eye, h), 0.0), 5.0);
+        var out = vec3f(0.0);
+        if nl > 0.0 {
+            let nh = max(dot(n, h), 0.0);
+            let a = min(sqrt(a0 * a0 + wide * wide + 1e-6), 1.0);
+            out = (head_on + (1.0 - head_on) * f) * shine(a, nh, nl, nv) * bounce + matt / PI;
+            let sa = 1.0 / max(sheen_rough * sheen_rough, 0.0005);
+            let cloth = (2.0 + sa) * pow(max(1.0 - nh * nh, 0.0), sa * 0.5) / (2.0 * PI) / (4.0 * (nl + nv - nl * nv));
+            out = (out * under_sheen + sheen * cloth) * nl * under_coat;
+        }
+        if coat > 0.0 && coat_nl > 0.0 {
+            let a = min(sqrt(coat_a0 * coat_a0 + wide * wide + 1e-6), 1.0);
+            out += coat * (0.04 + 0.96 * f) * shine(a, max(dot(coat_n, h), 0.0), coat_nl, coat_nv) * coat_nl;
+        }
+        sum += out * power * reaches;
+    }
+    sum += glow.rgb * glow_t * under_coat;
+    return vec4f(clamp(sum, vec3f(0.0), vec3f(60000.0)), 1.0);
+}
+
+struct Far {
+    @builtin(position) clip: vec4f,
+    @location(0) aside: vec2f,
+}
+
+@vertex
+fn vs_sky(@builtin(vertex_index) i: u32) -> Far {
+    let p = vec2f(f32(i32(i & 1u) * 4 - 1), f32(i32(i >> 1u) * 4 - 1));
+    return Far(vec4f(p, 0.0, 1.0), p * vec2f(frame.right.w, frame.up.w));
+}
+
+@fragment
+fn fs_sky(v: Far) -> @location(0) vec4f {
+    let d = normalize(frame.right.xyz * v.aside.x + frame.up.xyz * v.aside.y - frame.back.xyz);
+    return vec4f(textureSampleLevel(sky_shine, smooth_sampler, turned(d), 0.0).rgb * frame.sky.z, 1.0);
+}
+
+// Adds a subframe to the sum of those before it.
+@group(0) @binding(0) var before: texture_2d<f32>;
+@group(0) @binding(1) var now: texture_2d<f32>;
+
+@vertex
+fn vs_add(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    return vec4f(f32(i32(i & 1u) * 4 - 1), f32(i32(i >> 1u) * 4 - 1), 0.0, 1.0);
+}
+
+@fragment
+fn fs_add(@builtin(position) at: vec4f) -> @location(0) vec4f {
+    let p = vec2i(at.xy);
+    return textureLoad(before, p, 0) + textureLoad(now, p, 0);
+}

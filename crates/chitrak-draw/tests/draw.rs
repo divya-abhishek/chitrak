@@ -39,7 +39,7 @@ impl Picture {
 
 fn frame(body: &str, n: u32) -> Picture {
     let a = artist(body).unwrap_or_else(|e| panic!("{body}: {e:?}"));
-    Picture(a.draw(n, &mut a.canvas()))
+    Picture(a.draw(n, &mut a.canvas(), None))
 }
 
 const ORANGE: [u8; 4] = [0xFF, 0x5A, 0x00, 255];
@@ -363,6 +363,9 @@ fn a_frame_is_the_same_every_time_and_in_any_order() {
     let a = Artist::new(Scene::parse(&text, &[]).unwrap(), &load).unwrap();
     assert_eq!(a.frames(), 150);
     let mut used = a.canvas();
-    let forward: Vec<_> = [20, 90].map(|n| a.draw(n, &mut used)).into();
-    assert!(forward[0] == a.draw(20, &mut used) && forward[1] == a.draw(90, &mut a.canvas()));
+    let forward: Vec<_> = [20, 90].map(|n| a.draw(n, &mut used, None)).into();
+    assert!(
+        forward[0] == a.draw(20, &mut used, None)
+            && forward[1] == a.draw(90, &mut a.canvas(), None)
+    );
 }

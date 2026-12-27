@@ -1,0 +1,18 @@
+[package]
+name = "chitrak-world"
+description = "Draws the 3D part of a scene on the GPU"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+chitrak-draw = { path = "../chitrak-draw" }
+chitrak-model = { path = "../chitrak-model" }
+chitrak-scene = { path = "../chitrak-scene" }
+wgpu.workspace = true
+bytemuck = "1.25.2"
+pollster = "1.0.3"
+
+[dev-dependencies]
+serde_json = "1.0.157"

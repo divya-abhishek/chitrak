@@ -407,3 +407,80 @@ fn an_svg_file_renders_without_a_scene() {
         "{said}"
     );
 }
+
+const WORLD: &str = "size 320x180 fps 30 length 1s\nbackground #3A6EA5\nbox size 60x180 at 0,0 fill #FFFFFF\nworld\n  end 0.5s\n  camera at 0,0,4 look 0,0,0 ortho 2 tone none\n  sky studio\n  box size 1.6x1x1 at -0.8,0,0 fill #FF0000\nbox size 40x40 at 100,70 fill #00FF00";
+
+#[test]
+fn flat_objects_lie_behind_and_in_front_of_the_world() {
+    let dir = project("world", WORLD);
+    let said = ok(&dir, "a.png", &["--quality", "draft"]);
+    println!("{said}");
+    let p = open(dir.join("a.png"));
+    let at = |x: usize, y: usize| [0, 1, 2].map(|k| p.data[(y * 320 + x) * 3 + k]);
+    // Exact background, a 2D box behind the world, and one in front of it.
+    assert_eq!(at(300, 90), [0x3A, 0x6E, 0xA5]);
+    assert_eq!(at(10, 10), [255; 3]);
+    assert_eq!(at(120, 90), [0, 255, 0]);
+    let red = at(50, 90);
+    assert!(
+        red[0] > 120 && red[1] < 90 && red[0] > red[1] + 60,
+        "{red:?}"
+    );
+
+    // After its end, the world is gone. The same command gives the same file.
+    ok(&dir, "end.png", &["--frame", "15", "--quality", "draft"]);
+    let p = open(dir.join("end.png"));
+    assert_eq!(p.data[(90 * 320 + 50) * 3..][..3], [255; 3]);
+    ok(&dir, "b.png", &["--quality", "draft"]);
+    let read = |n| std::fs::read(dir.join(n)).unwrap();
+    assert!(read("a.png") == read("b.png"));
+}
+
+#[test]
+fn the_world_moves_in_videos_and_is_see_through_in_folders() {
+    let scene = "size 160x90 fps 10 length 0.4s\nbackground transparent\nworld\n  camera at 0,0,4 look 0,0,0 ortho 2\n  sky studio\n  sphere size 0.6 fill #FFFFFF\n    x: 0s -1, 0.4s 1 ease linear";
+    let dir = project("world-moves", scene);
+    ok(&dir, "frames", &["--quality", "draft"]);
+    let middles: Vec<f64> = (0..4)
+        .map(|n| {
+            let p = open(dir.join(format!("frames/frame-{n:05}.png")));
+            assert_eq!(p.color, png::ColorType::Rgba);
+            let (mut sum, mut all) = (0.0, 0.0);
+            for (i, c) in p.data.chunks(4).enumerate() {
+                sum += (i % 160) as f64 * f64::from(c[3]);
+                all += f64::from(c[3]);
+            }
+            sum / all
+        })
+        .collect();
+    println!("{middles:?}");
+    // 45 pixels are a metre, and a frame moves the ball half a metre.
+    assert!(
+        middles.windows(2).all(|w| (w[1] - w[0] - 22.5).abs() < 1.5),
+        "{middles:?}"
+    );
+    ok(&dir, "film.mp4", &["--quality", "draft"]);
+}
+
+#[test]
+fn wrong_devices_and_unfinished_words_of_3d_are_explained() {
+    let dir = project("world-wrong", WORLD);
+    let (code, said) = render(&dir, "a.png", &["--device", "no such card"]);
+    assert_eq!(code, Some(4), "{said}");
+    assert!(said.contains("no device is called no such card"), "{said}");
+    let dir = project(
+        "world-text",
+        "size 9x9 fps 1 length 1s\nfont \"f.ttf\"\nworld\n  text \"Hi\" size 1 fill #FFFFFF",
+    );
+    std::fs::copy(
+        format!("{SUITES}/assets/fonts/Inter.ttf"),
+        dir.join("f.ttf"),
+    )
+    .unwrap();
+    let (code, said) = render(&dir, "a.png", &[]);
+    assert_eq!(code, Some(2), "{said}");
+    assert!(
+        said.contains(":4:") && said.contains("cannot be drawn yet"),
+        "{said}"
+    );
+}

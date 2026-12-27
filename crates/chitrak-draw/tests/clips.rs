@@ -101,6 +101,7 @@ fn twelve_clips_match_the_approved_previews() {
                         let ours = artist.draw(
                             (times(name)[*i] * 30.0).round() as u32,
                             &mut artist.canvas(),
+                            None,
                         );
                         save(&format!("{out}/{name}-{i}.png"), &ours);
                         let theirs = rgb(&preview(&format!(
