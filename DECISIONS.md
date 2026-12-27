@@ -1,0 +1,20 @@
+# Decisions
+
+Measured on machine A (Windows 11, RTX 2060 driver 610.47, Intel UHD driver
+31.0.101.2115, WARP 10.0.26100) on 2026-12-27 unless a line says otherwise.
+
+| Choice | Evidence |
+|---|---|
+| `wgpu` 30.0.2 | Vello's workspace uses 30.0. One test picture on 5 device paths: largest mean FLIP 0.00286, worst 32x32 block 0.00650. Command: `cargo test -p chitrak --test devices -- --nocapture` |
+| Parity also limits the worst 32x32 block (0.05) | A mean over the whole frame can hide a small missing detail. The number is provisional until B and C are measured. |
+| Hardware ray query | Works on RTX 2060 through Vulkan: 4,096 rays match the formula. Not offered through Direct3D 12 with the default shader compiler (FXC). Not tested on B and C. |
+| `doctor` tests each device in its own process | Intel's Vulkan driver (`igvk64.dll`) crashed the process in 10 of 12 runs, 5 of them before giving an answer. The same chip through Direct3D 12: 0 of 12. |
+| Intel UHD on Windows | Open: update the driver, or use Direct3D 12 for it. The device tests stay red until the owner decides. |
+| `unsafe` in two small crates | `chitrak-encode` calls the system encoder. `chitrak-experimental` holds the one call `wgpu` requires for ray query. All other crates forbid it. |
+| Windows H.264: Microsoft's encoder, called directly | Passes at 23.976, 29.97, 30 and 59.94 fps; largest flat-colour error 3 of 255 (the limit is 3). Windows' own MP4 writer turned 30000/1001 into 2997/100. |
+| B-frames off | Keeps frames in display order, so the MP4 needs no reordering table. Costs some file size (not measured). |
+| Own MP4 writer (`mp4.rs`) instead of `muxide` 0.5.0 | `muxide` uses a fixed 90,000 clock, which cannot hold 23.976 or 59.94 fps exactly, and a search of its source found no colour tag. |
+| Project in `C:\dev\chitrak` | OneDrive syncing can lock Git and build files. |
+| Program size | 5,992,448 bytes, 2,554,691 zipped, with `wgpu`, `vello_cpu` and the encoder. G1 allows 25 MB. |
+| Licences | `cargo deny check` passes with only the approved list (cargo-deny 0.22.3). |
+| `gltf` crate extensions | Its main branch lists clearcoat, sheen and animation pointer among others; the released 1.4.1 has not been compared yet. |

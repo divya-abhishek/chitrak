@@ -9,7 +9,11 @@ fn doctor_saves_a_complete_report() {
         .arg(&dir)
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let text = std::fs::read_to_string(dir.join("doctor.json")).unwrap();
     let r: serde_json::Value = serde_json::from_str(&text).unwrap();
     let devices = r["devices"].as_array().unwrap();
@@ -21,6 +25,10 @@ fn doctor_saves_a_complete_report() {
         let rq = d["ray_query"]["status"].as_str().unwrap();
         assert!(["works", "fails", "not offered"].contains(&rq), "{rq}");
     }
-    assert!(r["h264_encoder"]["status"].is_string());
+    assert_eq!(r["renderer_2d"]["status"], "works");
+    assert_eq!(
+        r["h264_encoder"]["status"],
+        if cfg!(windows) { "works" } else { "fails" }
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }
