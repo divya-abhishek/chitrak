@@ -33,12 +33,80 @@ fn sides_sky() -> Vec<u8> {
     hdr
 }
 
+/// Dark, with one bright row 11 degrees above the horizon.
+fn ring_sky() -> Vec<u8> {
+    let mut hdr = b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 8 +X 8\n".to_vec();
+    for row in 0..8 {
+        hdr.extend([if row == 3 { 128 } else { 0 }, 0, 0, 129].repeat(8));
+    }
+    hdr
+}
+
+/// One pixel, (204, 128, 230): a normal that leans 37 degrees towards +X.
+const LEANING: [u8; 69] = [
+    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0,
+    0, 0, 144, 119, 83, 222, 0, 0, 0, 12, 73, 68, 65, 84, 120, 156, 99, 56, 211, 240, 12, 0, 4, 78,
+    2, 51, 247, 96, 16, 123, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+];
+
+/// A model file with one flat square of 8 m that looks up.
+fn square(normal: &str, grey: u8, more: &str) -> Vec<u8> {
+    let mut data = Vec::new();
+    for [x, z] in [
+        [-4.0f32, -4.0f32],
+        [-4.0, 4.0],
+        [4.0, 4.0],
+        [-4.0, -4.0],
+        [4.0, 4.0],
+        [4.0, -4.0],
+    ] {
+        for v in [x, 0.0, z, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 1.0, x, z] {
+            data.extend(v.to_le_bytes());
+        }
+    }
+    data.extend(LEANING);
+    data.resize(data.len().next_multiple_of(4), 0);
+    let mut json = format!(
+        r#"{{"asset":{{"version":"2.0"}},"extensionsUsed":["KHR_materials_sheen"],"scenes":[{{"nodes":[0]}}],"scene":0,"nodes":[{{"mesh":0}}],
+"meshes":[{{"primitives":[{{"attributes":{{"POSITION":0,"NORMAL":1,"TANGENT":2,"TEXCOORD_0":3}},"material":0}}]}}],
+"materials":[{{{normal}"pbrMetallicRoughness":{{"baseColorFactor":[{grey},{grey},{grey},1],"metallicFactor":0,"roughnessFactor":1}}{more}}}],
+"textures":[{{"source":0}}],"images":[{{"bufferView":1,"mimeType":"image/png"}}],"buffers":[{{"byteLength":{}}}],
+"bufferViews":[{{"buffer":0,"byteLength":288,"byteStride":48}},{{"buffer":0,"byteOffset":288,"byteLength":69}}],
+"accessors":[{{"bufferView":0,"componentType":5126,"count":6,"type":"VEC3","min":[-4,0,-4],"max":[4,0,4]}},
+{{"bufferView":0,"byteOffset":12,"componentType":5126,"count":6,"type":"VEC3"}},
+{{"bufferView":0,"byteOffset":24,"componentType":5126,"count":6,"type":"VEC4"}},
+{{"bufferView":0,"byteOffset":40,"componentType":5126,"count":6,"type":"VEC2"}}]}}"#,
+        data.len()
+    );
+    while !json.len().is_multiple_of(4) {
+        json.push(' ');
+    }
+    let mut file = b"glTF".to_vec();
+    file.extend(2u32.to_le_bytes());
+    file.extend((28 + json.len() as u32 + data.len() as u32).to_le_bytes());
+    for (kind, part) in [(b"JSON", json.as_bytes()), (b"BIN\0", &data)] {
+        file.extend((part.len() as u32).to_le_bytes());
+        file.extend(kind);
+        file.extend(part);
+    }
+    file
+}
+
 fn world(body: &str) -> World {
     let text = format!("size {SIDE}x{SIDE} fps 30 length 10s\nworld\n{body}\n");
     let scene = Scene::parse(&text, &[]).unwrap_or_else(|e| panic!("{text}\n{e:?}"));
     let load = |name: &str| match name {
         "white.hdr" => Ok(white_sky()),
         "sides.hdr" => Ok(sides_sky()),
+        "ring.hdr" => Ok(ring_sky()),
+        "bumpy white.glb" => Ok(square(r#""normalTexture":{"index":0},"#, 1, "")),
+        "bumpy black.glb" => Ok(square(r#""normalTexture":{"index":0},"#, 0, "")),
+        "plain.glb" => Ok(square("", 0, "")),
+        "cloth.glb" => Ok(square(
+            "",
+            0,
+            r#","extensions":{"KHR_materials_sheen":{"sheenColorFactor":[1,1,1],"sheenRoughnessFactor":0.5}}"#,
+        )),
         _ => Err("not found".into()),
     };
     let size = [SIDE as u32; 2];
@@ -145,6 +213,117 @@ fn a_square_light_gives_the_light_of_its_whole_surface() {
         let p = at(&picture, pixel, 100);
         near(&format!("square light at {x} m"), p[0], expected(x), 4.0);
         assert!(p[1] < 1e-3 && p[2] < 1e-3, "a red light gave {p:?}");
+    }
+}
+
+/// A painted-on bump does not stand out into light that only grazes the surface
+/// (Estevez, Lecocq and Stein 2019, as in Cycles).
+#[test]
+fn bumps_stay_dark_when_light_grazes_the_surface() {
+    let light = |model: &str, height: f32| {
+        let body = format!(
+            "  camera at 0,20,0 look 0,0,0 ortho 4 tone none\n  model \"{model}.glb\"\n  light sun azimuth 90 elevation {height} power 3 size 0"
+        );
+        at(&frame(&body, 0), 100, 100)[0]
+    };
+    // White less black leaves the matt part alone.
+    let matt = |height| light("bumpy white", height) - light("bumpy black", height);
+    let n = [204.0f32, 128.0, 230.0].map(|v| v / 255.0 * 2.0 - 1.0);
+    let size = n.iter().map(|v| v * v).sum::<f32>().sqrt();
+    let n = n.map(|v| v / size);
+    let above = matt(90.0);
+    for height in [60.0f32, 20.0, 5.0, 1.0] {
+        let (sin, cos) = height.to_radians().sin_cos();
+        let bump = (0.125 * (1.0 / (n[2] * n[2]) - 1.0)).min(1.0);
+        let kept = 2.0 / (1.0 + (1.0 + bump * (1.0 / (sin * sin) - 1.0)).sqrt());
+        let want = (n[0] * cos + n[2] * sin) / n[2] * kept;
+        near(
+            &format!("bump, sun {height} degrees high"),
+            matt(height) / above,
+            want,
+            2.0,
+        );
+    }
+}
+
+/// How much light cloth sends back, by the formula of KHR_materials_sheen.
+#[test]
+fn cloth_shines_as_the_gltf_standard_says() {
+    let cloth = |l: [f32; 3], v: [f32; 3]| {
+        let h = [l[0] + v[0], l[1] + v[1], l[2] + v[2]];
+        let nh = h[1] / h.iter().map(|x| x * x).sum::<f32>().sqrt();
+        let narrow = 1.0 / (0.5f32 * 0.5);
+        let d = (2.0 + narrow) * (1.0 - nh * nh).max(0.0).powf(narrow / 2.0) / (2.0 * PI);
+        d / (4.0 * (l[1] + v[1] - l[1] * v[1])) * l[1]
+    };
+    for up in [0.3f32, 0.6, 0.9] {
+        let v = [0.0, up, (1.0 - up * up).sqrt()];
+        let mut all = 0.0;
+        let k = 300;
+        for i in 0..k * k {
+            let y = ((i % k) as f32 + 0.5) / k as f32;
+            let (sin, cos) = (((i / k) as f32 + 0.5) / k as f32 * 2.0 * PI).sin_cos();
+            let r = (1.0 - y * y).sqrt();
+            all += cloth([r * cos, y, r * sin], v) * 2.0 * PI / (k * k) as f32;
+        }
+        let seen = |model: &str, light: &str| {
+            let body = format!(
+                "  camera at 0,{},{} look 0,0,0 ortho 1 tone none\n  model \"{model}.glb\"\n{light}",
+                v[1] * 9.0,
+                v[2] * 9.0
+            );
+            at(&frame(&body, 0), 100, 100)[0]
+        };
+        let sky = "  sky \"white.hdr\"";
+        let want = seen("plain", sky) * (1.0 - all) + all;
+        near(
+            &format!("cloth under a white sky, {up}"),
+            seen("cloth", sky),
+            want,
+            2.0,
+        );
+        let sun = "  light sun azimuth 90 elevation 40 power 3 size 0";
+        let (sin, cos) = 40.0f32.to_radians().sin_cos();
+        let want = seen("plain", sun) * (1.0 - all) + 3.0 * cloth([cos, sin, 0.0], v);
+        near(
+            &format!("cloth in the sun, {up}"),
+            seen("cloth", sun),
+            want,
+            2.0,
+        );
+    }
+}
+
+/// Rough surfaces gather the sky from all sides, also from near the horizon.
+#[test]
+fn rough_floors_reflect_the_whole_sky() {
+    for rough in [1.0f32, 0.8, 0.5, 0.3] {
+        // GGX seen from straight above, added up over the half sphere.
+        let a = rough * rough;
+        let mut want = 0.0;
+        let k = 20_000;
+        for i in 0..k {
+            let nl = (i as f32 + 0.5) / k as f32;
+            let row = nl.acos() / PI * 8.0 - 0.5;
+            let sky = (1.0 - (row - 3.0).abs()).max(0.0);
+            let nh = ((1.0 + nl) / 2.0).sqrt();
+            let d = a * a / (PI * (nh * nh * (a * a - 1.0) + 1.0).powi(2));
+            let g = 0.5 / (nl + (nl * nl * (1.0 - a * a) + a * a).sqrt());
+            let f = 0.04 + 0.96 * (1.0 - nh).powi(5);
+            want += sky * d * g * f * nl * 2.0 * PI / k as f32;
+        }
+        let body = format!(
+            "  camera at 0,20,0 look 0,0,0 ortho 1 tone none\n  sky \"ring.hdr\" power 100\n  ground fill #000000 rough {rough}"
+        );
+        let got = at(&frame(&body, 0), 100, 100)[0];
+        println!(
+            "floor of roughness {rough}: {got:.4}, expected {:.4}",
+            want * 100.0
+        );
+        // Each roughness is mixed from two of 8 blurred skies. Where the sky is nearly black that is
+        // relatively coarse, so 0.25% of what a white sky gives (4.0) is allowed there.
+        let off = (got - want * 100.0).abs();
+        assert!(off <= (want * 6.0).max(0.01), "roughness {rough}: {got}");
     }
 }
 

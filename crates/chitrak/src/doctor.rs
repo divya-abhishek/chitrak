@@ -6,7 +6,14 @@
 use crate::{APP, gpu};
 use chitrak_encode::{QUALITY, VideoSpec, encode_h264};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use std::{fs, path::Path, process::Command, time::Instant};
+use std::{
+    fs,
+    io::Read,
+    path::Path,
+    process::{Command, Output, Stdio},
+    thread::JoinHandle,
+    time::{Duration, Instant},
+};
 
 /// Everything `doctor` found, as saved in `doctor.json`.
 #[derive(Serialize)]
@@ -122,9 +129,7 @@ fn child<T: DeserializeOwned>(
         .arg("--out")
         .arg(dir)
         .args(device.map(|n| n.to_string()));
-    let out = command
-        .output()
-        .map_err(|e| format!("cannot start the device test: {e}"))?;
+    let out = output_within(&mut command, PATIENCE)?;
     let answer = serde_json::from_slice(&out.stdout).map_err(|_| {
         let said = String::from_utf8_lossy(&out.stderr);
         format!(
@@ -134,6 +139,51 @@ fn child<T: DeserializeOwned>(
         )
     })?;
     Ok((answer, out.status.success()))
+}
+
+/// How long one device may take for its test. Software devices need a few seconds.
+pub const PATIENCE: Duration = Duration::from_secs(60);
+
+/// Like `output`, but stops the program after `limit`: a faulty driver can also freeze.
+pub fn output_within(command: &mut Command, limit: Duration) -> Result<Output, String> {
+    fn read(mut from: impl Read + Send + 'static) -> JoinHandle<Vec<u8>> {
+        std::thread::spawn(move || {
+            let mut data = vec![];
+            let _ = from.read_to_end(&mut data);
+            data
+        })
+    }
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("cannot start the device test: {e}"))?;
+    let (Some(stdout), Some(stderr)) = (child.stdout.take(), child.stderr.take()) else {
+        return Err("cannot read from the device test".into());
+    };
+    let (stdout, stderr) = (read(stdout), read(stderr));
+    let begin = Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if begin.elapsed() < limit => std::thread::sleep(Duration::from_millis(10)),
+            Ok(None) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!(
+                    "the graphics driver froze during the test and was stopped after {} s",
+                    limit.as_secs()
+                ));
+            }
+            Err(e) => return Err(format!("cannot wait for the device test: {e}")),
+        }
+    };
+    Ok(Output {
+        status,
+        stdout: stdout.join().unwrap_or_default(),
+        stderr: stderr.join().unwrap_or_default(),
+    })
 }
 
 /// Gives the list of all devices, in a fixed order, to `answer`.

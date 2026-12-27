@@ -1034,7 +1034,8 @@ fn sky_cubes(gpu: &Gpu, sky: Option<crate::sky::Sky>) -> (wgpu::TextureView, wgp
     let flat = gpu.texture(sky.size, 1, 1, SUM, U::TEXTURE_BINDING | U::COPY_DST);
     gpu.upload(&flat, 16, bytemuck::cast_slice(&sky.pixels));
     let flat = gpu.slice(&flat, 0, 0);
-    let side = sky.size[1].next_power_of_two().clamp(64, 1024);
+    // Below 512, the copies for rough surfaces would have too few pixels.
+    let side = sky.size[1].next_power_of_two().clamp(512, 1024);
     let sharp = cube(side, side.ilog2() + 1);
     let smooth = gpu.smooth();
     let mut encoder = gpu.encoder();
@@ -1050,7 +1051,7 @@ fn sky_cubes(gpu: &Gpu, sky: Option<crate::sky::Sky>) -> (wgpu::TextureView, wgp
     gpu.halve(&mut encoder, &sharp);
     gpu.queue.submit([encoder.finish()]);
     let from = view(&sharp);
-    let (shine, matt) = (cube(side, SKY_LEVELS.min(side.ilog2() + 1)), cube(32, 1));
+    let (shine, matt) = (cube(side, SKY_LEVELS), cube(32, 1));
     for (t, is_matt) in [(&shine, 0.0), (&matt, 1.0)] {
         for mip in 0..t.mip_level_count() {
             let mut encoder = gpu.encoder();

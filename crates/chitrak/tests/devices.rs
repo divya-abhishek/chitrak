@@ -1,11 +1,11 @@
 //! Every GPU and software driver on this machine must draw the same picture.
 //!
 //! Devices run through the real program, one process each: Intel's Vulkan
-//! driver 31.0.101.2115 (igvk64.dll) often crashes the process that uses it.
+//! driver 31.0.101.2115 (igvk64.dll) often crashes or freezes the process that uses it.
 //! The program does not render with that path, so its crashes are printed here
 //! but do not fail a test. Its pictures are still compared. See DECISIONS.md.
 use chitrak::{
-    doctor::{Device, Identity},
+    doctor::{Device, Identity, PATIENCE, output_within},
     gpu::TEST_SIZE,
 };
 use std::{
@@ -18,14 +18,14 @@ const BLOCK: usize = 32;
 
 fn probe(device: Option<usize>, dir: &PathBuf) -> (Vec<u8>, bool) {
     let mut c = Command::new(env!("CARGO_BIN_EXE_chitrak"));
-    let o = c
-        .arg("probe")
+    c.arg("probe")
         .arg("--out")
         .arg(dir)
-        .args(device.map(|n| n.to_string()))
-        .output()
-        .unwrap();
-    (o.stdout, o.status.success())
+        .args(device.map(|n| n.to_string()));
+    match output_within(&mut c, PATIENCE) {
+        Ok(o) => (o.stdout, o.status.success()),
+        Err(e) => (e.into_bytes(), false),
+    }
 }
 
 /// The picture from every device that drew one, and what went wrong elsewhere.
@@ -64,7 +64,10 @@ fn draw_everywhere() -> Round {
         };
         let (json, clean) = probe(Some(n), &dir);
         let Ok(d) = serde_json::from_slice::<Device>(&json) else {
-            fault("crashed while drawing".into());
+            fault(format!(
+                "crashed or froze while drawing. {}",
+                String::from_utf8_lossy(&json)
+            ));
             continue;
         };
         if !clean {
@@ -161,4 +164,14 @@ fn flat_brand_colour_is_exact() {
         assert_eq!(p[at..at + 4], [0xFF, 0x5A, 0x00, 0xFF], "{name}");
     }
     round.all_devices_worked();
+}
+
+#[test]
+fn a_frozen_device_test_is_stopped() {
+    let mut endless = Command::new("ping");
+    endless.args([if cfg!(windows) { "-n" } else { "-c" }, "60", "127.0.0.1"]);
+    let begin = std::time::Instant::now();
+    let said = output_within(&mut endless, std::time::Duration::from_secs(1)).unwrap_err();
+    assert!(said.contains("froze"), "{said}");
+    assert!(begin.elapsed().as_secs() < 10);
 }

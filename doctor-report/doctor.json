@@ -1,0 +1,94 @@
+{
+  "app": "chitrak",
+  "version": "0.0.0",
+  "os": "windows",
+  "arch": "x86_64",
+  "devices": [
+    {
+      "name": "NVIDIA GeForce RTX 2060",
+      "kind": "separate GPU",
+      "backend": "Vulkan",
+      "driver": "NVIDIA 610.47",
+      "picture": {
+        "status": "works",
+        "file": "device-0.png",
+        "milliseconds": 226
+      },
+      "ray_query": {
+        "status": "works",
+        "milliseconds": 312
+      },
+      "closes_cleanly": true
+    },
+    {
+      "name": "Intel(R) UHD Graphics",
+      "kind": "built-in GPU",
+      "backend": "Vulkan",
+      "driver": "Intel Corporation Intel driver",
+      "not_used_because": "Intel's Vulkan driver can crash, so Direct3D 12 is used for this GPU",
+      "picture": {
+        "status": "fails",
+        "error": "the graphics driver crashed during the test (exit code: 0xc0000005). "
+      },
+      "ray_query": {
+        "status": "fails",
+        "error": "the graphics driver crashed during the test (exit code: 0xc0000005). "
+      },
+      "closes_cleanly": false
+    },
+    {
+      "name": "NVIDIA GeForce RTX 2060",
+      "kind": "separate GPU",
+      "backend": "Dx12",
+      "driver": "32.0.16.1047",
+      "picture": {
+        "status": "works",
+        "file": "device-2.png",
+        "milliseconds": 417
+      },
+      "ray_query": {
+        "status": "not offered"
+      },
+      "closes_cleanly": true
+    },
+    {
+      "name": "Intel(R) UHD Graphics",
+      "kind": "built-in GPU",
+      "backend": "Dx12",
+      "driver": "31.0.101.2115",
+      "picture": {
+        "status": "works",
+        "file": "device-3.png",
+        "milliseconds": 497
+      },
+      "ray_query": {
+        "status": "not offered"
+      },
+      "closes_cleanly": true
+    },
+    {
+      "name": "Microsoft Basic Render Driver",
+      "kind": "software (CPU)",
+      "backend": "Dx12",
+      "driver": "10.0.26100.10248",
+      "picture": {
+        "status": "works",
+        "file": "device-4.png",
+        "milliseconds": 333
+      },
+      "ray_query": {
+        "status": "not offered"
+      },
+      "closes_cleanly": true
+    }
+  ],
+  "renderer_2d": {
+    "status": "works",
+    "milliseconds": 0
+  },
+  "h264_encoder": {
+    "status": "works",
+    "file": "encoder-test.mp4",
+    "milliseconds": 3179
+  }
+}

@@ -193,6 +193,16 @@ fn turned(d: vec3f) -> vec3f {
     return vec3f(frame.sky.y * d.x - frame.sky.x * d.z, d.y, frame.sky.x * d.x + frame.sky.y * d.z);
 }
 
+// How much light reaches the matt part of a painted-on bump. Without this, bumps glow where
+// light only grazes the real surface. Estevez, Lecocq and Stein 2019, with the numbers of
+// Cycles (kernel/closure/bsdf.h, Apache-2.0).
+fn grazed(own: vec3f, n: vec3f, l: vec3f) -> f32 {
+    let nn = clamp(dot(own, n), 1e-3, 1.0);
+    let nl = clamp(dot(own, l), 1e-4, 1.0);
+    let bump = min(0.125 * (1.0 / (nn * nn) - 1.0), 1.0);
+    return 2.0 / (1.0 + sqrt(1.0 + bump * (1.0 / (nl * nl) - 1.0)));
+}
+
 fn lit(light: u32, at: vec3f, face: vec3f, l: vec3f) -> f32 {
     let shape = lights[light].shape;
     let first = u32(shape.y);
@@ -323,10 +333,11 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
         if nl > 0.0 {
             let nh = max(dot(n, h), 0.0);
             let a = min(sqrt(a0 * a0 + wide * wide + 1e-6), 1.0);
-            out = (head_on + (1.0 - head_on) * f) * shine(a, nh, nl, nv) * bounce + matt / PI;
+            let soft = grazed(own, n, l);
+            out = (head_on + (1.0 - head_on) * f) * shine(a, nh, nl, nv) * bounce + matt / PI * soft;
             let sa = 1.0 / max(sheen_rough * sheen_rough, 0.0005);
             let cloth = (2.0 + sa) * pow(max(1.0 - nh * nh, 0.0), sa * 0.5) / (2.0 * PI) / (4.0 * (nl + nv - nl * nv));
-            out = (out * under_sheen + sheen * cloth) * nl * under_coat;
+            out = (out * under_sheen + sheen * cloth * soft) * nl * under_coat;
         }
         if coat > 0.0 && coat_nl > 0.0 {
             let a = min(sqrt(coat_a0 * coat_a0 + wide * wide + 1e-6), 1.0);

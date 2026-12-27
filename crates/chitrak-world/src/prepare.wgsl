@@ -100,7 +100,9 @@ fn blurred(v: V) -> @location(0) vec4f {
             let r = sqrt(max(1.0 - z * z, 0.0));
             let h = vec3f(r * cos(phi), r * sin(phi), z);
             l = vec3f(2.0 * h.z * h.x, 2.0 * h.z * h.y, 2.0 * h.z * h.z - 1.0);
-            w = l.z;
+            // What the facets do not hide, seen from straight above. The usual w = l.z
+            // loses up to half of the light near the horizon.
+            w = select(0.0, 2.0 * l.z / (l.z + sqrt(l.z * l.z * (1.0 - a * a) + a * a)), l.z > 0.0);
             let d = z * z * (a * a - 1.0) + 1.0;
             pdf = a * a / (PI * d * d) * 0.25;
         }
