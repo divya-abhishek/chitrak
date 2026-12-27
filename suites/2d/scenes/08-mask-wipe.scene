@@ -1,0 +1,11 @@
+size 1920x1080  fps 30  length 4s
+background #101418
+font "../../assets/fonts/Inter.ttf"
+
+image "../../assets/images/photo-07.jpg" size 1920x1080
+
+group
+  mask box size 2520x1080 fill linear 90deg #FFFFFF, #FFFFFF 88.0952%, #FFFFFF00
+    x: 0.5s -2520, 3s -300 ease in-out
+  box size 1920x1080 fill linear 135deg #FF5A00, #D64570, #5B7DB1
+  text "New season" size 220 weight 800 fill linear 90deg #F4EFE6, #F2C14E at 960,540 anchor center

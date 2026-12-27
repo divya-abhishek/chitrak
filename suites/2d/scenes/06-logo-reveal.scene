@@ -1,0 +1,14 @@
+size 1920x1080  fps 30  length 4s
+background #F4EFE6
+font "../../assets/fonts/Inter.ttf"
+
+group at 960,430
+  scale: 0.2s 0.6, 1.4s 1
+  rotate: 0.2s -30, 1.4s 0
+  mask circle size 600
+    size: 0.2s 0, 1.4s 600 ease in-out
+  image "../../assets/images/logo.svg" size 600x600 anchor center
+
+text "Fresh Press" size 96 weight 700 fill #101418 at 960,860 anchor center
+  y: 1.3s 900, 2.1s 860
+  opacity: 1.3s 0, 2.1s 1

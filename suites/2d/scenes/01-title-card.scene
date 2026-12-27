@@ -1,0 +1,16 @@
+size 1920x1080  fps 30  length 5s
+background #101418
+font "../../assets/fonts/Inter.ttf"
+
+group
+  opacity: 4.5s 1, 5s 0 ease in-out
+
+  text "Fresh Press" size 160 weight 700 fill #F4EFE6 at 960,480 anchor center
+    y: 0.2s 540, 1s 480
+    opacity: 0.2s 0, 1s 1
+
+  box size 480x8 fill #FF5A00 at 960,596 anchor top
+    width: 0.7s 0, 1.6s 480 ease in-out
+
+  text "Cold brew, made slowly" size 48 fill #F4EFE6 at 960,670 anchor center
+    opacity: 1.2s 0, 2s 1

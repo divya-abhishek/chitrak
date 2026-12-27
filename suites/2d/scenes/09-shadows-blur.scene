@@ -1,0 +1,53 @@
+size 1920x1080  fps 30  length 5s
+background #101418
+font "../../assets/fonts/Inter.ttf"
+
+circle size 420 fill #FF5A00 blur 80 at 380,300
+  x: 0s 260, 5s 500 ease in-out
+circle size 500 fill #1FB5A8 blur 80 at 1500,260
+  x: 0s 1620, 5s 1380 ease in-out
+circle size 460 fill #D64570 blur 80 at 1000,880
+  x: 0s 880, 5s 1120 ease in-out
+
+group at 210,190
+  y: 0.2s 270, 1.2s 190
+  opacity: 0.2s 0, 1.2s 1
+  box size 460x310 radius 24 fill #F4EFE6 shadow 0,24 48 #00000073
+  box size 396x170 radius 14 fill #FF5A00 at 32,32
+  text "Bloom" size 40 weight 700 fill #101418 at 32,252
+
+group at 730,190
+  y: 0.32s 270, 1.32s 190
+  opacity: 0.32s 0, 1.32s 1
+  box size 460x310 radius 24 fill #F4EFE6 shadow 0,24 48 #00000073
+  box size 396x170 radius 14 fill #1FB5A8 at 32,32
+  text "Pour" size 40 weight 700 fill #101418 at 32,252
+
+group at 1250,190
+  y: 0.44s 270, 1.44s 190
+  opacity: 0.44s 0, 1.44s 1
+  box size 460x310 radius 24 fill #F4EFE6 shadow 0,24 48 #00000073
+  box size 396x170 radius 14 fill #F2C14E at 32,32
+  text "Steep" size 40 weight 700 fill #101418 at 32,252
+
+group at 210,560
+  y: 0.56s 640, 1.56s 560
+  opacity: 0.56s 0, 1.56s 1
+  box size 460x310 radius 24 fill #F4EFE6 shadow 0,24 48 #00000073
+  box size 396x170 radius 14 fill #5B7DB1 at 32,32
+  text "Press" size 40 weight 700 fill #101418 at 32,252
+
+group at 730,560
+  y: 0.68s 640, 1.68s 560
+  opacity: 0.68s 0, 1.68s 1
+  blur: 2s 0, 3s 16 ease in-out, 4s 0 ease in-out
+  box size 460x310 radius 24 fill #F4EFE6 shadow 0,24 48 #00000073
+  box size 396x170 radius 14 fill #D64570 at 32,32
+  text "Chill" size 40 weight 700 fill #101418 at 32,252
+
+group at 1250,560
+  y: 0.8s 640, 1.8s 560
+  opacity: 0.8s 0, 1.8s 1
+  box size 460x310 radius 24 fill #F4EFE6 shadow 0,24 48 #00000073
+  box size 396x170 radius 14 fill #101418 at 32,32
+  text "Serve" size 40 weight 700 fill #101418 at 32,252

@@ -1,0 +1,72 @@
+size 1920x1080  fps 30  length 60s
+background #101418
+font "../../assets/fonts/Inter.ttf"
+
+group start 0s end 10s
+  opacity: 0s 0, 0.6s 1 ease in-out, 9.4s 1, 10s 0 ease in-out
+  image "../../assets/images/photo-00.jpg" size 960x1080 at 960,0
+    scale: 0s 1, 10s 1.08 ease linear
+  box size 960x1080 fill #101418
+  text "Step 1 of 6" size 44 weight 700 fill #FF5A00 at 120,300
+  text "Pick" size 170 weight 700 fill #F4EFE6 at 120,450
+    y: 0.1s 500, 0.9s 450
+  text "Ripe cherries, chosen by hand" size 46 fill #F4EFE6 at 120,610
+    opacity: 0.5s 0, 1.2s 1
+
+group start 10s end 20s
+  opacity: 0s 0, 0.6s 1 ease in-out, 9.4s 1, 10s 0 ease in-out
+  image "../../assets/images/photo-04.jpg" size 960x1080 at 960,0
+    scale: 0s 1, 10s 1.08 ease linear
+  box size 960x1080 fill #101418
+  text "Step 2 of 6" size 44 weight 700 fill #1FB5A8 at 120,300
+  text "Wash" size 170 weight 700 fill #F4EFE6 at 120,450
+    y: 0.1s 500, 0.9s 450
+  text "Clean water, twelve hours" size 46 fill #F4EFE6 at 120,610
+    opacity: 0.5s 0, 1.2s 1
+
+group start 20s end 30s
+  opacity: 0s 0, 0.6s 1 ease in-out, 9.4s 1, 10s 0 ease in-out
+  image "../../assets/images/photo-08.jpg" size 960x1080 at 960,0
+    scale: 0s 1, 10s 1.08 ease linear
+  box size 960x1080 fill #101418
+  text "Step 3 of 6" size 44 weight 700 fill #F2C14E at 120,300
+  text "Dry" size 170 weight 700 fill #F4EFE6 at 120,450
+    y: 0.1s 500, 0.9s 450
+  text "Ten days of mountain sun" size 46 fill #F4EFE6 at 120,610
+    opacity: 0.5s 0, 1.2s 1
+
+group start 30s end 40s
+  opacity: 0s 0, 0.6s 1 ease in-out, 9.4s 1, 10s 0 ease in-out
+  image "../../assets/images/photo-12.jpg" size 960x1080 at 960,0
+    scale: 0s 1, 10s 1.08 ease linear
+  box size 960x1080 fill #101418
+  text "Step 4 of 6" size 44 weight 700 fill #D64570 at 120,300
+  text "Roast" size 170 weight 700 fill #F4EFE6 at 120,450
+    y: 0.1s 500, 0.9s 450
+  text "Eleven minutes, never rushed" size 46 fill #F4EFE6 at 120,610
+    opacity: 0.5s 0, 1.2s 1
+
+group start 40s end 50s
+  opacity: 0s 0, 0.6s 1 ease in-out, 9.4s 1, 10s 0 ease in-out
+  image "../../assets/images/photo-16.jpg" size 960x1080 at 960,0
+    scale: 0s 1, 10s 1.08 ease linear
+  box size 960x1080 fill #101418
+  text "Step 5 of 6" size 44 weight 700 fill #5B7DB1 at 120,300
+  text "Rest" size 170 weight 700 fill #F4EFE6 at 120,450
+    y: 0.1s 500, 0.9s 450
+  text "Three quiet days" size 46 fill #F4EFE6 at 120,610
+    opacity: 0.5s 0, 1.2s 1
+
+group start 50s end 60s
+  opacity: 0s 0, 0.6s 1 ease in-out, 9.4s 1, 10s 0 ease in-out
+  image "../../assets/images/photo-20.jpg" size 960x1080 at 960,0
+    scale: 0s 1, 10s 1.08 ease linear
+  box size 960x1080 fill #101418
+  text "Step 6 of 6" size 44 weight 700 fill #FF5A00 at 120,300
+  text "Pour" size 170 weight 700 fill #F4EFE6 at 120,450
+    y: 0.1s 500, 0.9s 450
+  text "Your cup is ready" size 46 fill #F4EFE6 at 120,610
+    opacity: 0.5s 0, 1.2s 1
+
+box size 1920x16 fill #FF5A00 at 0,1064
+  width: 0s 0, 60s 1920 ease linear

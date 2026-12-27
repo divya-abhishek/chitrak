@@ -1,0 +1,1004 @@
+size 1920x1080  fps 30  length 5s
+background #101418
+font "../../assets/fonts/Inter.ttf"
+
+text "bean" size 33 weight 700 fill #D64570 anchor center
+  at: 0s 682.9,22.05, 5s 664.11,169.6 ease linear
+text "roast" size 25 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1616.95,938.24, 5s 1887.1,878.82 ease linear
+text "grind" size 40 weight 400 fill #1FB5A8 anchor center
+  at: 0s 57.13,737.65, 5s 156.73,652.98 ease linear
+text "pour" size 19 weight 700 fill #D64570 anchor center
+  at: 0s 906.22,540.44, 5s 892.29,662.9 ease linear
+text "bloom" size 28 weight 400 fill #1FB5A8 anchor center
+  at: 0s 619.63,534.17, 5s 367.98,487.69 ease linear
+text "steam" size 18 weight 400 fill #D64570 anchor center
+  at: 0s 24.24,306.78, 5s 311.91,237.09 ease linear
+text "crema" size 27 weight 700 fill #5B7DB1 anchor center
+  at: 0s 191.7,574.04, 5s -78.65,475.92 ease linear
+text "press" size 40 weight 400 fill #FF5A00 anchor center
+  at: 0s 1786.2,290.53, 5s 1752.88,449.84 ease linear
+text "filter" size 19 weight 700 fill #5B7DB1 anchor center
+  at: 0s 755.42,875.97, 5s 650.47,832.55 ease linear
+text "kettle" size 18 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1294.58,112.89, 5s 1423.9,165.42 ease linear
+text "morning" size 32 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1264.56,551.21, 5s 1010.4,431.02 ease linear
+text "slow" size 28 weight 400 fill #5B7DB1 anchor center
+  at: 0s 223.57,753.64, 5s 137.9,846.93 ease linear
+text "fresh" size 22 weight 700 fill #5B7DB1 anchor center
+  at: 0s 515.93,249.92, 5s 354.27,196.44 ease linear
+text "aroma" size 21 weight 400 fill #F2C14E anchor center
+  at: 0s 401.43,902.35, 5s 472.49,1050.17 ease linear
+text "origin" size 23 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1190.31,228.65, 5s 1461.38,227.97 ease linear
+text "harvest" size 40 weight 700 fill #FF5A00 anchor center
+  at: 0s 615.06,12.63, 5s 327.01,-112.05 ease linear
+text "altitude" size 37 weight 400 fill #D64570 anchor center
+  at: 0s 1286.19,871.63, 5s 1357.72,776.21 ease linear
+text "washed" size 19 weight 400 fill #D64570 anchor center
+  at: 0s 343.71,452.02, 5s 137.3,575.46 ease linear
+text "honey" size 34 weight 700 fill #5B7DB1 anchor center
+  at: 0s 81.15,20.41, 5s 103.72,70.04 ease linear
+text "natural" size 19 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1676.48,224.89, 5s 1679.21,97.42 ease linear
+text "cup" size 41 weight 400 fill #D64570 anchor center
+  at: 0s 1458.6,335.48, 5s 1232.57,228.01 ease linear
+text "barista" size 22 weight 400 fill #F2C14E anchor center
+  at: 0s 514.08,719.7, 5s 458.68,876.32 ease linear
+text "ratio" size 20 weight 700 fill #F4EFE6 anchor center
+  at: 0s 9.64,61.92, 5s -219.84,179.44 ease linear
+text "extract" size 39 weight 400 fill #F2C14E anchor center
+  at: 0s 1243.73,714.55, 5s 1538.58,870.1 ease linear
+text "bean" size 25 weight 400 fill #5B7DB1 anchor center
+  at: 0s 246.25,279.37, 5s 405.94,131.42 ease linear
+text "roast" size 35 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1706.94,36.06, 5s 1885.14,64.57 ease linear
+text "grind" size 38 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1086.02,869.56, 5s 1296.29,810.97 ease linear
+text "pour" size 26 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1031.64,90.17, 5s 746.73,146.79 ease linear
+text "bloom" size 24 weight 700 fill #D64570 anchor center
+  at: 0s 773.34,1048.87, 5s 511.8,888.96 ease linear
+text "steam" size 29 weight 400 fill #1FB5A8 anchor center
+  at: 0s 974.62,267.57, 5s 693.57,366.97 ease linear
+text "crema" size 37 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1172.32,935.55, 5s 1122.44,1043.65 ease linear
+text "press" size 32 weight 400 fill #D64570 anchor center
+  at: 0s 1082.95,796.37, 5s 1002.42,952.61 ease linear
+text "filter" size 20 weight 400 fill #D64570 anchor center
+  at: 0s 1787.83,567.26, 5s 1822.95,688.97 ease linear
+text "kettle" size 26 weight 700 fill #FF5A00 anchor center
+  at: 0s 478.99,815.19, 5s 585.08,908.21 ease linear
+text "morning" size 21 weight 400 fill #F4EFE6 anchor center
+  at: 0s 248.6,513.73, 5s 251.26,625.64 ease linear
+text "slow" size 41 weight 400 fill #D64570 anchor center
+  at: 0s 1735.39,210.99, 5s 1681.32,320.69 ease linear
+text "fresh" size 42 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1852.13,746.73, 5s 1676.38,788.95 ease linear
+text "aroma" size 20 weight 400 fill #FF5A00 anchor center
+  at: 0s 340.64,763.17, 5s 196.94,917.45 ease linear
+text "origin" size 28 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1749.27,955.26, 5s 1544.7,877.73 ease linear
+text "harvest" size 27 weight 400 fill #1FB5A8 anchor center
+  at: 0s 459.54,214.21, 5s 585.07,110.8 ease linear
+text "altitude" size 33 weight 400 fill #F2C14E anchor center
+  at: 0s 196.04,876.17, 5s 427.24,815.13 ease linear
+text "washed" size 20 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1544.76,563.04, 5s 1273.36,671.91 ease linear
+text "honey" size 33 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1163.98,379.09, 5s 954.63,387.56 ease linear
+text "natural" size 21 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1866.46,445.52, 5s 1619.7,295.37 ease linear
+text "cup" size 26 weight 700 fill #D64570 anchor center
+  at: 0s 615.65,908.7, 5s 609.38,929.25 ease linear
+text "barista" size 24 weight 400 fill #F2C14E anchor center
+  at: 0s 1175.62,626.02, 5s 1456.34,689.74 ease linear
+text "ratio" size 20 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1871.99,402.19, 5s 1749.79,330.94 ease linear
+text "extract" size 22 weight 700 fill #F2C14E anchor center
+  at: 0s 196.97,286.45, 5s 391.31,323.23 ease linear
+text "bean" size 26 weight 400 fill #F2C14E anchor center
+  at: 0s 118.0,637.49, 5s 150.41,509.29 ease linear
+text "roast" size 23 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1179.27,957.49, 5s 1329.19,940.13 ease linear
+text "grind" size 40 weight 400 fill #FF5A00 anchor center
+  at: 0s 626.43,1005.19, 5s 819.34,1091.4 ease linear
+text "pour" size 25 weight 400 fill #F4EFE6 anchor center
+  at: 0s 587.07,455.22, 5s 570.71,581.86 ease linear
+text "bloom" size 18 weight 700 fill #F4EFE6 anchor center
+  at: 0s 399.77,926.15, 5s 617.78,777.53 ease linear
+text "steam" size 23 weight 700 fill #F4EFE6 anchor center
+  at: 0s 513.77,565.69, 5s 237.24,522.33 ease linear
+text "crema" size 18 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1673.73,536.18, 5s 1435.08,628.96 ease linear
+text "press" size 41 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1476.33,761.61, 5s 1592.75,918.22 ease linear
+text "filter" size 26 weight 400 fill #D64570 anchor center
+  at: 0s 1296.87,315.51, 5s 1567.67,413.3 ease linear
+text "kettle" size 28 weight 700 fill #5B7DB1 anchor center
+  at: 0s 938.71,717.06, 5s 885.9,730.11 ease linear
+text "morning" size 29 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1181.27,861.09, 5s 1326.75,1002.66 ease linear
+text "slow" size 40 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1555.66,881.05, 5s 1285.04,882.84 ease linear
+text "fresh" size 41 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1449.73,506.44, 5s 1191.72,393.65 ease linear
+text "aroma" size 18 weight 700 fill #D64570 anchor center
+  at: 0s 1788.86,618.57, 5s 1761.85,633.35 ease linear
+text "origin" size 37 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1318.73,1024.12, 5s 1434.59,1156.04 ease linear
+text "harvest" size 39 weight 400 fill #F2C14E anchor center
+  at: 0s 1534.62,378.8, 5s 1270.52,520.28 ease linear
+text "altitude" size 41 weight 700 fill #1FB5A8 anchor center
+  at: 0s 974.27,894.56, 5s 1267.1,876.96 ease linear
+text "washed" size 20 weight 700 fill #1FB5A8 anchor center
+  at: 0s 908.12,1067.72, 5s 638.52,977.21 ease linear
+text "honey" size 34 weight 700 fill #F2C14E anchor center
+  at: 0s 815.82,63.3, 5s 1031.51,202.37 ease linear
+text "natural" size 19 weight 400 fill #F2C14E anchor center
+  at: 0s 771.19,695.27, 5s 937.4,649.89 ease linear
+text "cup" size 36 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1883.85,428.53, 5s 2085.1,349.41 ease linear
+text "barista" size 32 weight 400 fill #1FB5A8 anchor center
+  at: 0s 142.0,471.8, 5s 331.16,328.81 ease linear
+text "ratio" size 42 weight 700 fill #F2C14E anchor center
+  at: 0s 23.43,880.98, 5s 40.09,840.71 ease linear
+text "extract" size 40 weight 700 fill #F2C14E anchor center
+  at: 0s 1220.25,334.32, 5s 1501.65,424.87 ease linear
+text "bean" size 35 weight 400 fill #FF5A00 anchor center
+  at: 0s 630.66,351.95, 5s 399.13,461.53 ease linear
+text "roast" size 25 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1220.53,474.98, 5s 1509.99,584.42 ease linear
+text "grind" size 29 weight 700 fill #FF5A00 anchor center
+  at: 0s 23.09,21.21, 5s 153.87,89.17 ease linear
+text "pour" size 23 weight 700 fill #FF5A00 anchor center
+  at: 0s 541.21,571.65, 5s 547.75,638.42 ease linear
+text "bloom" size 34 weight 400 fill #F4EFE6 anchor center
+  at: 0s 685.52,70.55, 5s 740.77,143.31 ease linear
+text "steam" size 28 weight 700 fill #D64570 anchor center
+  at: 0s 811.47,932.62, 5s 796.55,850.32 ease linear
+text "crema" size 26 weight 400 fill #F2C14E anchor center
+  at: 0s 546.71,8.22, 5s 480.05,-77.88 ease linear
+text "press" size 26 weight 400 fill #D64570 anchor center
+  at: 0s 1181.72,771.17, 5s 991.88,848.09 ease linear
+text "filter" size 18 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1633.88,475.34, 5s 1721.71,382.04 ease linear
+text "kettle" size 31 weight 400 fill #FF5A00 anchor center
+  at: 0s 40.37,659.09, 5s 28.56,637.22 ease linear
+text "morning" size 41 weight 400 fill #FF5A00 anchor center
+  at: 0s 1099.23,547.36, 5s 1009.97,498.57 ease linear
+text "slow" size 24 weight 400 fill #FF5A00 anchor center
+  at: 0s 689.66,693.02, 5s 630.38,735.62 ease linear
+text "fresh" size 37 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1679.52,5.69, 5s 1545.7,141.41 ease linear
+text "aroma" size 37 weight 400 fill #5B7DB1 anchor center
+  at: 0s 651.81,920.7, 5s 637.5,990.9 ease linear
+text "origin" size 38 weight 400 fill #F4EFE6 anchor center
+  at: 0s 356.45,150.37, 5s 86.17,166.43 ease linear
+text "harvest" size 22 weight 400 fill #D64570 anchor center
+  at: 0s 1482.06,79.45, 5s 1712.76,159.07 ease linear
+text "altitude" size 18 weight 400 fill #FF5A00 anchor center
+  at: 0s 1316.05,539.49, 5s 1555.32,536.73 ease linear
+text "washed" size 35 weight 700 fill #1FB5A8 anchor center
+  at: 0s 50.1,250.42, 5s 146.95,256.85 ease linear
+text "honey" size 20 weight 700 fill #F4EFE6 anchor center
+  at: 0s 901.62,812.65, 5s 770.61,810.24 ease linear
+text "natural" size 25 weight 400 fill #D64570 anchor center
+  at: 0s 1805.68,1075.1, 5s 1785.72,955.37 ease linear
+text "cup" size 21 weight 400 fill #5B7DB1 anchor center
+  at: 0s 104.33,603.07, 5s -51.8,757.3 ease linear
+text "barista" size 22 weight 700 fill #F2C14E anchor center
+  at: 0s 1283.81,729.42, 5s 1018.3,631.85 ease linear
+text "ratio" size 36 weight 400 fill #FF5A00 anchor center
+  at: 0s 1525.22,1060.07, 5s 1480.28,1183.01 ease linear
+text "extract" size 18 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1511.88,594.42, 5s 1368.31,749.49 ease linear
+text "bean" size 33 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1684.67,673.26, 5s 1605.11,815.57 ease linear
+text "roast" size 31 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1065.36,1073.09, 5s 1048.97,1113.55 ease linear
+text "grind" size 30 weight 400 fill #D64570 anchor center
+  at: 0s 1608.15,203.66, 5s 1824.65,201.02 ease linear
+text "pour" size 33 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1253.49,484.64, 5s 1122.13,385.7 ease linear
+text "bloom" size 25 weight 700 fill #5B7DB1 anchor center
+  at: 0s 728.48,533.25, 5s 883.09,466.4 ease linear
+text "steam" size 33 weight 400 fill #FF5A00 anchor center
+  at: 0s 186.36,88.03, 5s -76.92,212.22 ease linear
+text "crema" size 27 weight 400 fill #5B7DB1 anchor center
+  at: 0s 429.57,41.95, 5s 508.47,109.63 ease linear
+text "press" size 28 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1290.99,766.67, 5s 1213.89,836.56 ease linear
+text "filter" size 29 weight 400 fill #FF5A00 anchor center
+  at: 0s 578.62,65.31, 5s 811.12,120.31 ease linear
+text "kettle" size 39 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1625.67,246.24, 5s 1784.41,357.01 ease linear
+text "morning" size 23 weight 400 fill #D64570 anchor center
+  at: 0s 1133.23,521.56, 5s 1083.08,589.4 ease linear
+text "slow" size 20 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1575.39,600.89, 5s 1436.34,720.2 ease linear
+text "fresh" size 31 weight 400 fill #1FB5A8 anchor center
+  at: 0s 445.77,1066.79, 5s 684.64,1142.9 ease linear
+text "aroma" size 37 weight 400 fill #D64570 anchor center
+  at: 0s 360.05,51.93, 5s 605.33,-106.58 ease linear
+text "origin" size 42 weight 400 fill #5B7DB1 anchor center
+  at: 0s 317.87,390.4, 5s 478.99,385.88 ease linear
+text "harvest" size 33 weight 400 fill #5B7DB1 anchor center
+  at: 0s 488.22,911.28, 5s 632.51,900.95 ease linear
+text "altitude" size 42 weight 700 fill #D64570 anchor center
+  at: 0s 179.4,290.68, 5s 333.07,152.69 ease linear
+text "washed" size 38 weight 700 fill #D64570 anchor center
+  at: 0s 343.49,154.93, 5s 256.41,68.94 ease linear
+text "honey" size 34 weight 400 fill #F2C14E anchor center
+  at: 0s 292.76,130.43, 5s 119.15,123.87 ease linear
+text "natural" size 35 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1602.89,590.81, 5s 1451.79,622.32 ease linear
+text "cup" size 18 weight 400 fill #F4EFE6 anchor center
+  at: 0s 422.66,351.13, 5s 570.16,295.79 ease linear
+text "barista" size 25 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1120.06,300.46, 5s 1032.26,163.77 ease linear
+text "ratio" size 22 weight 400 fill #D64570 anchor center
+  at: 0s 1463.98,503.8, 5s 1411.42,408.61 ease linear
+text "extract" size 30 weight 700 fill #5B7DB1 anchor center
+  at: 0s 929.04,759.34, 5s 843.89,854.37 ease linear
+text "bean" size 27 weight 700 fill #5B7DB1 anchor center
+  at: 0s 789.77,572.58, 5s 772.35,456.51 ease linear
+text "roast" size 37 weight 700 fill #F2C14E anchor center
+  at: 0s 303.98,657.52, 5s 389.76,619.9 ease linear
+text "grind" size 35 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1796.76,300.44, 5s 1980.22,275.39 ease linear
+text "pour" size 40 weight 700 fill #1FB5A8 anchor center
+  at: 0s 480.87,456.35, 5s 598.96,320.64 ease linear
+text "bloom" size 36 weight 400 fill #FF5A00 anchor center
+  at: 0s 373.37,688.23, 5s 503.56,790.56 ease linear
+text "steam" size 34 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1913.05,569.64, 5s 1690.07,527.77 ease linear
+text "crema" size 41 weight 400 fill #F4EFE6 anchor center
+  at: 0s 344.81,308.4, 5s 237.75,153.04 ease linear
+text "press" size 20 weight 700 fill #F4EFE6 anchor center
+  at: 0s 370.57,111.74, 5s 347.4,154.13 ease linear
+text "filter" size 24 weight 400 fill #F2C14E anchor center
+  at: 0s 1701.95,1076.11, 5s 1796.88,1037.69 ease linear
+text "kettle" size 22 weight 700 fill #FF5A00 anchor center
+  at: 0s 494.35,725.86, 5s 692.48,717.18 ease linear
+text "morning" size 33 weight 700 fill #1FB5A8 anchor center
+  at: 0s 109.41,125.74, 5s 290.89,132.22 ease linear
+text "slow" size 19 weight 400 fill #FF5A00 anchor center
+  at: 0s 544.96,470.8, 5s 258.74,537.38 ease linear
+text "fresh" size 24 weight 700 fill #D64570 anchor center
+  at: 0s 886.47,440.11, 5s 889.15,366.47 ease linear
+text "aroma" size 39 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1025.27,216.52, 5s 1046.56,138.19 ease linear
+text "origin" size 23 weight 700 fill #5B7DB1 anchor center
+  at: 0s 345.47,914.02, 5s 372.49,808.35 ease linear
+text "harvest" size 21 weight 400 fill #FF5A00 anchor center
+  at: 0s 1369.33,837.85, 5s 1657.9,839.51 ease linear
+text "altitude" size 41 weight 400 fill #D64570 anchor center
+  at: 0s 1575.55,334.64, 5s 1425.17,203.97 ease linear
+text "washed" size 35 weight 400 fill #D64570 anchor center
+  at: 0s 368.68,351.06, 5s 610.8,326.44 ease linear
+text "honey" size 36 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1242.41,73.13, 5s 1396.26,47.62 ease linear
+text "natural" size 31 weight 400 fill #1FB5A8 anchor center
+  at: 0s 527.63,558.81, 5s 243.11,569.12 ease linear
+text "cup" size 36 weight 400 fill #F2C14E anchor center
+  at: 0s 1534.86,1042.63, 5s 1791.37,940.43 ease linear
+text "barista" size 42 weight 400 fill #F2C14E anchor center
+  at: 0s 1807.65,280.47, 5s 2013.58,189.63 ease linear
+text "ratio" size 28 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1555.3,758.15, 5s 1779.92,755.63 ease linear
+text "extract" size 23 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1692.57,155.45, 5s 1406.68,10.49 ease linear
+text "bean" size 42 weight 700 fill #D64570 anchor center
+  at: 0s 32.87,629.49, 5s 66.5,609.95 ease linear
+text "roast" size 34 weight 400 fill #F2C14E anchor center
+  at: 0s 424.15,415.02, 5s 148.24,294.97 ease linear
+text "grind" size 24 weight 700 fill #D64570 anchor center
+  at: 0s 1328.73,480.84, 5s 1139.2,630.58 ease linear
+text "pour" size 21 weight 400 fill #FF5A00 anchor center
+  at: 0s 1680.51,13.98, 5s 1725.31,116.39 ease linear
+text "bloom" size 32 weight 700 fill #F2C14E anchor center
+  at: 0s 968.84,219.52, 5s 1030.42,320.92 ease linear
+text "steam" size 38 weight 700 fill #F2C14E anchor center
+  at: 0s 39.84,483.11, 5s -120.49,384.85 ease linear
+text "crema" size 24 weight 700 fill #FF5A00 anchor center
+  at: 0s 480.2,267.47, 5s 435.75,338.63 ease linear
+text "press" size 38 weight 700 fill #D64570 anchor center
+  at: 0s 1902.76,1051.5, 5s 1829.52,954.53 ease linear
+text "filter" size 33 weight 700 fill #F2C14E anchor center
+  at: 0s 76.89,425.44, 5s -196.89,375.17 ease linear
+text "kettle" size 31 weight 400 fill #D64570 anchor center
+  at: 0s 1148.26,885.02, 5s 1000.67,796.62 ease linear
+text "morning" size 27 weight 700 fill #D64570 anchor center
+  at: 0s 1176.32,1014.44, 5s 928.44,891.54 ease linear
+text "slow" size 24 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1124.46,832.43, 5s 979.18,768.61 ease linear
+text "fresh" size 26 weight 400 fill #F4EFE6 anchor center
+  at: 0s 869.63,983.3, 5s 668.83,843.94 ease linear
+text "aroma" size 25 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1476.47,139.8, 5s 1413.86,51.75 ease linear
+text "origin" size 24 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1847.73,798.56, 5s 1631.58,693.25 ease linear
+text "harvest" size 29 weight 700 fill #D64570 anchor center
+  at: 0s 423.95,808.93, 5s 494.31,882.59 ease linear
+text "altitude" size 37 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1051.68,139.75, 5s 1221.87,69.25 ease linear
+text "washed" size 37 weight 700 fill #FF5A00 anchor center
+  at: 0s 1049.88,813.77, 5s 1212.36,813.36 ease linear
+text "honey" size 39 weight 400 fill #5B7DB1 anchor center
+  at: 0s 797.69,385.92, 5s 839.72,485.91 ease linear
+text "natural" size 25 weight 400 fill #F2C14E anchor center
+  at: 0s 905.48,986.06, 5s 862.94,1034.13 ease linear
+text "cup" size 28 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1872.25,765.14, 5s 1940.96,755.39 ease linear
+text "barista" size 37 weight 700 fill #5B7DB1 anchor center
+  at: 0s 419.83,196.39, 5s 673.51,310.44 ease linear
+text "ratio" size 37 weight 400 fill #FF5A00 anchor center
+  at: 0s 172.19,473.51, 5s -19.18,607.2 ease linear
+text "extract" size 25 weight 700 fill #5B7DB1 anchor center
+  at: 0s 954.23,867.6, 5s 830.94,741.32 ease linear
+text "bean" size 20 weight 400 fill #FF5A00 anchor center
+  at: 0s 1438.44,486.46, 5s 1148.95,371.23 ease linear
+text "roast" size 38 weight 700 fill #1FB5A8 anchor center
+  at: 0s 824.03,1034.06, 5s 619.33,1060.31 ease linear
+text "grind" size 41 weight 400 fill #D64570 anchor center
+  at: 0s 446.61,793.14, 5s 522.41,698.4 ease linear
+text "pour" size 35 weight 400 fill #D64570 anchor center
+  at: 0s 194.03,509.94, 5s 279.87,445.06 ease linear
+text "bloom" size 27 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1271.27,504.72, 5s 1143.03,604.63 ease linear
+text "steam" size 22 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1427.68,745.06, 5s 1655.8,889.91 ease linear
+text "crema" size 35 weight 400 fill #F2C14E anchor center
+  at: 0s 1407.03,778.17, 5s 1599.7,719.89 ease linear
+text "press" size 22 weight 400 fill #FF5A00 anchor center
+  at: 0s 1600.83,4.36, 5s 1514.26,41.62 ease linear
+text "filter" size 35 weight 700 fill #D64570 anchor center
+  at: 0s 594.87,687.38, 5s 806.42,736.65 ease linear
+text "kettle" size 18 weight 700 fill #D64570 anchor center
+  at: 0s 581.18,340.62, 5s 636.4,362.17 ease linear
+text "morning" size 20 weight 400 fill #D64570 anchor center
+  at: 0s 1500.49,984.65, 5s 1352.83,1083.29 ease linear
+text "slow" size 35 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1230.57,765.4, 5s 1256.84,635.8 ease linear
+text "fresh" size 28 weight 700 fill #F2C14E anchor center
+  at: 0s 417.37,392.3, 5s 555.21,409.76 ease linear
+text "aroma" size 21 weight 400 fill #D64570 anchor center
+  at: 0s 1911.9,86.21, 5s 1658.33,-24.11 ease linear
+text "origin" size 22 weight 400 fill #1FB5A8 anchor center
+  at: 0s 992.87,848.62, 5s 1286.27,875.6 ease linear
+text "harvest" size 22 weight 400 fill #F2C14E anchor center
+  at: 0s 86.85,611.34, 5s 119.03,612.27 ease linear
+text "altitude" size 22 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1277.49,784.02, 5s 1261.16,869.05 ease linear
+text "washed" size 22 weight 700 fill #1FB5A8 anchor center
+  at: 0s 851.17,934.58, 5s 967.94,844.02 ease linear
+text "honey" size 20 weight 700 fill #5B7DB1 anchor center
+  at: 0s 562.48,685.64, 5s 338.8,566.28 ease linear
+text "natural" size 24 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1244.85,610.67, 5s 1220.38,655.88 ease linear
+text "cup" size 26 weight 700 fill #1FB5A8 anchor center
+  at: 0s 39.27,834.52, 5s 278.04,867.67 ease linear
+text "barista" size 30 weight 700 fill #F4EFE6 anchor center
+  at: 0s 828.33,830.46, 5s 967.39,819.04 ease linear
+text "ratio" size 32 weight 400 fill #1FB5A8 anchor center
+  at: 0s 455.3,277.99, 5s 214.04,305.33 ease linear
+text "extract" size 24 weight 700 fill #1FB5A8 anchor center
+  at: 0s 663.49,937.06, 5s 573.11,934.62 ease linear
+text "bean" size 31 weight 700 fill #F4EFE6 anchor center
+  at: 0s 168.52,773.3, 5s 442.87,798.76 ease linear
+text "roast" size 38 weight 700 fill #F4EFE6 anchor center
+  at: 0s 509.5,54.78, 5s 712.9,-70.44 ease linear
+text "grind" size 21 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1044.97,188.27, 5s 1098.2,94.34 ease linear
+text "pour" size 19 weight 700 fill #F4EFE6 anchor center
+  at: 0s 838.86,360.66, 5s 777.48,384.66 ease linear
+text "bloom" size 30 weight 400 fill #5B7DB1 anchor center
+  at: 0s 26.1,602.64, 5s 118.2,739.61 ease linear
+text "steam" size 25 weight 700 fill #FF5A00 anchor center
+  at: 0s 1413.7,701.93, 5s 1599.4,686.51 ease linear
+text "crema" size 24 weight 400 fill #F4EFE6 anchor center
+  at: 0s 336.97,69.31, 5s 284.24,36.26 ease linear
+text "press" size 36 weight 400 fill #FF5A00 anchor center
+  at: 0s 1178.96,363.19, 5s 1094.29,399.44 ease linear
+text "filter" size 32 weight 400 fill #F2C14E anchor center
+  at: 0s 881.5,665.43, 5s 1038.75,741.74 ease linear
+text "kettle" size 33 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1139.38,915.66, 5s 979.1,991.85 ease linear
+text "morning" size 26 weight 400 fill #1FB5A8 anchor center
+  at: 0s 83.52,707.34, 5s -143.3,625.26 ease linear
+text "slow" size 42 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1409.79,155.76, 5s 1214.84,297.61 ease linear
+text "fresh" size 30 weight 700 fill #5B7DB1 anchor center
+  at: 0s 195.34,611.29, 5s 88.81,509.21 ease linear
+text "aroma" size 19 weight 400 fill #1FB5A8 anchor center
+  at: 0s 389.28,80.22, 5s 209.21,228.45 ease linear
+text "origin" size 25 weight 700 fill #5B7DB1 anchor center
+  at: 0s 671.27,456.58, 5s 551.69,532.97 ease linear
+text "harvest" size 28 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1055.81,234.86, 5s 819.52,273.78 ease linear
+text "altitude" size 38 weight 400 fill #F4EFE6 anchor center
+  at: 0s 595.19,515.47, 5s 695.92,403.32 ease linear
+text "washed" size 29 weight 400 fill #D64570 anchor center
+  at: 0s 1081.02,1029.46, 5s 1011.31,1123.23 ease linear
+text "honey" size 24 weight 700 fill #FF5A00 anchor center
+  at: 0s 1045.73,665.14, 5s 1021.82,791.37 ease linear
+text "natural" size 35 weight 400 fill #D64570 anchor center
+  at: 0s 1017.31,660.52, 5s 1261.19,773.43 ease linear
+text "cup" size 39 weight 400 fill #D64570 anchor center
+  at: 0s 1627.36,564.62, 5s 1614,567.99 ease linear
+text "barista" size 39 weight 700 fill #D64570 anchor center
+  at: 0s 1648.82,364.74, 5s 1436.29,260.35 ease linear
+text "ratio" size 19 weight 700 fill #FF5A00 anchor center
+  at: 0s 1234.86,113.14, 5s 1193.17,149.67 ease linear
+text "extract" size 41 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1247.93,35.92, 5s 1430.32,80.6 ease linear
+text "bean" size 22 weight 400 fill #FF5A00 anchor center
+  at: 0s 879.53,748.7, 5s 1008.61,710.94 ease linear
+text "roast" size 28 weight 400 fill #FF5A00 anchor center
+  at: 0s 109.48,107.03, 5s -120.71,238.49 ease linear
+text "grind" size 41 weight 700 fill #F4EFE6 anchor center
+  at: 0s 377.01,575.62, 5s 451.18,434.23 ease linear
+text "pour" size 31 weight 400 fill #FF5A00 anchor center
+  at: 0s 221.18,1053.59, 5s -38.86,1101.15 ease linear
+text "bloom" size 23 weight 700 fill #F4EFE6 anchor center
+  at: 0s 915.5,452.25, 5s 633.45,576.19 ease linear
+text "steam" size 20 weight 400 fill #5B7DB1 anchor center
+  at: 0s 564.94,615.1, 5s 574.73,507.76 ease linear
+text "crema" size 19 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1123.18,750.21, 5s 1068.41,686.8 ease linear
+text "press" size 26 weight 700 fill #F4EFE6 anchor center
+  at: 0s 697.95,849.36, 5s 806.81,848.84 ease linear
+text "filter" size 28 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1336.09,753.89, 5s 1494.25,875.24 ease linear
+text "kettle" size 20 weight 700 fill #5B7DB1 anchor center
+  at: 0s 378.29,168.76, 5s 636.68,110.96 ease linear
+text "morning" size 28 weight 700 fill #FF5A00 anchor center
+  at: 0s 1479.01,173.07, 5s 1378.15,58.5 ease linear
+text "slow" size 19 weight 400 fill #FF5A00 anchor center
+  at: 0s 588.6,149.41, 5s 378.64,279.86 ease linear
+text "fresh" size 39 weight 400 fill #F4EFE6 anchor center
+  at: 0s 525.74,234.93, 5s 485.07,111.23 ease linear
+text "aroma" size 31 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1177.51,240.2, 5s 1333.9,388.18 ease linear
+text "origin" size 24 weight 400 fill #1FB5A8 anchor center
+  at: 0s 688.65,1059.15, 5s 737.48,912.6 ease linear
+text "harvest" size 18 weight 700 fill #F2C14E anchor center
+  at: 0s 1079.4,940.97, 5s 871.77,1006.54 ease linear
+text "altitude" size 41 weight 400 fill #F2C14E anchor center
+  at: 0s 616.16,710.82, 5s 448.24,564.17 ease linear
+text "washed" size 36 weight 700 fill #F2C14E anchor center
+  at: 0s 1097.67,640.93, 5s 860.14,533.43 ease linear
+text "honey" size 33 weight 700 fill #F4EFE6 anchor center
+  at: 0s 237.71,1063.42, 5s 400.73,1049.64 ease linear
+text "natural" size 34 weight 700 fill #F2C14E anchor center
+  at: 0s 1051.26,513.07, 5s 867.86,583.07 ease linear
+text "cup" size 27 weight 700 fill #FF5A00 anchor center
+  at: 0s 1160.71,434.86, 5s 1239.47,367.59 ease linear
+text "barista" size 18 weight 700 fill #FF5A00 anchor center
+  at: 0s 1608.42,857.48, 5s 1744.74,992.35 ease linear
+text "ratio" size 24 weight 400 fill #FF5A00 anchor center
+  at: 0s 883.54,91.49, 5s 812.28,66.44 ease linear
+text "extract" size 24 weight 400 fill #5B7DB1 anchor center
+  at: 0s 342.41,531.3, 5s 164.34,653.1 ease linear
+text "bean" size 34 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1681.89,792.74, 5s 1723.42,930.21 ease linear
+text "roast" size 40 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1236.98,789.83, 5s 1474.06,796.77 ease linear
+text "grind" size 34 weight 400 fill #F2C14E anchor center
+  at: 0s 274.8,993.97, 5s 63.68,927.15 ease linear
+text "pour" size 40 weight 700 fill #D64570 anchor center
+  at: 0s 1568.47,445.47, 5s 1786.52,446.39 ease linear
+text "bloom" size 31 weight 400 fill #F2C14E anchor center
+  at: 0s 407.66,131.59, 5s 602.76,123.76 ease linear
+text "steam" size 21 weight 400 fill #D64570 anchor center
+  at: 0s 126.33,317.55, 5s -41.83,324.19 ease linear
+text "crema" size 42 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1359.43,1052.92, 5s 1609.79,962.33 ease linear
+text "press" size 34 weight 700 fill #FF5A00 anchor center
+  at: 0s 521.89,36.9, 5s 378.58,1.49 ease linear
+text "filter" size 18 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1178.58,985.12, 5s 1218.57,1056.91 ease linear
+text "kettle" size 23 weight 400 fill #5B7DB1 anchor center
+  at: 0s 737.69,0.47, 5s 879.28,-53.73 ease linear
+text "morning" size 42 weight 700 fill #1FB5A8 anchor center
+  at: 0s 725.75,501.77, 5s 553.32,629.28 ease linear
+text "slow" size 18 weight 400 fill #D64570 anchor center
+  at: 0s 497.18,136.83, 5s 515.28,190.97 ease linear
+text "fresh" size 21 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1311.21,948.04, 5s 1182.82,1008.45 ease linear
+text "aroma" size 22 weight 700 fill #FF5A00 anchor center
+  at: 0s 1091.13,595.65, 5s 1340.46,483.77 ease linear
+text "origin" size 27 weight 400 fill #1FB5A8 anchor center
+  at: 0s 246.67,990.42, 5s 2.59,995.94 ease linear
+text "harvest" size 24 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1442.89,1016.23, 5s 1579.51,857.96 ease linear
+text "altitude" size 38 weight 700 fill #D64570 anchor center
+  at: 0s 1875.44,268.02, 5s 1948.14,222.27 ease linear
+text "washed" size 42 weight 700 fill #F2C14E anchor center
+  at: 0s 364.74,645.82, 5s 275.76,494.41 ease linear
+text "honey" size 33 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1504.52,1061.33, 5s 1675.31,921.91 ease linear
+text "natural" size 30 weight 400 fill #F2C14E anchor center
+  at: 0s 1434.61,469.14, 5s 1286.38,593.38 ease linear
+text "cup" size 29 weight 400 fill #D64570 anchor center
+  at: 0s 168.39,1056.74, 5s -124.97,1096.16 ease linear
+text "barista" size 41 weight 700 fill #FF5A00 anchor center
+  at: 0s 805.06,148.15, 5s 872.34,188.61 ease linear
+text "ratio" size 32 weight 400 fill #F2C14E anchor center
+  at: 0s 1813.56,636.72, 5s 1744.99,697.36 ease linear
+text "extract" size 24 weight 700 fill #D64570 anchor center
+  at: 0s 930.72,1023.65, 5s 660.97,912.53 ease linear
+text "bean" size 40 weight 400 fill #D64570 anchor center
+  at: 0s 1824.84,756.83, 5s 1584.36,784.08 ease linear
+text "roast" size 34 weight 400 fill #5B7DB1 anchor center
+  at: 0s 838.99,98.04, 5s 1007.73,248.56 ease linear
+text "grind" size 18 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1729.56,141.23, 5s 1808.45,207.58 ease linear
+text "pour" size 36 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1236.03,33.09, 5s 1124.91,87.47 ease linear
+text "bloom" size 33 weight 700 fill #1FB5A8 anchor center
+  at: 0s 557.94,912.32, 5s 733.68,892.4 ease linear
+text "steam" size 32 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1831.7,1039.16, 5s 2113.94,1108.68 ease linear
+text "crema" size 37 weight 400 fill #D64570 anchor center
+  at: 0s 428.18,449.95, 5s 612.72,559.01 ease linear
+text "press" size 27 weight 700 fill #FF5A00 anchor center
+  at: 0s 829.96,292.81, 5s 832.63,191.56 ease linear
+text "filter" size 19 weight 700 fill #1FB5A8 anchor center
+  at: 0s 178.38,1027.32, 5s 312.78,979.84 ease linear
+text "kettle" size 26 weight 400 fill #5B7DB1 anchor center
+  at: 0s 327.47,350.15, 5s 104.83,460.33 ease linear
+text "morning" size 26 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1704.5,355.19, 5s 1689.54,308.69 ease linear
+text "slow" size 34 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1665.9,681.49, 5s 1872.93,703.15 ease linear
+text "fresh" size 31 weight 700 fill #FF5A00 anchor center
+  at: 0s 733.19,1011.3, 5s 784.55,1119.84 ease linear
+text "aroma" size 30 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1273.48,1071.68, 5s 1392.04,985.9 ease linear
+text "origin" size 23 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1663.19,407.24, 5s 1413.54,333.43 ease linear
+text "harvest" size 19 weight 400 fill #F2C14E anchor center
+  at: 0s 1006.43,366.34, 5s 877.98,299.65 ease linear
+text "altitude" size 31 weight 700 fill #1FB5A8 anchor center
+  at: 0s 163.22,7.16, 5s 33.91,-151.69 ease linear
+text "washed" size 38 weight 400 fill #F2C14E anchor center
+  at: 0s 1299.16,943.68, 5s 1091.05,875.5 ease linear
+text "honey" size 33 weight 400 fill #FF5A00 anchor center
+  at: 0s 1223.97,809.3, 5s 1086.62,965.01 ease linear
+text "natural" size 38 weight 700 fill #FF5A00 anchor center
+  at: 0s 329.77,383.74, 5s 261.51,444.12 ease linear
+text "cup" size 41 weight 700 fill #F4EFE6 anchor center
+  at: 0s 245.8,816.97, 5s 327.78,862.77 ease linear
+text "barista" size 21 weight 400 fill #F2C14E anchor center
+  at: 0s 600.19,128.24, 5s 511.29,232.48 ease linear
+text "ratio" size 38 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1799.5,29.37, 5s 1596.61,123.27 ease linear
+text "extract" size 19 weight 700 fill #F2C14E anchor center
+  at: 0s 186.21,461.01, 5s -95.32,434.69 ease linear
+text "bean" size 36 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1106.17,534.24, 5s 1100.73,588.17 ease linear
+text "roast" size 24 weight 400 fill #F2C14E anchor center
+  at: 0s 818.97,1022.82, 5s 729.87,1033.11 ease linear
+text "grind" size 37 weight 400 fill #D64570 anchor center
+  at: 0s 1056.05,870.95, 5s 917,821.9 ease linear
+text "pour" size 41 weight 700 fill #F4EFE6 anchor center
+  at: 0s 660.88,69.8, 5s 846.92,-66.97 ease linear
+text "bloom" size 34 weight 700 fill #F2C14E anchor center
+  at: 0s 1517.37,112.9, 5s 1244.09,-26.31 ease linear
+text "steam" size 21 weight 400 fill #F4EFE6 anchor center
+  at: 0s 801.06,225.05, 5s 514.76,164.21 ease linear
+text "crema" size 31 weight 700 fill #FF5A00 anchor center
+  at: 0s 1347.69,303.54, 5s 1635.96,149.54 ease linear
+text "press" size 36 weight 700 fill #5B7DB1 anchor center
+  at: 0s 945.42,142.39, 5s 1175.68,13.19 ease linear
+text "filter" size 24 weight 700 fill #FF5A00 anchor center
+  at: 0s 686.83,221.42, 5s 838.54,334.05 ease linear
+text "kettle" size 26 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1042.75,284.09, 5s 843.7,341.04 ease linear
+text "morning" size 41 weight 400 fill #FF5A00 anchor center
+  at: 0s 419.14,425.64, 5s 281.26,478.85 ease linear
+text "slow" size 27 weight 400 fill #F2C14E anchor center
+  at: 0s 507.72,120.55, 5s 420.15,165.56 ease linear
+text "fresh" size 33 weight 400 fill #F4EFE6 anchor center
+  at: 0s 660.46,355.22, 5s 540.73,383.64 ease linear
+text "aroma" size 30 weight 400 fill #FF5A00 anchor center
+  at: 0s 668.29,969.64, 5s 527.63,971.15 ease linear
+text "origin" size 24 weight 700 fill #F2C14E anchor center
+  at: 0s 766.47,312.83, 5s 909.91,431.93 ease linear
+text "harvest" size 21 weight 700 fill #5B7DB1 anchor center
+  at: 0s 889.42,158.92, 5s 681.52,64.49 ease linear
+text "altitude" size 32 weight 400 fill #F4EFE6 anchor center
+  at: 0s 875.76,426.9, 5s 1138.69,344.2 ease linear
+text "washed" size 33 weight 700 fill #FF5A00 anchor center
+  at: 0s 1526.84,868.26, 5s 1750.46,878.01 ease linear
+text "honey" size 42 weight 400 fill #D64570 anchor center
+  at: 0s 1766.07,169.82, 5s 2037.33,315.34 ease linear
+text "natural" size 19 weight 400 fill #1FB5A8 anchor center
+  at: 0s 89.54,899.09, 5s -110.67,986.29 ease linear
+text "cup" size 35 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1387.32,551.01, 5s 1187.29,652.11 ease linear
+text "barista" size 20 weight 400 fill #FF5A00 anchor center
+  at: 0s 227.69,557.37, 5s 413.06,657.36 ease linear
+text "ratio" size 20 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1622.66,294.69, 5s 1913.92,249.1 ease linear
+text "extract" size 38 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1293.5,418.63, 5s 1570.77,542.59 ease linear
+text "bean" size 22 weight 700 fill #1FB5A8 anchor center
+  at: 0s 340.52,808.05, 5s 522.63,966.82 ease linear
+text "roast" size 35 weight 700 fill #FF5A00 anchor center
+  at: 0s 849.64,632.08, 5s 655.25,640.26 ease linear
+text "grind" size 21 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1789.34,1019.67, 5s 1781.69,1172.66 ease linear
+text "pour" size 19 weight 400 fill #D64570 anchor center
+  at: 0s 1876.23,165.41, 5s 1661.23,15.35 ease linear
+text "bloom" size 35 weight 700 fill #D64570 anchor center
+  at: 0s 753.92,592.4, 5s 789.84,620.86 ease linear
+text "steam" size 35 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1742.77,1010.06, 5s 1693.81,1129.11 ease linear
+text "crema" size 27 weight 400 fill #D64570 anchor center
+  at: 0s 1350.82,1055.4, 5s 1347.54,1067.21 ease linear
+text "press" size 32 weight 400 fill #F2C14E anchor center
+  at: 0s 111.17,247.03, 5s -36.04,201.4 ease linear
+text "filter" size 28 weight 400 fill #F2C14E anchor center
+  at: 0s 909.75,90.75, 5s 633.69,44 ease linear
+text "kettle" size 26 weight 400 fill #D64570 anchor center
+  at: 0s 1169.76,804.87, 5s 966.88,870.05 ease linear
+text "morning" size 41 weight 400 fill #D64570 anchor center
+  at: 0s 184.0,90.1, 5s 242.85,178.68 ease linear
+text "slow" size 21 weight 400 fill #D64570 anchor center
+  at: 0s 1715.73,737.14, 5s 1507.86,628.01 ease linear
+text "fresh" size 36 weight 700 fill #F4EFE6 anchor center
+  at: 0s 233.39,85.18, 5s -1.62,18.76 ease linear
+text "aroma" size 39 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1190.9,1015.57, 5s 1281.66,889.85 ease linear
+text "origin" size 35 weight 700 fill #F2C14E anchor center
+  at: 0s 418.19,813.05, 5s 334.86,778.89 ease linear
+text "harvest" size 19 weight 400 fill #5B7DB1 anchor center
+  at: 0s 371.54,1067.03, 5s 183.43,1218.5 ease linear
+text "altitude" size 21 weight 400 fill #1FB5A8 anchor center
+  at: 0s 708.62,80.4, 5s 834.22,-22.99 ease linear
+text "washed" size 35 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1170.94,29.09, 5s 999.25,-25.76 ease linear
+text "honey" size 37 weight 700 fill #FF5A00 anchor center
+  at: 0s 41.08,427.0, 5s 97.28,391.87 ease linear
+text "natural" size 36 weight 700 fill #F2C14E anchor center
+  at: 0s 326.47,240.19, 5s 102.09,154.55 ease linear
+text "cup" size 33 weight 700 fill #1FB5A8 anchor center
+  at: 0s 882.05,532.37, 5s 1081.12,548.95 ease linear
+text "barista" size 18 weight 400 fill #F2C14E anchor center
+  at: 0s 1644.39,40.21, 5s 1584.13,67.89 ease linear
+text "ratio" size 18 weight 400 fill #D64570 anchor center
+  at: 0s 798.96,194.97, 5s 1039.53,96.08 ease linear
+text "extract" size 34 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1010.03,469.71, 5s 947.85,613.29 ease linear
+text "bean" size 24 weight 700 fill #5B7DB1 anchor center
+  at: 0s 163.96,170.95, 5s -57.42,50.55 ease linear
+text "roast" size 18 weight 700 fill #F4EFE6 anchor center
+  at: 0s 544.26,1059.46, 5s 670.07,942.09 ease linear
+text "grind" size 36 weight 400 fill #FF5A00 anchor center
+  at: 0s 708.04,833.9, 5s 839.84,807.37 ease linear
+text "pour" size 30 weight 700 fill #D64570 anchor center
+  at: 0s 843.48,357.64, 5s 592.91,492.17 ease linear
+text "bloom" size 33 weight 400 fill #F2C14E anchor center
+  at: 0s 1848.97,220.36, 5s 1788.38,379.82 ease linear
+text "steam" size 23 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1588.21,586.49, 5s 1884.63,614.48 ease linear
+text "crema" size 32 weight 700 fill #D64570 anchor center
+  at: 0s 261.62,666.32, 5s 442.8,693.67 ease linear
+text "press" size 39 weight 700 fill #F2C14E anchor center
+  at: 0s 686.38,481.72, 5s 661.04,367.85 ease linear
+text "filter" size 30 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1809.35,805.12, 5s 1873.22,912.18 ease linear
+text "kettle" size 42 weight 400 fill #F2C14E anchor center
+  at: 0s 1501.04,803.13, 5s 1361.69,742.05 ease linear
+text "morning" size 29 weight 700 fill #F2C14E anchor center
+  at: 0s 1613.27,129.22, 5s 1372.7,217.93 ease linear
+text "slow" size 18 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1125.42,763.62, 5s 1369.05,671.58 ease linear
+text "fresh" size 37 weight 400 fill #F2C14E anchor center
+  at: 0s 1014.86,259.61, 5s 917.36,336.97 ease linear
+text "aroma" size 19 weight 400 fill #5B7DB1 anchor center
+  at: 0s 321.51,751.11, 5s 32.98,786.31 ease linear
+text "origin" size 33 weight 400 fill #FF5A00 anchor center
+  at: 0s 858.61,225.82, 5s 995.2,112.5 ease linear
+text "harvest" size 27 weight 400 fill #FF5A00 anchor center
+  at: 0s 1745.28,372.36, 5s 1983.31,452.36 ease linear
+text "altitude" size 35 weight 700 fill #5B7DB1 anchor center
+  at: 0s 649.61,448.69, 5s 808.66,442.83 ease linear
+text "washed" size 19 weight 700 fill #F2C14E anchor center
+  at: 0s 430.21,195.48, 5s 345.65,247.3 ease linear
+text "honey" size 36 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1150.14,865.3, 5s 1158.13,946.34 ease linear
+text "natural" size 27 weight 400 fill #F4EFE6 anchor center
+  at: 0s 438.49,677.49, 5s 333.23,725.16 ease linear
+text "cup" size 36 weight 700 fill #F2C14E anchor center
+  at: 0s 48.35,113.64, 5s -102.27,28.53 ease linear
+text "barista" size 27 weight 700 fill #F2C14E anchor center
+  at: 0s 407.34,114.21, 5s 489.14,73.99 ease linear
+text "ratio" size 28 weight 700 fill #D64570 anchor center
+  at: 0s 1049.24,752.1, 5s 1062.13,845.86 ease linear
+text "extract" size 19 weight 700 fill #F2C14E anchor center
+  at: 0s 295.58,461.9, 5s 28.09,380.98 ease linear
+text "bean" size 21 weight 700 fill #D64570 anchor center
+  at: 0s 740.2,1007.38, 5s 977.69,1128.21 ease linear
+text "roast" size 35 weight 400 fill #F2C14E anchor center
+  at: 0s 1400.41,14.32, 5s 1391.92,162.5 ease linear
+text "grind" size 20 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1713.08,757.97, 5s 1800.33,695.6 ease linear
+text "pour" size 29 weight 400 fill #FF5A00 anchor center
+  at: 0s 1799.91,141.86, 5s 1961.02,232.24 ease linear
+text "bloom" size 21 weight 700 fill #5B7DB1 anchor center
+  at: 0s 34.7,641.01, 5s -88.61,690.22 ease linear
+text "steam" size 36 weight 400 fill #5B7DB1 anchor center
+  at: 0s 186.7,897.28, 5s -67.93,770.77 ease linear
+text "crema" size 30 weight 700 fill #D64570 anchor center
+  at: 0s 1818.09,922.24, 5s 1968.66,909.69 ease linear
+text "press" size 37 weight 400 fill #5B7DB1 anchor center
+  at: 0s 221.82,474.4, 5s -49.51,549.65 ease linear
+text "filter" size 37 weight 700 fill #FF5A00 anchor center
+  at: 0s 1878.87,198.2, 5s 1608.68,146.8 ease linear
+text "kettle" size 31 weight 400 fill #5B7DB1 anchor center
+  at: 0s 875.84,887.58, 5s 821.18,960.52 ease linear
+text "morning" size 35 weight 400 fill #FF5A00 anchor center
+  at: 0s 791.95,707.73, 5s 719.02,818.29 ease linear
+text "slow" size 34 weight 400 fill #1FB5A8 anchor center
+  at: 0s 149.26,278.93, 5s 205.51,290.73 ease linear
+text "fresh" size 25 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1688.15,475.8, 5s 1481.99,375.78 ease linear
+text "aroma" size 39 weight 400 fill #F2C14E anchor center
+  at: 0s 534.62,903.26, 5s 588.94,821.6 ease linear
+text "origin" size 27 weight 400 fill #FF5A00 anchor center
+  at: 0s 1312.1,237.12, 5s 1482.28,227.13 ease linear
+text "harvest" size 32 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1575.75,757.48, 5s 1491.66,647.62 ease linear
+text "altitude" size 23 weight 400 fill #5B7DB1 anchor center
+  at: 0s 187.86,19.43, 5s 237.94,158.76 ease linear
+text "washed" size 27 weight 700 fill #5B7DB1 anchor center
+  at: 0s 431.12,989.05, 5s 140.79,999.28 ease linear
+text "honey" size 38 weight 400 fill #D64570 anchor center
+  at: 0s 1789.21,210.91, 5s 2076.73,123.06 ease linear
+text "natural" size 22 weight 400 fill #5B7DB1 anchor center
+  at: 0s 805.51,1020.95, 5s 789.82,1084.96 ease linear
+text "cup" size 40 weight 400 fill #1FB5A8 anchor center
+  at: 0s 723.45,770.76, 5s 458.27,914.41 ease linear
+text "barista" size 36 weight 700 fill #D64570 anchor center
+  at: 0s 500.64,1014.3, 5s 284.97,1083.64 ease linear
+text "ratio" size 24 weight 700 fill #1FB5A8 anchor center
+  at: 0s 613.89,450.27, 5s 321.13,307.81 ease linear
+text "extract" size 29 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1423.8,15.34, 5s 1661.31,-122.79 ease linear
+text "bean" size 22 weight 400 fill #D64570 anchor center
+  at: 0s 997.25,206.83, 5s 1119.48,312.88 ease linear
+text "roast" size 31 weight 400 fill #FF5A00 anchor center
+  at: 0s 1114.42,1068.27, 5s 1314.83,1205.34 ease linear
+text "grind" size 20 weight 400 fill #F4EFE6 anchor center
+  at: 0s 220.82,678.21, 5s 38.55,621.18 ease linear
+text "pour" size 41 weight 400 fill #D64570 anchor center
+  at: 0s 1863.84,514.83, 5s 1583.03,465.79 ease linear
+text "bloom" size 30 weight 400 fill #F2C14E anchor center
+  at: 0s 1787.64,55.23, 5s 1622.46,105 ease linear
+text "steam" size 34 weight 400 fill #D64570 anchor center
+  at: 0s 91.16,1075.64, 5s 153.14,1081.64 ease linear
+text "crema" size 25 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1405.37,356.33, 5s 1703,309.26 ease linear
+text "press" size 34 weight 400 fill #FF5A00 anchor center
+  at: 0s 296.94,1.31, 5s 106.06,35.53 ease linear
+text "filter" size 29 weight 400 fill #5B7DB1 anchor center
+  at: 0s 35.14,793.31, 5s -45.26,711.98 ease linear
+text "kettle" size 36 weight 400 fill #D64570 anchor center
+  at: 0s 596.88,91.35, 5s 432.13,-56.69 ease linear
+text "morning" size 22 weight 400 fill #F2C14E anchor center
+  at: 0s 394.51,202.72, 5s 667.49,338.94 ease linear
+text "slow" size 28 weight 400 fill #5B7DB1 anchor center
+  at: 0s 450.52,259.8, 5s 331.84,362.43 ease linear
+text "fresh" size 28 weight 700 fill #F2C14E anchor center
+  at: 0s 1560.41,810.78, 5s 1712.01,877.72 ease linear
+text "aroma" size 42 weight 700 fill #D64570 anchor center
+  at: 0s 1514.21,1076.48, 5s 1596.64,974.67 ease linear
+text "origin" size 29 weight 400 fill #5B7DB1 anchor center
+  at: 0s 809.09,771.14, 5s 810.77,902.08 ease linear
+text "harvest" size 26 weight 700 fill #5B7DB1 anchor center
+  at: 0s 633.57,247.9, 5s 585.22,342.37 ease linear
+text "altitude" size 32 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1843.61,417.33, 5s 1726,346.65 ease linear
+text "washed" size 35 weight 700 fill #FF5A00 anchor center
+  at: 0s 1633.32,1059.47, 5s 1581.42,945.66 ease linear
+text "honey" size 18 weight 700 fill #FF5A00 anchor center
+  at: 0s 1906.02,116.33, 5s 2011.58,215.2 ease linear
+text "natural" size 32 weight 700 fill #FF5A00 anchor center
+  at: 0s 359.03,347.27, 5s 201.48,196.48 ease linear
+text "cup" size 29 weight 700 fill #F2C14E anchor center
+  at: 0s 904.71,228.22, 5s 1116.5,311.39 ease linear
+text "barista" size 25 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1742.54,997.93, 5s 1895.13,1103.81 ease linear
+text "ratio" size 28 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1312.85,106.69, 5s 1064.27,-47.85 ease linear
+text "extract" size 30 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1594.12,109.56, 5s 1705.47,50.36 ease linear
+text "bean" size 37 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1804.5,530.19, 5s 1673.93,394.09 ease linear
+text "roast" size 31 weight 700 fill #F4EFE6 anchor center
+  at: 0s 925.2,508.87, 5s 813.84,559.31 ease linear
+text "grind" size 19 weight 700 fill #F2C14E anchor center
+  at: 0s 951.46,739.56, 5s 1093.06,736.49 ease linear
+text "pour" size 29 weight 400 fill #FF5A00 anchor center
+  at: 0s 870.76,318.77, 5s 783.48,298.94 ease linear
+text "bloom" size 33 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1455.07,762.27, 5s 1239,639.13 ease linear
+text "steam" size 37 weight 700 fill #5B7DB1 anchor center
+  at: 0s 628.97,163.95, 5s 577.63,36.28 ease linear
+text "crema" size 37 weight 400 fill #5B7DB1 anchor center
+  at: 0s 749.5,61.34, 5s 674.55,-60.12 ease linear
+text "press" size 25 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1028.44,181.52, 5s 1193.6,133.34 ease linear
+text "filter" size 33 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1020.25,199.41, 5s 1190.58,358.01 ease linear
+text "kettle" size 20 weight 400 fill #5B7DB1 anchor center
+  at: 0s 215.21,986.53, 5s 221.86,937.22 ease linear
+text "morning" size 37 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1177.26,159.54, 5s 958.11,182.29 ease linear
+text "slow" size 42 weight 700 fill #F2C14E anchor center
+  at: 0s 335.47,327.67, 5s 190.71,200.56 ease linear
+text "fresh" size 30 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1761.2,267.84, 5s 1835.37,155.93 ease linear
+text "aroma" size 28 weight 700 fill #FF5A00 anchor center
+  at: 0s 567.5,275.03, 5s 503.38,327.13 ease linear
+text "origin" size 24 weight 400 fill #FF5A00 anchor center
+  at: 0s 1762.69,930.73, 5s 1596.02,1059.14 ease linear
+text "harvest" size 37 weight 700 fill #D64570 anchor center
+  at: 0s 1873.22,1023.0, 5s 2002.73,979.49 ease linear
+text "altitude" size 19 weight 700 fill #1FB5A8 anchor center
+  at: 0s 445.64,991.66, 5s 690.98,909.26 ease linear
+text "washed" size 30 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1388.33,857.25, 5s 1687.18,800.94 ease linear
+text "honey" size 36 weight 400 fill #F2C14E anchor center
+  at: 0s 1048.76,42.26, 5s 1135.56,5.42 ease linear
+text "natural" size 40 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1483.79,70.63, 5s 1427.36,195.58 ease linear
+text "cup" size 24 weight 400 fill #D64570 anchor center
+  at: 0s 1628.12,595.66, 5s 1654.55,555.75 ease linear
+text "barista" size 24 weight 400 fill #5B7DB1 anchor center
+  at: 0s 220.13,21.79, 5s 166.9,126.82 ease linear
+text "ratio" size 42 weight 700 fill #1FB5A8 anchor center
+  at: 0s 820.83,315.99, 5s 898.31,187.79 ease linear
+text "extract" size 32 weight 700 fill #F2C14E anchor center
+  at: 0s 1699.09,758.18, 5s 1733.16,689.86 ease linear
+text "bean" size 37 weight 400 fill #D64570 anchor center
+  at: 0s 1596.58,306.99, 5s 1458.47,450.8 ease linear
+text "roast" size 31 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1313.73,911.08, 5s 1221.58,974.49 ease linear
+text "grind" size 29 weight 400 fill #F4EFE6 anchor center
+  at: 0s 33.69,265.36, 5s 237.09,200.4 ease linear
+text "pour" size 40 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1514.18,639.76, 5s 1390.29,563.55 ease linear
+text "bloom" size 32 weight 400 fill #1FB5A8 anchor center
+  at: 0s 110.79,161.92, 5s 19.03,242.47 ease linear
+text "steam" size 22 weight 700 fill #F2C14E anchor center
+  at: 0s 1081.62,655.03, 5s 930.84,768.24 ease linear
+text "crema" size 42 weight 400 fill #D64570 anchor center
+  at: 0s 1015.06,300.95, 5s 751.52,160.89 ease linear
+text "press" size 34 weight 700 fill #1FB5A8 anchor center
+  at: 0s 167.12,594.39, 5s 37.58,709.16 ease linear
+text "filter" size 37 weight 400 fill #F2C14E anchor center
+  at: 0s 736.17,392.61, 5s 639.65,313.41 ease linear
+text "kettle" size 30 weight 400 fill #F2C14E anchor center
+  at: 0s 298.38,716.03, 5s 381.12,740.71 ease linear
+text "morning" size 22 weight 400 fill #D64570 anchor center
+  at: 0s 1812.0,793.99, 5s 2021.05,756.32 ease linear
+text "slow" size 37 weight 400 fill #5B7DB1 anchor center
+  at: 0s 639.56,432.4, 5s 343.94,541.6 ease linear
+text "fresh" size 30 weight 400 fill #FF5A00 anchor center
+  at: 0s 1339.83,672.6, 5s 1199.18,598.01 ease linear
+text "aroma" size 40 weight 400 fill #5B7DB1 anchor center
+  at: 0s 58.39,763.78, 5s 190.89,677.46 ease linear
+text "origin" size 22 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1618.2,880.25, 5s 1559.63,720.35 ease linear
+text "harvest" size 31 weight 700 fill #F4EFE6 anchor center
+  at: 0s 489.25,135.09, 5s 195.49,-3.35 ease linear
+text "altitude" size 38 weight 400 fill #D64570 anchor center
+  at: 0s 485.05,827.34, 5s 418.14,934.75 ease linear
+text "washed" size 39 weight 400 fill #5B7DB1 anchor center
+  at: 0s 758.62,894.16, 5s 868.85,752.03 ease linear
+text "honey" size 24 weight 400 fill #F2C14E anchor center
+  at: 0s 1631.94,950.18, 5s 1520.88,991.86 ease linear
+text "natural" size 25 weight 700 fill #1FB5A8 anchor center
+  at: 0s 751.23,949.59, 5s 524.72,1023.98 ease linear
+text "cup" size 30 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1272.87,577.0, 5s 1559.65,731.89 ease linear
+text "barista" size 27 weight 700 fill #1FB5A8 anchor center
+  at: 0s 507.17,77.8, 5s 492.95,110.84 ease linear
+text "ratio" size 32 weight 700 fill #1FB5A8 anchor center
+  at: 0s 807.44,1013.13, 5s 992.77,1128.42 ease linear
+text "extract" size 35 weight 700 fill #1FB5A8 anchor center
+  at: 0s 1352.09,400.11, 5s 1447.14,402.15 ease linear
+text "bean" size 36 weight 700 fill #D64570 anchor center
+  at: 0s 1265.23,12.58, 5s 1349.54,5.7 ease linear
+text "roast" size 27 weight 700 fill #FF5A00 anchor center
+  at: 0s 599.84,461.73, 5s 874.61,445.51 ease linear
+text "grind" size 24 weight 700 fill #FF5A00 anchor center
+  at: 0s 168.06,292.15, 5s 62.4,295.45 ease linear
+text "pour" size 38 weight 700 fill #F4EFE6 anchor center
+  at: 0s 172.53,708.58, 5s -44.35,680.25 ease linear
+text "bloom" size 42 weight 700 fill #FF5A00 anchor center
+  at: 0s 800.07,4.57, 5s 575.26,-74.01 ease linear
+text "steam" size 36 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1368.99,856.75, 5s 1512.97,762.68 ease linear
+text "crema" size 26 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1401.21,428.08, 5s 1111.63,354.66 ease linear
+text "press" size 31 weight 700 fill #FF5A00 anchor center
+  at: 0s 1142.91,949.43, 5s 849.71,867.58 ease linear
+text "filter" size 23 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1376.26,866.53, 5s 1576.57,842.84 ease linear
+text "kettle" size 39 weight 400 fill #F2C14E anchor center
+  at: 0s 674.05,628.18, 5s 379.15,604.61 ease linear
+text "morning" size 18 weight 400 fill #5B7DB1 anchor center
+  at: 0s 119.29,948.87, 5s 381.88,883.3 ease linear
+text "slow" size 18 weight 700 fill #5B7DB1 anchor center
+  at: 0s 829.82,457.01, 5s 667.91,444.15 ease linear
+text "fresh" size 33 weight 400 fill #5B7DB1 anchor center
+  at: 0s 815.49,794.83, 5s 1095.48,760.76 ease linear
+text "aroma" size 21 weight 400 fill #F2C14E anchor center
+  at: 0s 279.71,18.73, 5s 54.12,-13.51 ease linear
+text "origin" size 38 weight 400 fill #F2C14E anchor center
+  at: 0s 285.29,18.0, 5s 172.39,-40.35 ease linear
+text "harvest" size 27 weight 400 fill #FF5A00 anchor center
+  at: 0s 378.33,607.02, 5s 593.62,459.63 ease linear
+text "altitude" size 21 weight 700 fill #F2C14E anchor center
+  at: 0s 481.39,181.01, 5s 601.05,144.97 ease linear
+text "washed" size 25 weight 700 fill #F2C14E anchor center
+  at: 0s 367.92,770.93, 5s 531.19,711.44 ease linear
+text "honey" size 38 weight 700 fill #F2C14E anchor center
+  at: 0s 911.12,960.52, 5s 1095.89,981.37 ease linear
+text "natural" size 31 weight 400 fill #FF5A00 anchor center
+  at: 0s 261.96,673.9, 5s 151.72,640.61 ease linear
+text "cup" size 39 weight 400 fill #F2C14E anchor center
+  at: 0s 1835.98,393.35, 5s 1551.85,380.99 ease linear
+text "barista" size 32 weight 400 fill #1FB5A8 anchor center
+  at: 0s 205.02,207.67, 5s 238.22,367.02 ease linear
+text "ratio" size 34 weight 400 fill #F4EFE6 anchor center
+  at: 0s 1064.45,494.9, 5s 1308.04,336.54 ease linear
+text "extract" size 30 weight 400 fill #D64570 anchor center
+  at: 0s 1754.36,1062.0, 5s 1567.47,956.59 ease linear
+text "bean" size 40 weight 400 fill #1FB5A8 anchor center
+  at: 0s 218.52,296.85, 5s 191.59,299.47 ease linear
+text "roast" size 40 weight 400 fill #D64570 anchor center
+  at: 0s 1118.58,714.27, 5s 1392.32,717.3 ease linear
+text "grind" size 37 weight 700 fill #F4EFE6 anchor center
+  at: 0s 1343.48,765.56, 5s 1522.94,880.85 ease linear
+text "pour" size 39 weight 400 fill #F2C14E anchor center
+  at: 0s 1659.31,1029.82, 5s 1512.17,1142.4 ease linear
+text "bloom" size 40 weight 400 fill #1FB5A8 anchor center
+  at: 0s 646.42,94.24, 5s 919.35,81.81 ease linear
+text "steam" size 26 weight 400 fill #5B7DB1 anchor center
+  at: 0s 483.59,878.55, 5s 424.37,726.79 ease linear
+text "crema" size 28 weight 400 fill #1FB5A8 anchor center
+  at: 0s 1254.73,16.69, 5s 1531.63,116.61 ease linear
+text "press" size 40 weight 400 fill #F2C14E anchor center
+  at: 0s 1197.36,780.07, 5s 1279.54,780.93 ease linear
+text "filter" size 27 weight 400 fill #FF5A00 anchor center
+  at: 0s 185.46,1078.57, 5s 12.95,1019.15 ease linear
+text "kettle" size 41 weight 700 fill #5B7DB1 anchor center
+  at: 0s 1787.22,582.08, 5s 2076.34,712.81 ease linear
+text "morning" size 34 weight 400 fill #F4EFE6 anchor center
+  at: 0s 849.41,304.84, 5s 608.73,294.2 ease linear
+text "slow" size 24 weight 400 fill #F4EFE6 anchor center
+  at: 0s 870.27,23.05, 5s 974.16,82.82 ease linear
+text "fresh" size 22 weight 700 fill #D64570 anchor center
+  at: 0s 818.35,170.14, 5s 1043.97,131.65 ease linear
+text "aroma" size 42 weight 400 fill #5B7DB1 anchor center
+  at: 0s 444.68,776.6, 5s 390.85,664.67 ease linear
+text "origin" size 42 weight 400 fill #D64570 anchor center
+  at: 0s 732.4,911.6, 5s 544.59,1043.19 ease linear
+text "harvest" size 41 weight 400 fill #FF5A00 anchor center
+  at: 0s 1828.59,45.92, 5s 1750.71,6.34 ease linear
+text "altitude" size 23 weight 700 fill #F4EFE6 anchor center
+  at: 0s 333.1,28.09, 5s 627.42,166.74 ease linear
+text "washed" size 38 weight 400 fill #F2C14E anchor center
+  at: 0s 1143.34,983.6, 5s 914.35,956.1 ease linear
+text "honey" size 41 weight 400 fill #5B7DB1 anchor center
+  at: 0s 1249.23,831.13, 5s 1101.92,841.82 ease linear
+text "natural" size 41 weight 400 fill #F2C14E anchor center
+  at: 0s 334.93,937.48, 5s 246.72,1019.9 ease linear

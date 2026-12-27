@@ -1,0 +1,604 @@
+size 1920x1080  fps 30  length 5s
+background #101418
+font "../../assets/fonts/Inter.ttf"
+
+circle size 86.81 fill #5B7DB1 opacity 0.53
+  at: 0s 469.32,1046.13, 5s 150.35,608.47 ease in-out
+  rotate: 0s 0, 5s 220.49 ease in-out
+box size 63.55x63.55 radius 7.944 anchor center fill #FF5A00 opacity 0.8
+  at: 0s 1720.53,689.13, 5s 145.25,857.92 ease in-out
+  rotate: 0s 0, 5s 117.41 ease in-out
+path "M0 -46.595L46.595 46.595H-46.595Z" pivot 0,0 fill #FF5A00 opacity 0.91
+  at: 0s 1779.78,162.47, 5s 272.47,149.9 ease in-out
+  rotate: 0s 0, 5s -323.03 ease in-out
+circle size 60.77 fill #5B7DB1 opacity 0.6
+  at: 0s 501.08,44.78, 5s 1608.87,660.36 ease in-out
+  rotate: 0s 0, 5s 65.33 ease in-out
+box size 46.35x46.35 radius 5.794 anchor center fill #F2C14E opacity 0.59
+  at: 0s 859.88,894.3, 5s 1288.44,459.5 ease in-out
+  rotate: 0s 0, 5s -25.51 ease in-out
+path "M0 -17.61L17.61 17.61H-17.61Z" pivot 0,0 fill #1FB5A8 opacity 0.72
+  at: 0s 731.38,705.64, 5s 1336.14,563.93 ease in-out
+  rotate: 0s 0, 5s -253.65 ease in-out
+circle size 73.36 fill #F4EFE6 opacity 0.59
+  at: 0s 1826.27,653.61, 5s 875.96,374.76 ease in-out
+  rotate: 0s 0, 5s 357.9 ease in-out
+box size 52.9x52.9 radius 6.612 anchor center fill #F2C14E opacity 0.87
+  at: 0s 64.59,499.56, 5s 1569.13,959.62 ease in-out
+  rotate: 0s 0, 5s 219.83 ease in-out
+path "M0 -28.505L28.505 28.505H-28.505Z" pivot 0,0 fill #FF5A00 opacity 0.97
+  at: 0s 883.76,103.59, 5s 1652.37,103.66 ease in-out
+  rotate: 0s 0, 5s -269.87 ease in-out
+circle size 71.28 fill #FF5A00 opacity 0.6
+  at: 0s 1569.36,634.3, 5s 1825.34,261.15 ease in-out
+  rotate: 0s 0, 5s 42.64 ease in-out
+box size 106.29x106.29 radius 13.286 anchor center fill #1FB5A8 opacity 0.61
+  at: 0s 634.17,231.19, 5s 1372.31,31.08 ease in-out
+  rotate: 0s 0, 5s 188.84 ease in-out
+path "M0 -22.92L22.92 22.92H-22.92Z" pivot 0,0 fill #5B7DB1 opacity 0.48
+  at: 0s 1772.87,47.39, 5s 854.94,676.21 ease in-out
+  rotate: 0s 0, 5s -33.52 ease in-out
+circle size 38.27 fill #D64570 opacity 0.88
+  at: 0s 1373.94,245.8, 5s 645.3,121.22 ease in-out
+  rotate: 0s 0, 5s -247.04 ease in-out
+box size 45.31x45.31 radius 5.664 anchor center fill #F2C14E opacity 0.54
+  at: 0s 263.04,808.99, 5s 1806.42,111.61 ease in-out
+  rotate: 0s 0, 5s -190.83 ease in-out
+path "M0 -50.19L50.19 50.19H-50.19Z" pivot 0,0 fill #D64570 opacity 0.82
+  at: 0s 1494.87,436.92, 5s 1842.03,196.35 ease in-out
+  rotate: 0s 0, 5s -299.19 ease in-out
+circle size 83.09 fill #F2C14E opacity 0.74
+  at: 0s 1016.25,115.56, 5s 423.05,478.29 ease in-out
+  rotate: 0s 0, 5s -190.31 ease in-out
+box size 86.38x86.38 radius 10.797 anchor center fill #D64570 opacity 0.98
+  at: 0s 161.39,556.96, 5s 368.41,178.19 ease in-out
+  rotate: 0s 0, 5s -119.63 ease in-out
+path "M0 -52.415L52.415 52.415H-52.415Z" pivot 0,0 fill #1FB5A8 opacity 0.55
+  at: 0s 750.35,111.47, 5s 333.62,291.83 ease in-out
+  rotate: 0s 0, 5s 128.33 ease in-out
+circle size 41.18 fill #5B7DB1 opacity 0.61
+  at: 0s 198.76,436.15, 5s 1086.93,495.8 ease in-out
+  rotate: 0s 0, 5s 119.78 ease in-out
+box size 87.3x87.3 radius 10.912 anchor center fill #5B7DB1 opacity 0.57
+  at: 0s 427.44,738.46, 5s 200.74,1063.89 ease in-out
+  rotate: 0s 0, 5s -286.08 ease in-out
+path "M0 -53.225L53.225 53.225H-53.225Z" pivot 0,0 fill #5B7DB1 opacity 0.88
+  at: 0s 241.8,356.48, 5s 1707.78,797.86 ease in-out
+  rotate: 0s 0, 5s -292.5 ease in-out
+circle size 102.66 fill #D64570 opacity 0.7
+  at: 0s 1423.41,128.07, 5s 1442.09,1002.54 ease in-out
+  rotate: 0s 0, 5s 345.91 ease in-out
+box size 40.91x40.91 radius 5.114 anchor center fill #FF5A00 opacity 0.93
+  at: 0s 43.0,128.12, 5s 1342.09,553.24 ease in-out
+  rotate: 0s 0, 5s -116.2 ease in-out
+path "M0 -47.955L47.955 47.955H-47.955Z" pivot 0,0 fill #FF5A00 opacity 0.81
+  at: 0s 1565.85,262.58, 5s 502.07,343.51 ease in-out
+  rotate: 0s 0, 5s -275.92 ease in-out
+circle size 99.1 fill #F2C14E opacity 0.72
+  at: 0s 622.66,1066.99, 5s 1756.45,724.41 ease in-out
+  rotate: 0s 0, 5s -282.59 ease in-out
+box size 47.02x47.02 radius 5.878 anchor center fill #D64570 opacity 0.93
+  at: 0s 1118.19,364.75, 5s 237.2,275.67 ease in-out
+  rotate: 0s 0, 5s -139.35 ease in-out
+path "M0 -30.305L30.305 30.305H-30.305Z" pivot 0,0 fill #D64570 opacity 0.95
+  at: 0s 788.36,897.51, 5s 1867.84,830.09 ease in-out
+  rotate: 0s 0, 5s -133.87 ease in-out
+circle size 24.1 fill #F4EFE6 opacity 0.91
+  at: 0s 1176.46,1033.01, 5s 1784.99,189.12 ease in-out
+  rotate: 0s 0, 5s -321.29 ease in-out
+box size 60.94x60.94 radius 7.617 anchor center fill #F2C14E opacity 0.64
+  at: 0s 799.52,663.78, 5s 1156.42,395.18 ease in-out
+  rotate: 0s 0, 5s 128.17 ease in-out
+path "M0 -20.945L20.945 20.945H-20.945Z" pivot 0,0 fill #F4EFE6 opacity 0.63
+  at: 0s 1601.41,413.74, 5s 1014.61,641.43 ease in-out
+  rotate: 0s 0, 5s -191.74 ease in-out
+circle size 33.2 fill #D64570 opacity 0.5
+  at: 0s 1876.79,1073.76, 5s 296.53,60.5 ease in-out
+  rotate: 0s 0, 5s 288.98 ease in-out
+box size 84.87x84.87 radius 10.609 anchor center fill #D64570 opacity 0.6
+  at: 0s 193.89,278.16, 5s 1112.43,92.85 ease in-out
+  rotate: 0s 0, 5s 273.03 ease in-out
+path "M0 -54.765L54.765 54.765H-54.765Z" pivot 0,0 fill #F2C14E opacity 0.76
+  at: 0s 1318.5,436.26, 5s 1438.72,692.4 ease in-out
+  rotate: 0s 0, 5s -117.84 ease in-out
+circle size 37.43 fill #F2C14E opacity 0.86
+  at: 0s 1443.97,92.23, 5s 1905.85,53.25 ease in-out
+  rotate: 0s 0, 5s -347.84 ease in-out
+box size 85.79x85.79 radius 10.724 anchor center fill #D64570 opacity 0.74
+  at: 0s 8.81,111.14, 5s 1080.21,363.92 ease in-out
+  rotate: 0s 0, 5s -270.62 ease in-out
+path "M0 -20.55L20.55 20.55H-20.55Z" pivot 0,0 fill #FF5A00 opacity 0.9
+  at: 0s 741.69,493.95, 5s 25.94,468.76 ease in-out
+  rotate: 0s 0, 5s -160.8 ease in-out
+circle size 39.27 fill #F2C14E opacity 0.61
+  at: 0s 1111.7,124.48, 5s 1696.77,190.11 ease in-out
+  rotate: 0s 0, 5s -258.03 ease in-out
+box size 26.87x26.87 radius 3.359 anchor center fill #FF5A00 opacity 0.89
+  at: 0s 640.75,126.93, 5s 118.31,302.7 ease in-out
+  rotate: 0s 0, 5s -156.9 ease in-out
+path "M0 -52.4L52.4 52.4H-52.4Z" pivot 0,0 fill #1FB5A8 opacity 0.53
+  at: 0s 1301.54,518.31, 5s 1779.53,207.36 ease in-out
+  rotate: 0s 0, 5s 147.59 ease in-out
+circle size 92.03 fill #F2C14E opacity 0.72
+  at: 0s 1919.53,101.01, 5s 728.54,1055.65 ease in-out
+  rotate: 0s 0, 5s 318.54 ease in-out
+box size 94.82x94.82 radius 11.852 anchor center fill #1FB5A8 opacity 0.86
+  at: 0s 822.33,111.06, 5s 1169.75,536.18 ease in-out
+  rotate: 0s 0, 5s 315.79 ease in-out
+path "M0 -25.825L25.825 25.825H-25.825Z" pivot 0,0 fill #F4EFE6 opacity 0.91
+  at: 0s 927.62,1044.36, 5s 998.39,794.13 ease in-out
+  rotate: 0s 0, 5s 19.09 ease in-out
+circle size 84.58 fill #D64570 opacity 0.71
+  at: 0s 229.15,282.91, 5s 1801.95,981.8 ease in-out
+  rotate: 0s 0, 5s 166.0 ease in-out
+box size 43.15x43.15 radius 5.394 anchor center fill #FF5A00 opacity 0.97
+  at: 0s 942.23,1001.03, 5s 836.57,186.25 ease in-out
+  rotate: 0s 0, 5s -19.66 ease in-out
+path "M0 -48.625L48.625 48.625H-48.625Z" pivot 0,0 fill #F2C14E opacity 0.6
+  at: 0s 465.47,252.39, 5s 1779.47,746.27 ease in-out
+  rotate: 0s 0, 5s 20.63 ease in-out
+circle size 74.59 fill #1FB5A8 opacity 0.79
+  at: 0s 869.92,979.47, 5s 784.9,1067.83 ease in-out
+  rotate: 0s 0, 5s -46.96 ease in-out
+box size 56.65x56.65 radius 7.081 anchor center fill #D64570 opacity 0.7
+  at: 0s 81.26,458.04, 5s 1918.06,209.49 ease in-out
+  rotate: 0s 0, 5s -192.2 ease in-out
+path "M0 -28.885L28.885 28.885H-28.885Z" pivot 0,0 fill #FF5A00 opacity 0.77
+  at: 0s 1286.05,196.73, 5s 1521.55,939.05 ease in-out
+  rotate: 0s 0, 5s -28.82 ease in-out
+circle size 100.44 fill #FF5A00 opacity 0.92
+  at: 0s 761.18,418.9, 5s 1041.84,44.27 ease in-out
+  rotate: 0s 0, 5s -158.54 ease in-out
+box size 68.78x68.78 radius 8.598 anchor center fill #FF5A00 opacity 0.98
+  at: 0s 1150.23,405.02, 5s 962.81,702.23 ease in-out
+  rotate: 0s 0, 5s -327.31 ease in-out
+path "M0 -26.44L26.44 26.44H-26.44Z" pivot 0,0 fill #1FB5A8 opacity 0.52
+  at: 0s 789.14,208.27, 5s 196.95,714.48 ease in-out
+  rotate: 0s 0, 5s -125.15 ease in-out
+circle size 26.72 fill #1FB5A8 opacity 0.46
+  at: 0s 1619.64,409.52, 5s 815.3,870.6 ease in-out
+  rotate: 0s 0, 5s 230.93 ease in-out
+box size 58.74x58.74 radius 7.343 anchor center fill #D64570 opacity 0.53
+  at: 0s 1321.82,886.78, 5s 570.63,510.66 ease in-out
+  rotate: 0s 0, 5s -44.26 ease in-out
+path "M0 -25.735L25.735 25.735H-25.735Z" pivot 0,0 fill #D64570 opacity 0.57
+  at: 0s 1009.56,307.36, 5s 1881.29,986.2 ease in-out
+  rotate: 0s 0, 5s 134.36 ease in-out
+circle size 68.82 fill #FF5A00 opacity 0.71
+  at: 0s 987.09,61.74, 5s 683.45,514.53 ease in-out
+  rotate: 0s 0, 5s -200.42 ease in-out
+box size 44.04x44.04 radius 5.505 anchor center fill #F4EFE6 opacity 0.7
+  at: 0s 1022.57,907.82, 5s 259.37,693.44 ease in-out
+  rotate: 0s 0, 5s -8.39 ease in-out
+path "M0 -46.91L46.91 46.91H-46.91Z" pivot 0,0 fill #5B7DB1 opacity 0.56
+  at: 0s 1798.68,441.1, 5s 586.87,178.96 ease in-out
+  rotate: 0s 0, 5s -187.07 ease in-out
+circle size 44.78 fill #F4EFE6 opacity 0.55
+  at: 0s 196.07,876.36, 5s 930.16,923.47 ease in-out
+  rotate: 0s 0, 5s 260.45 ease in-out
+box size 60.28x60.28 radius 7.535 anchor center fill #FF5A00 opacity 0.55
+  at: 0s 1399.81,880.49, 5s 40.33,175.54 ease in-out
+  rotate: 0s 0, 5s 135.16 ease in-out
+path "M0 -22.185L22.185 22.185H-22.185Z" pivot 0,0 fill #1FB5A8 opacity 0.63
+  at: 0s 1656.96,782.61, 5s 1504.73,84.78 ease in-out
+  rotate: 0s 0, 5s -264.71 ease in-out
+circle size 41.15 fill #F4EFE6 opacity 0.59
+  at: 0s 888.56,725.0, 5s 1122.22,781.91 ease in-out
+  rotate: 0s 0, 5s 252.14 ease in-out
+box size 82.12x82.12 radius 10.265 anchor center fill #D64570 opacity 0.89
+  at: 0s 1478.91,240.79, 5s 1075.6,681.79 ease in-out
+  rotate: 0s 0, 5s 58.33 ease in-out
+path "M0 -28.73L28.73 28.73H-28.73Z" pivot 0,0 fill #FF5A00 opacity 0.93
+  at: 0s 264.87,38.19, 5s 932.71,819.21 ease in-out
+  rotate: 0s 0, 5s -120.93 ease in-out
+circle size 57.98 fill #F4EFE6 opacity 0.45
+  at: 0s 1502.53,958.89, 5s 1158.03,677.05 ease in-out
+  rotate: 0s 0, 5s 265.66 ease in-out
+box size 87.96x87.96 radius 10.995 anchor center fill #D64570 opacity 0.47
+  at: 0s 1443.56,474.08, 5s 1801.89,276.28 ease in-out
+  rotate: 0s 0, 5s 236.53 ease in-out
+path "M0 -21.84L21.84 21.84H-21.84Z" pivot 0,0 fill #F2C14E opacity 0.53
+  at: 0s 1825.48,122.35, 5s 152.29,673.8 ease in-out
+  rotate: 0s 0, 5s 269.34 ease in-out
+circle size 77.97 fill #1FB5A8 opacity 0.6
+  at: 0s 1710.69,242.68, 5s 136.84,164.17 ease in-out
+  rotate: 0s 0, 5s 314.33 ease in-out
+box size 106.62x106.62 radius 13.328 anchor center fill #F2C14E opacity 0.66
+  at: 0s 1056.54,597.25, 5s 300.25,977.88 ease in-out
+  rotate: 0s 0, 5s 270.92 ease in-out
+path "M0 -43.865L43.865 43.865H-43.865Z" pivot 0,0 fill #FF5A00 opacity 0.73
+  at: 0s 1675.72,1061.46, 5s 123.28,283.15 ease in-out
+  rotate: 0s 0, 5s -46.51 ease in-out
+circle size 44.9 fill #FF5A00 opacity 0.6
+  at: 0s 846.76,689.02, 5s 1239.44,78.29 ease in-out
+  rotate: 0s 0, 5s 49.63 ease in-out
+box size 66.01x66.01 radius 8.251 anchor center fill #FF5A00 opacity 0.6
+  at: 0s 1422.03,884.49, 5s 1703.26,162.38 ease in-out
+  rotate: 0s 0, 5s 342.48 ease in-out
+path "M0 -22.645L22.645 22.645H-22.645Z" pivot 0,0 fill #FF5A00 opacity 0.58
+  at: 0s 435.65,701.21, 5s 738.04,427.7 ease in-out
+  rotate: 0s 0, 5s -262.05 ease in-out
+circle size 56.31 fill #D64570 opacity 0.79
+  at: 0s 452.84,894.97, 5s 1430.99,116.71 ease in-out
+  rotate: 0s 0, 5s 0.53 ease in-out
+box size 53.86x53.86 radius 6.732 anchor center fill #F2C14E opacity 0.82
+  at: 0s 1224.21,423.09, 5s 1464.62,629.69 ease in-out
+  rotate: 0s 0, 5s 349.85 ease in-out
+path "M0 -27.245L27.245 27.245H-27.245Z" pivot 0,0 fill #F4EFE6 opacity 0.93
+  at: 0s 1911.15,574.68, 5s 1415.61,365.75 ease in-out
+  rotate: 0s 0, 5s 290.12 ease in-out
+circle size 42.25 fill #1FB5A8 opacity 0.53
+  at: 0s 1745.41,1064.82, 5s 1746.55,22.89 ease in-out
+  rotate: 0s 0, 5s 271.83 ease in-out
+box size 56.31x56.31 radius 7.039 anchor center fill #5B7DB1 opacity 0.65
+  at: 0s 1320.42,763.69, 5s 314.99,9.84 ease in-out
+  rotate: 0s 0, 5s 359.13 ease in-out
+path "M0 -36.145L36.145 36.145H-36.145Z" pivot 0,0 fill #D64570 opacity 0.9
+  at: 0s 1155.54,941.61, 5s 834.1,766.84 ease in-out
+  rotate: 0s 0, 5s -331.86 ease in-out
+circle size 109.99 fill #FF5A00 opacity 0.72
+  at: 0s 1800.9,450.67, 5s 119.73,994.07 ease in-out
+  rotate: 0s 0, 5s -307.89 ease in-out
+box size 29.6x29.6 radius 3.7 anchor center fill #5B7DB1 opacity 0.45
+  at: 0s 1585.24,150.13, 5s 1135.79,236.51 ease in-out
+  rotate: 0s 0, 5s -297.73 ease in-out
+path "M0 -12.28L12.28 12.28H-12.28Z" pivot 0,0 fill #F2C14E opacity 0.7
+  at: 0s 1355.64,255.81, 5s 368.15,25.68 ease in-out
+  rotate: 0s 0, 5s 268.49 ease in-out
+circle size 50.0 fill #5B7DB1 opacity 0.73
+  at: 0s 1759.48,971.19, 5s 250.75,181.87 ease in-out
+  rotate: 0s 0, 5s 61.32 ease in-out
+box size 54.04x54.04 radius 6.755 anchor center fill #5B7DB1 opacity 0.88
+  at: 0s 1756.63,436.86, 5s 101.66,959.45 ease in-out
+  rotate: 0s 0, 5s 181.86 ease in-out
+path "M0 -52.56L52.56 52.56H-52.56Z" pivot 0,0 fill #1FB5A8 opacity 0.51
+  at: 0s 1257.07,471.79, 5s 1115.5,316.45 ease in-out
+  rotate: 0s 0, 5s 109.38 ease in-out
+circle size 82.94 fill #F4EFE6 opacity 0.97
+  at: 0s 1512.96,797.32, 5s 1409.56,119.32 ease in-out
+  rotate: 0s 0, 5s 178.58 ease in-out
+box size 70.41x70.41 radius 8.801 anchor center fill #F4EFE6 opacity 0.84
+  at: 0s 1821.4,529.06, 5s 286.37,420.58 ease in-out
+  rotate: 0s 0, 5s 272.16 ease in-out
+path "M0 -19.46L19.46 19.46H-19.46Z" pivot 0,0 fill #5B7DB1 opacity 0.61
+  at: 0s 373.35,531.53, 5s 157.17,908.86 ease in-out
+  rotate: 0s 0, 5s -145.1 ease in-out
+circle size 43.11 fill #D64570 opacity 0.57
+  at: 0s 787.64,489.19, 5s 460.11,1069.12 ease in-out
+  rotate: 0s 0, 5s 21.33 ease in-out
+box size 106.43x106.43 radius 13.304 anchor center fill #5B7DB1 opacity 0.67
+  at: 0s 252.94,791.12, 5s 1206.01,269.14 ease in-out
+  rotate: 0s 0, 5s -144.63 ease in-out
+path "M0 -40.14L40.14 40.14H-40.14Z" pivot 0,0 fill #F4EFE6 opacity 0.94
+  at: 0s 587.39,865.74, 5s 1739.08,770.92 ease in-out
+  rotate: 0s 0, 5s 341.13 ease in-out
+circle size 75.34 fill #FF5A00 opacity 0.55
+  at: 0s 709.98,785.36, 5s 728.2,356.56 ease in-out
+  rotate: 0s 0, 5s 130.05 ease in-out
+box size 102.14x102.14 radius 12.768 anchor center fill #D64570 opacity 0.64
+  at: 0s 143.12,203.46, 5s 1206.31,1068.4 ease in-out
+  rotate: 0s 0, 5s 262.01 ease in-out
+path "M0 -46.025L46.025 46.025H-46.025Z" pivot 0,0 fill #1FB5A8 opacity 0.48
+  at: 0s 857.57,76.12, 5s 109.09,240.62 ease in-out
+  rotate: 0s 0, 5s -312.21 ease in-out
+circle size 96.96 fill #D64570 opacity 0.72
+  at: 0s 1507.59,95.57, 5s 737.05,1063.9 ease in-out
+  rotate: 0s 0, 5s -301.63 ease in-out
+box size 52.56x52.56 radius 6.57 anchor center fill #1FB5A8 opacity 0.98
+  at: 0s 954.56,840.37, 5s 500.45,584.14 ease in-out
+  rotate: 0s 0, 5s 109.64 ease in-out
+path "M0 -38.725L38.725 38.725H-38.725Z" pivot 0,0 fill #FF5A00 opacity 0.89
+  at: 0s 336.65,37.03, 5s 798.17,114.59 ease in-out
+  rotate: 0s 0, 5s 204.45 ease in-out
+circle size 99.19 fill #F2C14E opacity 0.95
+  at: 0s 46.79,474.67, 5s 815.4,115.0 ease in-out
+  rotate: 0s 0, 5s 69.35 ease in-out
+box size 30.27x30.27 radius 3.784 anchor center fill #5B7DB1 opacity 0.46
+  at: 0s 351.96,878.97, 5s 296.53,609.99 ease in-out
+  rotate: 0s 0, 5s -326.64 ease in-out
+path "M0 -51.61L51.61 51.61H-51.61Z" pivot 0,0 fill #1FB5A8 opacity 0.73
+  at: 0s 1311.25,920.68, 5s 1160.4,968.55 ease in-out
+  rotate: 0s 0, 5s 74.3 ease in-out
+circle size 31.15 fill #D64570 opacity 0.88
+  at: 0s 1766.17,436.58, 5s 1496.79,323.56 ease in-out
+  rotate: 0s 0, 5s 13.4 ease in-out
+box size 92.84x92.84 radius 11.605 anchor center fill #F2C14E opacity 0.52
+  at: 0s 131.68,689.09, 5s 772.44,755.57 ease in-out
+  rotate: 0s 0, 5s 240.97 ease in-out
+path "M0 -45.34L45.34 45.34H-45.34Z" pivot 0,0 fill #F4EFE6 opacity 0.67
+  at: 0s 20.72,450.66, 5s 1274.92,1062.08 ease in-out
+  rotate: 0s 0, 5s 207.24 ease in-out
+circle size 74.71 fill #1FB5A8 opacity 0.75
+  at: 0s 1590.51,647.64, 5s 555.4,398.95 ease in-out
+  rotate: 0s 0, 5s -162.75 ease in-out
+box size 100.22x100.22 radius 12.527 anchor center fill #1FB5A8 opacity 0.61
+  at: 0s 1575.8,272.65, 5s 555.5,1042.63 ease in-out
+  rotate: 0s 0, 5s 117.52 ease in-out
+path "M0 -40.54L40.54 40.54H-40.54Z" pivot 0,0 fill #5B7DB1 opacity 0.96
+  at: 0s 599.83,95.25, 5s 1202.56,905.81 ease in-out
+  rotate: 0s 0, 5s -149.47 ease in-out
+circle size 96.3 fill #F2C14E opacity 0.68
+  at: 0s 440.34,565.86, 5s 879.5,831.39 ease in-out
+  rotate: 0s 0, 5s 39.38 ease in-out
+box size 69.79x69.79 radius 8.724 anchor center fill #D64570 opacity 0.59
+  at: 0s 600.27,86.65, 5s 405.37,149.11 ease in-out
+  rotate: 0s 0, 5s 264.26 ease in-out
+path "M0 -15.85L15.85 15.85H-15.85Z" pivot 0,0 fill #D64570 opacity 0.52
+  at: 0s 1427.95,619.87, 5s 1164.55,1033.75 ease in-out
+  rotate: 0s 0, 5s -196.75 ease in-out
+circle size 41.92 fill #5B7DB1 opacity 0.54
+  at: 0s 1811.34,567.43, 5s 1763.15,666.41 ease in-out
+  rotate: 0s 0, 5s -107.6 ease in-out
+box size 74.96x74.96 radius 9.37 anchor center fill #D64570 opacity 0.61
+  at: 0s 484.87,148.78, 5s 1429.14,287.03 ease in-out
+  rotate: 0s 0, 5s 271.6 ease in-out
+path "M0 -14.09L14.09 14.09H-14.09Z" pivot 0,0 fill #F4EFE6 opacity 0.88
+  at: 0s 1765.37,320.02, 5s 1780.09,614.62 ease in-out
+  rotate: 0s 0, 5s 228.21 ease in-out
+circle size 29.39 fill #1FB5A8 opacity 0.81
+  at: 0s 610.96,487.41, 5s 1698.79,631.43 ease in-out
+  rotate: 0s 0, 5s 71.9 ease in-out
+box size 100.99x100.99 radius 12.624 anchor center fill #D64570 opacity 0.77
+  at: 0s 827.62,1022.46, 5s 1073.88,1025.97 ease in-out
+  rotate: 0s 0, 5s 342.93 ease in-out
+path "M0 -19.09L19.09 19.09H-19.09Z" pivot 0,0 fill #F2C14E opacity 0.5
+  at: 0s 1133.84,706.85, 5s 191.15,413.12 ease in-out
+  rotate: 0s 0, 5s -116.07 ease in-out
+circle size 102.89 fill #F2C14E opacity 0.8
+  at: 0s 551.68,949.06, 5s 833.54,447.61 ease in-out
+  rotate: 0s 0, 5s -296.76 ease in-out
+box size 57.87x57.87 radius 7.234 anchor center fill #5B7DB1 opacity 0.84
+  at: 0s 1798.95,924.7, 5s 1837.88,924.59 ease in-out
+  rotate: 0s 0, 5s -161.84 ease in-out
+path "M0 -52.755L52.755 52.755H-52.755Z" pivot 0,0 fill #F2C14E opacity 0.88
+  at: 0s 335.06,525.96, 5s 1617.84,164.5 ease in-out
+  rotate: 0s 0, 5s 358.04 ease in-out
+circle size 44.13 fill #FF5A00 opacity 0.68
+  at: 0s 1560.9,775.9, 5s 1602.99,491.07 ease in-out
+  rotate: 0s 0, 5s -26.69 ease in-out
+box size 66.11x66.11 radius 8.264 anchor center fill #F2C14E opacity 0.86
+  at: 0s 299.35,173.11, 5s 260.64,851.91 ease in-out
+  rotate: 0s 0, 5s 312.86 ease in-out
+path "M0 -28.985L28.985 28.985H-28.985Z" pivot 0,0 fill #F2C14E opacity 0.72
+  at: 0s 30.1,426.46, 5s 292.21,223.11 ease in-out
+  rotate: 0s 0, 5s -240.17 ease in-out
+circle size 91.39 fill #F2C14E opacity 0.7
+  at: 0s 1136.52,303.0, 5s 772.61,911.61 ease in-out
+  rotate: 0s 0, 5s 73.08 ease in-out
+box size 77.1x77.1 radius 9.637 anchor center fill #FF5A00 opacity 0.54
+  at: 0s 780.02,764.32, 5s 1665.66,449.39 ease in-out
+  rotate: 0s 0, 5s -8.87 ease in-out
+path "M0 -49.125L49.125 49.125H-49.125Z" pivot 0,0 fill #F4EFE6 opacity 0.79
+  at: 0s 1518.17,991.32, 5s 1226.55,645.88 ease in-out
+  rotate: 0s 0, 5s -325.15 ease in-out
+circle size 108.73 fill #1FB5A8 opacity 0.82
+  at: 0s 563.6,153.11, 5s 1803.64,419.77 ease in-out
+  rotate: 0s 0, 5s -90.44 ease in-out
+box size 35.33x35.33 radius 4.416 anchor center fill #F2C14E opacity 0.65
+  at: 0s 362.35,9.79, 5s 931.94,167.93 ease in-out
+  rotate: 0s 0, 5s -317.3 ease in-out
+path "M0 -43.91L43.91 43.91H-43.91Z" pivot 0,0 fill #D64570 opacity 0.96
+  at: 0s 531.69,439.97, 5s 254.8,638.64 ease in-out
+  rotate: 0s 0, 5s -247.66 ease in-out
+circle size 48.55 fill #1FB5A8 opacity 0.99
+  at: 0s 495.17,223.19, 5s 671.69,277.41 ease in-out
+  rotate: 0s 0, 5s 185.06 ease in-out
+box size 96.99x96.99 radius 12.124 anchor center fill #D64570 opacity 0.65
+  at: 0s 1904.91,44.16, 5s 1596.89,1072.48 ease in-out
+  rotate: 0s 0, 5s 5.66 ease in-out
+path "M0 -17.055L17.055 17.055H-17.055Z" pivot 0,0 fill #D64570 opacity 0.92
+  at: 0s 1767.67,277.49, 5s 1799.45,497.4 ease in-out
+  rotate: 0s 0, 5s 45.23 ease in-out
+circle size 52.91 fill #5B7DB1 opacity 0.93
+  at: 0s 477.08,110.33, 5s 1721.56,641.74 ease in-out
+  rotate: 0s 0, 5s -198.88 ease in-out
+box size 71.4x71.4 radius 8.925 anchor center fill #F4EFE6 opacity 0.95
+  at: 0s 228.75,291.86, 5s 976.51,780.5 ease in-out
+  rotate: 0s 0, 5s -149.19 ease in-out
+path "M0 -47.665L47.665 47.665H-47.665Z" pivot 0,0 fill #F4EFE6 opacity 0.63
+  at: 0s 1310.05,437.15, 5s 1474.17,802.24 ease in-out
+  rotate: 0s 0, 5s 338.14 ease in-out
+circle size 82.36 fill #1FB5A8 opacity 0.81
+  at: 0s 227.41,778.69, 5s 463.65,1054.7 ease in-out
+  rotate: 0s 0, 5s -71.68 ease in-out
+box size 71.8x71.8 radius 8.975 anchor center fill #5B7DB1 opacity 0.84
+  at: 0s 37.46,634.1, 5s 679.08,360.54 ease in-out
+  rotate: 0s 0, 5s -59.26 ease in-out
+path "M0 -51.61L51.61 51.61H-51.61Z" pivot 0,0 fill #D64570 opacity 0.53
+  at: 0s 883.05,203.07, 5s 1889.98,709.49 ease in-out
+  rotate: 0s 0, 5s 167.54 ease in-out
+circle size 41.44 fill #FF5A00 opacity 0.66
+  at: 0s 83.91,1013.28, 5s 89.01,300.57 ease in-out
+  rotate: 0s 0, 5s 93.25 ease in-out
+box size 79.41x79.41 radius 9.926 anchor center fill #FF5A00 opacity 0.74
+  at: 0s 361.46,906.97, 5s 1212.73,868.66 ease in-out
+  rotate: 0s 0, 5s -43.39 ease in-out
+path "M0 -43.57L43.57 43.57H-43.57Z" pivot 0,0 fill #F2C14E opacity 0.51
+  at: 0s 650.24,178.11, 5s 4.14,897.87 ease in-out
+  rotate: 0s 0, 5s -339.09 ease in-out
+circle size 63.68 fill #F4EFE6 opacity 0.91
+  at: 0s 849.14,1013.21, 5s 1265.94,74.9 ease in-out
+  rotate: 0s 0, 5s 25.68 ease in-out
+box size 107.25x107.25 radius 13.406 anchor center fill #F4EFE6 opacity 0.58
+  at: 0s 7.7,274.19, 5s 1510.19,147.43 ease in-out
+  rotate: 0s 0, 5s 135.94 ease in-out
+path "M0 -31.14L31.14 31.14H-31.14Z" pivot 0,0 fill #FF5A00 opacity 0.69
+  at: 0s 969.67,64.28, 5s 1774.81,582.34 ease in-out
+  rotate: 0s 0, 5s 289.64 ease in-out
+circle size 88.95 fill #F4EFE6 opacity 0.59
+  at: 0s 1632.36,733.53, 5s 41.38,1009.04 ease in-out
+  rotate: 0s 0, 5s -355.86 ease in-out
+box size 90.85x90.85 radius 11.356 anchor center fill #FF5A00 opacity 0.72
+  at: 0s 645.76,944.67, 5s 678.97,29.79 ease in-out
+  rotate: 0s 0, 5s 138.75 ease in-out
+path "M0 -20.995L20.995 20.995H-20.995Z" pivot 0,0 fill #FF5A00 opacity 0.56
+  at: 0s 108.13,604.52, 5s 1462.38,133.65 ease in-out
+  rotate: 0s 0, 5s 304.85 ease in-out
+circle size 101.57 fill #F2C14E opacity 0.47
+  at: 0s 1386.43,428.93, 5s 31.29,780.44 ease in-out
+  rotate: 0s 0, 5s -166.02 ease in-out
+box size 38.51x38.51 radius 4.814 anchor center fill #FF5A00 opacity 0.46
+  at: 0s 1108.5,344.95, 5s 325.51,570.31 ease in-out
+  rotate: 0s 0, 5s -30.21 ease in-out
+path "M0 -34.495L34.495 34.495H-34.495Z" pivot 0,0 fill #F4EFE6 opacity 0.9
+  at: 0s 528.5,133.56, 5s 1297.28,874.91 ease in-out
+  rotate: 0s 0, 5s 190.13 ease in-out
+circle size 87.21 fill #FF5A00 opacity 0.99
+  at: 0s 705.1,443.43, 5s 539.93,671.7 ease in-out
+  rotate: 0s 0, 5s 121.16 ease in-out
+box size 86.33x86.33 radius 10.791 anchor center fill #F4EFE6 opacity 0.96
+  at: 0s 792.58,542.25, 5s 821.75,449.9 ease in-out
+  rotate: 0s 0, 5s -307.75 ease in-out
+path "M0 -47.3L47.3 47.3H-47.3Z" pivot 0,0 fill #1FB5A8 opacity 0.63
+  at: 0s 651.88,881.6, 5s 450.93,109.79 ease in-out
+  rotate: 0s 0, 5s 227.5 ease in-out
+circle size 53.64 fill #5B7DB1 opacity 0.46
+  at: 0s 846.31,283.29, 5s 1438.79,143.73 ease in-out
+  rotate: 0s 0, 5s -34.71 ease in-out
+box size 108.24x108.24 radius 13.53 anchor center fill #5B7DB1 opacity 0.9
+  at: 0s 764.85,685.52, 5s 191.55,673.29 ease in-out
+  rotate: 0s 0, 5s 305.43 ease in-out
+path "M0 -38.14L38.14 38.14H-38.14Z" pivot 0,0 fill #FF5A00 opacity 0.76
+  at: 0s 1086.74,954.01, 5s 1835.51,935.35 ease in-out
+  rotate: 0s 0, 5s -89.36 ease in-out
+circle size 67.7 fill #FF5A00 opacity 0.59
+  at: 0s 925.66,1049.54, 5s 1683.06,950.76 ease in-out
+  rotate: 0s 0, 5s 292.86 ease in-out
+box size 30.17x30.17 radius 3.771 anchor center fill #F2C14E opacity 0.74
+  at: 0s 1224.68,485.4, 5s 647.15,332.57 ease in-out
+  rotate: 0s 0, 5s -166.46 ease in-out
+path "M0 -40.95L40.95 40.95H-40.95Z" pivot 0,0 fill #1FB5A8 opacity 0.96
+  at: 0s 1245.28,116.55, 5s 1561.15,875.62 ease in-out
+  rotate: 0s 0, 5s -348.6 ease in-out
+circle size 81.73 fill #1FB5A8 opacity 0.97
+  at: 0s 1409.73,426.65, 5s 1741.47,489.9 ease in-out
+  rotate: 0s 0, 5s 44.5 ease in-out
+box size 57.86x57.86 radius 7.232 anchor center fill #5B7DB1 opacity 0.6
+  at: 0s 1893.12,251.94, 5s 1076.54,808.28 ease in-out
+  rotate: 0s 0, 5s 48.68 ease in-out
+path "M0 -40.215L40.215 40.215H-40.215Z" pivot 0,0 fill #FF5A00 opacity 0.58
+  at: 0s 294.19,903.03, 5s 766.3,1062.19 ease in-out
+  rotate: 0s 0, 5s -256.88 ease in-out
+circle size 81.89 fill #5B7DB1 opacity 0.54
+  at: 0s 666.94,619.14, 5s 1120.75,424.57 ease in-out
+  rotate: 0s 0, 5s -262.77 ease in-out
+box size 58.09x58.09 radius 7.261 anchor center fill #FF5A00 opacity 0.7
+  at: 0s 228.67,108.09, 5s 960.36,477.02 ease in-out
+  rotate: 0s 0, 5s -64.27 ease in-out
+path "M0 -44.385L44.385 44.385H-44.385Z" pivot 0,0 fill #1FB5A8 opacity 0.76
+  at: 0s 342.6,607.22, 5s 1709.0,77.63 ease in-out
+  rotate: 0s 0, 5s -315.65 ease in-out
+circle size 62.83 fill #F4EFE6 opacity 0.49
+  at: 0s 668.71,17.2, 5s 177.91,1027.9 ease in-out
+  rotate: 0s 0, 5s -329.13 ease in-out
+box size 74.58x74.58 radius 9.322 anchor center fill #F2C14E opacity 0.57
+  at: 0s 446.38,45.0, 5s 547.97,1.1 ease in-out
+  rotate: 0s 0, 5s 15.88 ease in-out
+path "M0 -16.295L16.295 16.295H-16.295Z" pivot 0,0 fill #5B7DB1 opacity 0.96
+  at: 0s 903.72,216.45, 5s 1457.26,378.48 ease in-out
+  rotate: 0s 0, 5s -217.06 ease in-out
+circle size 53.63 fill #5B7DB1 opacity 0.92
+  at: 0s 1756.29,99.49, 5s 7.92,23.88 ease in-out
+  rotate: 0s 0, 5s -316.23 ease in-out
+box size 98.06x98.06 radius 12.258 anchor center fill #F2C14E opacity 0.82
+  at: 0s 1319.57,567.61, 5s 631.36,693.47 ease in-out
+  rotate: 0s 0, 5s -91.35 ease in-out
+path "M0 -38.165L38.165 38.165H-38.165Z" pivot 0,0 fill #F2C14E opacity 0.94
+  at: 0s 600.03,1019.76, 5s 162.17,77.73 ease in-out
+  rotate: 0s 0, 5s 274.84 ease in-out
+circle size 63.34 fill #1FB5A8 opacity 0.76
+  at: 0s 1364.95,973.5, 5s 1154.05,234.57 ease in-out
+  rotate: 0s 0, 5s -106.66 ease in-out
+box size 39.58x39.58 radius 4.947 anchor center fill #1FB5A8 opacity 0.89
+  at: 0s 627.6,133.12, 5s 846.01,263.54 ease in-out
+  rotate: 0s 0, 5s -111.09 ease in-out
+path "M0 -14.98L14.98 14.98H-14.98Z" pivot 0,0 fill #F4EFE6 opacity 0.89
+  at: 0s 911.02,467.93, 5s 737.01,657.62 ease in-out
+  rotate: 0s 0, 5s 162.45 ease in-out
+circle size 44.17 fill #1FB5A8 opacity 0.56
+  at: 0s 557.28,800.79, 5s 604.41,45.14 ease in-out
+  rotate: 0s 0, 5s -93.81 ease in-out
+box size 44.86x44.86 radius 5.607 anchor center fill #1FB5A8 opacity 0.63
+  at: 0s 1703.78,905.13, 5s 1898.5,212.27 ease in-out
+  rotate: 0s 0, 5s 82.24 ease in-out
+path "M0 -49.705L49.705 49.705H-49.705Z" pivot 0,0 fill #1FB5A8 opacity 0.73
+  at: 0s 1023.19,148.1, 5s 738.51,1065.91 ease in-out
+  rotate: 0s 0, 5s -13.56 ease in-out
+circle size 79.71 fill #F4EFE6 opacity 0.49
+  at: 0s 619.58,950.22, 5s 1688.5,127.08 ease in-out
+  rotate: 0s 0, 5s -308.94 ease in-out
+box size 43.31x43.31 radius 5.414 anchor center fill #F4EFE6 opacity 0.54
+  at: 0s 469.67,1068.67, 5s 865.36,722.53 ease in-out
+  rotate: 0s 0, 5s -81.99 ease in-out
+path "M0 -26.925L26.925 26.925H-26.925Z" pivot 0,0 fill #1FB5A8 opacity 0.77
+  at: 0s 802.97,129.65, 5s 555.45,587.14 ease in-out
+  rotate: 0s 0, 5s -359.86 ease in-out
+circle size 82.24 fill #F2C14E opacity 0.57
+  at: 0s 191.17,519.25, 5s 155.73,242.47 ease in-out
+  rotate: 0s 0, 5s 238.05 ease in-out
+box size 35.74x35.74 radius 4.468 anchor center fill #FF5A00 opacity 0.96
+  at: 0s 1495.2,209.34, 5s 1116.36,921.64 ease in-out
+  rotate: 0s 0, 5s -154.78 ease in-out
+path "M0 -18.705L18.705 18.705H-18.705Z" pivot 0,0 fill #5B7DB1 opacity 0.98
+  at: 0s 253.72,866.25, 5s 1086.64,19.13 ease in-out
+  rotate: 0s 0, 5s -326.73 ease in-out
+circle size 102.53 fill #F2C14E opacity 0.73
+  at: 0s 338.46,513.33, 5s 272.62,745.52 ease in-out
+  rotate: 0s 0, 5s -64.69 ease in-out
+box size 45.66x45.66 radius 5.707 anchor center fill #F2C14E opacity 0.45
+  at: 0s 1651.69,462.32, 5s 1649.62,979.08 ease in-out
+  rotate: 0s 0, 5s 274.47 ease in-out
+path "M0 -46.63L46.63 46.63H-46.63Z" pivot 0,0 fill #D64570 opacity 0.66
+  at: 0s 749.49,611.86, 5s 685.83,97.25 ease in-out
+  rotate: 0s 0, 5s -126.97 ease in-out
+circle size 36.13 fill #D64570 opacity 0.75
+  at: 0s 718.48,809.95, 5s 824.44,998.93 ease in-out
+  rotate: 0s 0, 5s 179.54 ease in-out
+box size 45.94x45.94 radius 5.742 anchor center fill #D64570 opacity 0.96
+  at: 0s 1005.54,549.19, 5s 893.29,203.18 ease in-out
+  rotate: 0s 0, 5s -269.17 ease in-out
+path "M0 -14.895L14.895 14.895H-14.895Z" pivot 0,0 fill #5B7DB1 opacity 0.86
+  at: 0s 1120.98,115.75, 5s 960.48,264.62 ease in-out
+  rotate: 0s 0, 5s -254.18 ease in-out
+circle size 52.66 fill #1FB5A8 opacity 0.72
+  at: 0s 1142.21,558.21, 5s 378.44,426.17 ease in-out
+  rotate: 0s 0, 5s 309.79 ease in-out
+box size 102.87x102.87 radius 12.859 anchor center fill #D64570 opacity 0.87
+  at: 0s 37.04,188.58, 5s 1791.23,1037.91 ease in-out
+  rotate: 0s 0, 5s 301.61 ease in-out
+path "M0 -46.795L46.795 46.795H-46.795Z" pivot 0,0 fill #1FB5A8 opacity 0.91
+  at: 0s 387.33,938.17, 5s 546.87,185.68 ease in-out
+  rotate: 0s 0, 5s -347.42 ease in-out
+circle size 97.77 fill #F2C14E opacity 0.49
+  at: 0s 1849.59,388.2, 5s 1783.25,433.22 ease in-out
+  rotate: 0s 0, 5s -253.7 ease in-out
+box size 84.19x84.19 radius 10.524 anchor center fill #F2C14E opacity 0.75
+  at: 0s 1032.16,136.46, 5s 1095.31,217.03 ease in-out
+  rotate: 0s 0, 5s -178.76 ease in-out
+path "M0 -51.17L51.17 51.17H-51.17Z" pivot 0,0 fill #FF5A00 opacity 0.47
+  at: 0s 122.35,582.83, 5s 1571.88,95.01 ease in-out
+  rotate: 0s 0, 5s -170.97 ease in-out
+circle size 67.12 fill #F4EFE6 opacity 0.89
+  at: 0s 1786.82,103.61, 5s 1314.54,842.13 ease in-out
+  rotate: 0s 0, 5s 25.14 ease in-out
+box size 26.45x26.45 radius 3.306 anchor center fill #5B7DB1 opacity 0.84
+  at: 0s 302.72,144.55, 5s 362.72,615.33 ease in-out
+  rotate: 0s 0, 5s 119.85 ease in-out
+path "M0 -35.42L35.42 35.42H-35.42Z" pivot 0,0 fill #D64570 opacity 0.48
+  at: 0s 758.89,160.01, 5s 536.8,37.32 ease in-out
+  rotate: 0s 0, 5s -155.48 ease in-out
+circle size 95.61 fill #1FB5A8 opacity 0.78
+  at: 0s 368.91,358.09, 5s 743.01,57.23 ease in-out
+  rotate: 0s 0, 5s -218.55 ease in-out
+box size 43.54x43.54 radius 5.442 anchor center fill #F2C14E opacity 0.61
+  at: 0s 19.35,597.14, 5s 346.97,735.34 ease in-out
+  rotate: 0s 0, 5s 113.18 ease in-out
+path "M0 -18.845L18.845 18.845H-18.845Z" pivot 0,0 fill #5B7DB1 opacity 0.96
+  at: 0s 530.28,791.35, 5s 1555.11,315.74 ease in-out
+  rotate: 0s 0, 5s -329.72 ease in-out
+circle size 30.38 fill #1FB5A8 opacity 0.95
+  at: 0s 801.75,355.36, 5s 1011.19,252.31 ease in-out
+  rotate: 0s 0, 5s -73.32 ease in-out
+box size 85.42x85.42 radius 10.678 anchor center fill #5B7DB1 opacity 0.93
+  at: 0s 1917.4,633.77, 5s 687.96,433.97 ease in-out
+  rotate: 0s 0, 5s -323.59 ease in-out

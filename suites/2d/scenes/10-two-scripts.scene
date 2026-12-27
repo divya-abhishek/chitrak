@@ -1,0 +1,17 @@
+size 1920x1080  fps 30  length 5s
+background #1B1330
+font "../../assets/fonts/Inter.ttf"
+
+text "ताज़ी कॉफ़ी, हर सुबह" font "../../assets/fonts/NotoSansDevanagari.ttf" size 130 weight 700 fill #F4EFE6 at 960,370 anchor center
+  y: 0.2s 420, 1.1s 370
+  opacity: 0.2s 0, 1.1s 1
+
+box size 600x6 fill #FF5A00 at 960,522 anchor top
+  width: 0.8s 0, 1.6s 600 ease in-out
+
+text "قهوة طازجة كل صباح" font "../../assets/fonts/NotoSansArabic.ttf" size 130 weight 700 fill #F2C14E at 960,690 anchor center
+  y: 1.2s 740, 2.1s 690
+  opacity: 1.2s 0, 2.1s 1
+
+text "Fresh coffee, every morning" size 36 fill #F4EFE6 at 960,900 anchor center
+  opacity: 2.2s 0, 3s 0.8

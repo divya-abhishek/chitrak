@@ -1,0 +1,15 @@
+size 1920x1080  fps 30  length 4s
+background #101418
+font "../../assets/fonts/Inter.ttf"
+
+image "../../assets/images/photo-03.jpg" size 1920x1080
+
+let name = "Amara Okafor"
+let role = "Head roaster, Lagos"
+
+group at -900,800
+  x: 0.3s -900, 1.1s 120 ease in-out, 3.2s 120, 3.8s -900 ease in-out
+  box size 760x150 radius 12 fill #101418E0
+  box size 14x150 fill #FF5A00
+  text name size 54 weight 700 fill #F4EFE6 at 50,52
+  text role size 32 fill #F2C14E at 50,110
