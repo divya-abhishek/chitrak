@@ -20,3 +20,7 @@ Measured on machine A (Windows 11, RTX 2060 driver 610.47, Intel UHD driver
 | `gltf` crate extensions | Its main branch lists clearcoat, sheen and animation pointer among others; the released 1.4.1 has not been compared yet. |
 | Checks run on machine A, not on GitHub | Owner's decision, 2026-12-27: no spending. `check.ps1` runs formatting, lint, tests and licences. |
 | Suites are described by Remotion and Blender sources plus JSON | The scene language is only approved in M1. Awaiting the owner's approval. |
+
+## 2026-12-27: The equal-error limit stays at FLIP 0.03
+
+A stricter limit of 0.005 was proposed, because EEVEE passes 0.03 with 1 sample in 5 of 6 scenes, where shadow edges look jagged. The owner decided to keep 0.03. Every tool, chitrak included, is timed under the same limit, and pictures are shown beside the speed numbers. Errors for other sample counts are in `bench/results/eevee-errors-a.json`.
