@@ -16,8 +16,7 @@ X264 = ["--x264-preset=ultrafast", "--hardware-acceleration=disable"]
 NVENC = ["--hardware-acceleration=required"]
 
 
-def render(clip, gl, workers, encoder):
-    out = WORK / "remotion.mp4"
+def render(clip, gl, workers, encoder, out=WORK / "remotion.mp4"):
     out.unlink(missing_ok=True)
     graphics = [f"--gl={gl}"] if gl != "default" else []
     command = [*CLI, "render", BUNDLE, f"clip-{clip}", str(out), f"--concurrency={workers}", "--video-bitrate=12M", "--muted", "--overwrite", "--log=error", *graphics, *encoder]
@@ -55,4 +54,5 @@ def main():
         print(clip, results["clips"][clip]["median"], best["gl"], best["workers"], best["encoder"], flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

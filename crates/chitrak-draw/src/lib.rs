@@ -16,6 +16,7 @@ use chitrak_scene::{Color, Error, Kind, Object, Paint, Prop, Scene, Stop, Value}
 use eval::{Look, Moment};
 use parley::PositionedLayoutItem;
 use picture::Picture;
+pub use picture::svg_size;
 use text::{Font, Laid, Texts};
 use vello_cpu::color::HueDirection;
 use vello_cpu::kurbo::{

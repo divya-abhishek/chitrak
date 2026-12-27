@@ -96,6 +96,15 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
         ));
     }
 
+    if kind == Kind::Video && check::is_svg(job.file) {
+        let name = job.file.file_name().unwrap_or_default().to_string_lossy();
+        return Err(fail(
+            SCENE_ERROR,
+            "an SVG file does not move, so it cannot become a video by itself",
+            format!("Name the output .png, or animate it in a scene with: image \"{name}\""),
+        ));
+    }
+
     let (artist, used) = check::open(job.file, job.set, job.allow)?;
     if let Ok(full) = job.out.canonicalize()
         && used.contains(&full)

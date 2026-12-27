@@ -25,7 +25,13 @@ pub enum Picture {
 }
 
 /// What is wrong and how to fix it.
-type Problem = (String, String);
+pub type Problem = (String, String);
+
+/// The width and height that an SVG file asks for.
+pub fn svg_size(data: &[u8]) -> Result<[f64; 2], Problem> {
+    let size = drawing(data)?.size();
+    Ok([f64::from(size.width()), f64::from(size.height())])
+}
 
 fn unusable(what: impl std::fmt::Display) -> Problem {
     (

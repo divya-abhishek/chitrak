@@ -349,3 +349,61 @@ fn json_says_what_was_made() {
         serde_json::from_str(&said).unwrap_or_else(|e| panic!("{e}: {said}"));
     assert_eq!((code, &json["ok"]), (Some(2), &false.into()));
 }
+
+#[test]
+fn an_svg_file_renders_without_a_scene() {
+    let dir = project("svg", "");
+    let svg = |name: &str, body: &str| {
+        let text = format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"20.4\">{body}</svg>"
+        );
+        std::fs::write(dir.join(name), text).unwrap();
+    };
+    let run = |file: &str, out: &str, more: &[&str]| {
+        let (file, out) = (dir.join(file), dir.join(out));
+        let mut args = vec![
+            "render",
+            file.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+        ];
+        args.extend(more);
+        let done = chitrak(&args);
+        (done.status.code(), text(&done.stdout) + &text(&done.stderr))
+    };
+    // A quote or a space in the name must not matter.
+    svg(
+        "my 'logo'.svg",
+        "<rect width=\"20\" height=\"30\" fill=\"#FF5A00\"/>",
+    );
+    for (out, more, size) in [
+        ("a.png", &[][..], [40, 20]),
+        ("b.png", &["--size", "400x200"][..], [400, 200]),
+    ] {
+        let (code, said) = run("my 'logo'.svg", out, more);
+        assert_eq!(code, Some(0), "{said}");
+        let p = open(dir.join(out));
+        assert_eq!(p.size, size);
+        let at = |x: u32, y: u32| &p.data[((y * size[0] + x) * 4) as usize..][..4];
+        assert_eq!(at(size[0] / 4, size[1] / 2), [255, 90, 0, 255]);
+        assert_eq!(at(size[0] * 3 / 4, size[1] / 2)[3], 0);
+    }
+    let (code, said) = run("my 'logo'.svg", "a.mp4", &[]);
+    assert!(
+        code == Some(2) && said.contains("does not move") && said.contains("image \""),
+        "{said}"
+    );
+    assert!(!dir.join("a.mp4").exists());
+    svg("words.svg", "<text>hello</text>");
+    let (code, said) = run("words.svg", "c.png", &[]);
+    assert!(
+        code == Some(2) && said.contains("text") && said.contains("fix:"),
+        "{said}"
+    );
+    std::fs::write(dir.join("model.glb"), b"glTF\x02\0\0\0").unwrap();
+    let (code, said) = run("model.glb", "d.png", &[]);
+    assert!(
+        code == Some(2) && said.contains("3D models cannot be rendered yet"),
+        "{said}"
+    );
+}

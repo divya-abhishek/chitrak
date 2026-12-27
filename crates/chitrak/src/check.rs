@@ -94,6 +94,18 @@ pub fn load(
             "Split the scene into smaller ones",
         ));
     }
+    let ends = |with: &str| {
+        path.extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case(with))
+    };
+    if ends("glb") || ends("gltf") {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("{shown}: 3D models cannot be rendered yet"),
+            "Use a .scene or .svg file",
+        ));
+    }
+    let svg = is_svg(&path).then(|| around(&path, &bytes)).transpose()?;
     let text = String::from_utf8(bytes).map_err(|_| {
         fail(
             SCENE_ERROR,
@@ -101,13 +113,10 @@ pub fn load(
             "Save it as UTF-8 in your text editor",
         )
     })?;
-    let is_json = path
-        .extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("json"));
-    let scene = if is_json {
-        Scene::from_json(&text)
-    } else {
-        Scene::parse(&text, set)
+    let scene = match svg {
+        Some(scene) => Ok(scene),
+        None if ends("json") => Scene::from_json(&text),
+        None => Scene::parse(&text, set),
     };
     let scene = scene.map_err(|errors| Failure {
         code: SCENE_ERROR,
@@ -140,6 +149,43 @@ pub fn load(
     } else {
         Err(Failure { code, errors })
     }
+}
+
+/// Whether the file is a drawing that is rendered without a scene.
+pub fn is_svg(file: &Path) -> bool {
+    file.extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("svg"))
+}
+
+/// A transparent scene of one frame with nothing but this SVG file in it.
+fn around(path: &Path, data: &[u8]) -> Result<Scene, Failure> {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let fail = |message: String, fix: String| Failure {
+        code: SCENE_ERROR,
+        errors: vec![Error::new(0, message, fix)],
+    };
+    let size =
+        chitrak_draw::svg_size(data).map_err(|(what, fix)| fail(format!("{name} {what}"), fix))?;
+    let [w, h] = size.map(|s| s.round().max(1.0));
+    if w.max(h) > chitrak_scene::MAX_SIDE {
+        return Err(fail(
+            format!("{name} is {w}x{h}, which is too large"),
+            format!(
+                "Give it a width and height of at most {}",
+                chitrak_scene::MAX_SIDE
+            ),
+        ));
+    }
+    let text = format!(
+        "size {w}x{h} fps 1 length 1s\nbackground transparent\nimage \"it.svg\" size {w}x{h} fit stretch"
+    );
+    let mut scene = Scene::parse(&text, &[]).map_err(|errors| Failure {
+        code: SCENE_ERROR,
+        errors,
+    })?;
+    scene.objects[0].content = name.into_owned();
+    scene.objects[0].line = 0;
+    Ok(scene)
 }
 
 /// Loads a scene with its fonts and pictures, ready to draw, and names every file it uses.

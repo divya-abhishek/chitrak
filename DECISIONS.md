@@ -64,3 +64,12 @@ The owner approved `docs/language.md`. Later changes need the owner's approval. 
 - **SVG clips with several shapes** were wrong where the shapes overlap in opposite directions. They are now drawn as a mask.
 - **SVG masks and patterns** now work. Text, embedded pictures, filters and masks with linearRGB colours are still refused.
 - The precise drawing mode was tried again: it helps group opacity but makes other files worse, so the fast mode stays.
+
+## 2026-12-27: SVG files without a scene
+
+- `chitrak render logo.svg -o logo.png` and `chitrak check logo.svg` work on the file itself: its own size, a transparent background and one frame. `--size` enlarges it without losing sharpness. MP4 is refused, because the drawing does not move.
+- `.glb` and `.gltf` files get a clear message until 3D exists.
+
+## 2026-12-27: Speed test postponed by the owner
+
+The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 12 clips. Three clips had uneven times, so its results are **not final and must not be quoted**. All long tests will be run together later; the list is in `STATUS.md`.

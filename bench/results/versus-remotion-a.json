@@ -1,0 +1,393 @@
+{
+ "status": "NOT FINAL: stopped after 11 of 12 clips; clips 03, 04 and 10 had uneven times",
+ "tools": [
+  "chitrak b3c4014",
+  "Remotion 4.0.551"
+ ],
+ "timer": "process start to finished 1080p30 H.264 file, for both. The two take turns, five runs each after one untimed run each, so anything else the computer does affects both. Remotion uses its fastest setting for each clip, found by the sweep in remotion.py, and its project is bundled before timing. Results are saved after every clip, so it can be restarted.",
+ "machine": "A",
+ "date": "2026-12-27",
+ "os": "Windows-10-10.0.26300-SP0",
+ "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+ "gpu": "NVIDIA GeForce RTX 2060",
+ "driver": "610.47",
+ "power_plan": "Legion Performance - Cooler",
+ "plugged_in": true,
+ "clips": {
+  "01-title-card": {
+   "chitrak": {
+    "median": 1.072,
+    "min": 1.011,
+    "max": 1.103,
+    "runs": [
+     1.012,
+     1.011,
+     1.072,
+     1.082,
+     1.103
+    ],
+    "bytes": 273859
+   },
+   "remotion": {
+    "median": 7.649,
+    "min": 7.51,
+    "max": 8.752,
+    "runs": [
+     7.649,
+     7.51,
+     8.645,
+     8.752,
+     7.648
+    ],
+    "bytes": 1100137,
+    "setting": {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 7.14
+  },
+  "02-lower-third": {
+   "chitrak": {
+    "median": 2.077,
+    "min": 2.026,
+    "max": 2.254,
+    "runs": [
+     2.066,
+     2.026,
+     2.229,
+     2.254,
+     2.077
+    ],
+    "bytes": 243148
+   },
+   "remotion": {
+    "median": 7.697,
+    "min": 7.035,
+    "max": 8.354,
+    "runs": [
+     7.173,
+     7.035,
+     7.931,
+     7.697,
+     8.354
+    ],
+    "bytes": 4534635,
+    "setting": {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 3.71
+  },
+  "03-bar-chart": {
+   "chitrak": {
+    "median": 0.922,
+    "min": 0.821,
+    "max": 1.922,
+    "runs": [
+     0.922,
+     1.181,
+     1.922,
+     0.901,
+     0.821
+    ],
+    "bytes": 119700
+   },
+   "remotion": {
+    "median": 8.316,
+    "min": 6.677,
+    "max": 11.957,
+    "runs": [
+     8.316,
+     11.957,
+     9.719,
+     6.677,
+     6.839
+    ],
+    "bytes": 359941,
+    "setting": {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 9.02
+  },
+  "04-moving-shapes": {
+   "chitrak": {
+    "median": 2.627,
+    "min": 1.661,
+    "max": 3.917,
+    "runs": [
+     3.79,
+     3.917,
+     1.661,
+     2.249,
+     2.627
+    ],
+    "bytes": 6402402
+   },
+   "remotion": {
+    "median": 10.253,
+    "min": 8.144,
+    "max": 14.13,
+    "runs": [
+     11.76,
+     8.144,
+     9.19,
+     14.13,
+     10.253
+    ],
+    "bytes": 8428940,
+    "setting": {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 3.9
+  },
+  "05-moving-words": {
+   "chitrak": {
+    "median": 1.888,
+    "min": 1.712,
+    "max": 2.087,
+    "runs": [
+     1.9,
+     1.725,
+     1.712,
+     1.888,
+     2.087
+    ],
+    "bytes": 29562964
+   },
+   "remotion": {
+    "median": 10.604,
+    "min": 10.158,
+    "max": 11.627,
+    "runs": [
+     10.401,
+     10.604,
+     10.158,
+     11.627,
+     10.694
+    ],
+    "bytes": 10257914,
+    "setting": {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 5.62
+  },
+  "06-logo-reveal": {
+   "chitrak": {
+    "median": 0.885,
+    "min": 0.835,
+    "max": 0.947,
+    "runs": [
+     0.835,
+     0.86,
+     0.885,
+     0.947,
+     0.93
+    ],
+    "bytes": 239017
+   },
+   "remotion": {
+    "median": 7.205,
+    "min": 6.556,
+    "max": 7.768,
+    "runs": [
+     6.995,
+     7.768,
+     6.556,
+     7.681,
+     7.205
+    ],
+    "bytes": 1169253,
+    "setting": {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 8.14
+  },
+  "07-image-wall": {
+   "chitrak": {
+    "median": 1.419,
+    "min": 1.361,
+    "max": 1.595,
+    "runs": [
+     1.595,
+     1.494,
+     1.419,
+     1.361,
+     1.384
+    ],
+    "bytes": 2397930
+   },
+   "remotion": {
+    "median": 8.272,
+    "min": 7.82,
+    "max": 8.764,
+    "runs": [
+     8.729,
+     8.764,
+     8.272,
+     7.82,
+     7.934
+    ],
+    "bytes": 8644061,
+    "setting": {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 5.83
+  },
+  "08-mask-wipe": {
+   "chitrak": {
+    "median": 2.223,
+    "min": 2.021,
+    "max": 2.239,
+    "runs": [
+     2.223,
+     2.229,
+     2.021,
+     2.239,
+     2.054
+    ],
+    "bytes": 348182
+   },
+   "remotion": {
+    "median": 6.83,
+    "min": 6.469,
+    "max": 7.7,
+    "runs": [
+     7.7,
+     6.83,
+     6.469,
+     7.593,
+     6.525
+    ],
+    "bytes": 3271068,
+    "setting": {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 3.07
+  },
+  "09-shadows-blur": {
+   "chitrak": {
+    "median": 3.041,
+    "min": 2.711,
+    "max": 3.447,
+    "runs": [
+     2.711,
+     2.959,
+     3.256,
+     3.447,
+     3.041
+    ],
+    "bytes": 869402
+   },
+   "remotion": {
+    "median": 8.568,
+    "min": 7.667,
+    "max": 10.918,
+    "runs": [
+     7.682,
+     8.568,
+     10.918,
+     8.585,
+     7.667
+    ],
+    "bytes": 2929730,
+    "setting": {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "nvenc"
+    }
+   },
+   "times_faster": 2.82
+  },
+  "10-two-scripts": {
+   "chitrak": {
+    "median": 1.202,
+    "min": 1.087,
+    "max": 1.969,
+    "runs": [
+     1.969,
+     1.519,
+     1.087,
+     1.202,
+     1.18
+    ],
+    "bytes": 435746
+   },
+   "remotion": {
+    "median": 13.536,
+    "min": 9.625,
+    "max": 14.989,
+    "runs": [
+     13.536,
+     11.946,
+     9.625,
+     13.661,
+     14.989
+    ],
+    "bytes": 1848163,
+    "setting": {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 11.26
+  },
+  "11-overlay": {
+   "chitrak": {
+    "median": 1.136,
+    "min": 1.055,
+    "max": 1.159,
+    "runs": [
+     1.055,
+     1.102,
+     1.159,
+     1.136,
+     1.152
+    ],
+    "bytes": 169453
+   },
+   "remotion": {
+    "median": 7.713,
+    "min": 7.272,
+    "max": 8.286,
+    "runs": [
+     8.286,
+     7.272,
+     8.196,
+     7.413,
+     7.713
+    ],
+    "bytes": 631341,
+    "setting": {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast"
+    }
+   },
+   "times_faster": 6.79
+  }
+ },
+ "median_times_faster": 5.83
+}
