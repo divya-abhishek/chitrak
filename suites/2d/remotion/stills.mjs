@@ -1,11 +1,13 @@
-// Renders one or two still frames of each clip for review: node stills.mjs
+// Renders two still frames of each clip: node stills.mjs [large]
+// "large" draws them at four times the size for suites/2d/shrink.py.
 import { bundle } from "@remotion/bundler";
 import { getCompositions, openBrowser, renderStill } from "@remotion/renderer";
 import { mkdirSync } from "node:fs";
 
-const out = "../../previews/2d";
+const large = process.argv[2] === "large";
+const out = large ? "../../previews/2d-large" : "../../previews/2d";
 mkdirSync(out, { recursive: true });
-const serveUrl = await bundle({ entryPoint: "src/index.tsx", publicDir: "../../assets" });
+const serveUrl = await bundle({ entryPoint: large ? "src/large.tsx" : "src/index.tsx", publicDir: "../../assets" });
 const browser = await openBrowser("chrome");
 const clips = await getCompositions(serveUrl, { puppeteerInstance: browser });
 // Seconds into each clip that show it moving and settled.

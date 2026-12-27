@@ -33,3 +33,15 @@ The owner approved `docs/language.md`. Later changes need the owner's approval. 
 - The JSON form holds every value exactly as written in the scene language and is read by the same code, so the two cannot drift apart. `let` values are already filled in there.
 - Groups can be nested 62 deep. With the scene and a property that makes the brief's 64 levels.
 - Random-input test: our own program (`crates/chitrak-scene/examples/fuzz.rs`), because `cargo-fuzz` would be a new tool. It damages scenes at random and is not guided by code coverage, which is weaker.
+
+## 2026-12-27: Drawing 2D scenes
+
+`crates/chitrak-draw` draws a frame with `vello_cpu`, `parley` and `usvg`. The owner approved `zune-jpeg` for photos.
+
+- **Text is placed exactly, not rounded to whole pixels as browsers do.** Text is up to about 1 pixel lower than in Remotion, and does not jump when its size or position is animated.
+- **The reference for the 12 clips** is the approved Remotion code laid out 4 times larger and shrunk (`stills.mjs large`, `shrink.py`), because at normal size the browser's own rounding is larger than our error. Compared with the approved previews directly, 5 clips would be over FLIP 0.02 (0.100 at most, the moving words).
+- **Limit:** mean FLIP 0.02 after one-level rounding differences are taken out; 0.04 for the moving words and 0.03 for the blur clip. Reasons and measurements are in `crates/chitrak-draw/tests/clips.rs`.
+- **Own blur** in floating point: the one in `vello_cpu` was up to 6 levels off on large blurs. Ours is within 1 level of the calculated Gaussian in the unit test.
+- **vello_cpu's fast 8-bit mode is kept.** Its precise mode changed FLIP by 0.005 at most and took up to 3 times as long per frame.
+- SVG files that use text, pictures, patterns, masks, filters or animation are refused with a fix, instead of being drawn incompletely. Scripts are never run.
+- Every text needs a font with all its letters and its weight; nothing is replaced silently.
