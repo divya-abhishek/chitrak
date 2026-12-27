@@ -4,5 +4,6 @@
 /// The command name. Change it here and in the Cargo manifests.
 pub const APP: &str = "chitrak";
 
+pub mod check;
 pub mod doctor;
 pub mod gpu;

@@ -179,6 +179,7 @@ dependencies = [
  "bytemuck",
  "chitrak-encode",
  "chitrak-experimental",
+ "chitrak-scene",
  "clap",
  "nv-flip",
  "png",
@@ -201,6 +202,14 @@ name = "chitrak-experimental"
 version = "0.0.0"
 dependencies = [
  "wgpu",
+]
+
+[[package]]
+name = "chitrak-scene"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

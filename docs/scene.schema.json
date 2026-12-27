@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene, version 0",
+  "description": "The JSON form of a .scene file. Values are written as in docs/language.md, such as \"480x80\" or \"0s 0, 1s 1 ease in-out\".",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "size",
+    "fps",
+    "length",
+    "background",
+    "objects"
+  ],
+  "properties": {
+    "version": {
+      "const": 0
+    },
+    "size": {
+      "type": "string",
+      "examples": [
+        "1920x1080"
+      ]
+    },
+    "fps": {
+      "type": "string",
+      "examples": [
+        "30",
+        "30000/1001"
+      ]
+    },
+    "length": {
+      "type": "string",
+      "examples": [
+        "5s"
+      ]
+    },
+    "background": {
+      "type": "string",
+      "examples": [
+        "#101418",
+        "transparent"
+      ]
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/object"
+      }
+    }
+  },
+  "$defs": {
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "text",
+            "box",
+            "circle",
+            "path",
+            "image",
+            "group"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "description": "The words of a text, the data of a path or the file of an image."
+        },
+        "name": {
+          "type": "string"
+        },
+        "mask": {
+          "type": "boolean"
+        },
+        "set": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/property"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "animate": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/animated"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object"
+          }
+        }
+      }
+    },
+    "property": {
+      "enum": [
+        "at",
+        "x",
+        "y",
+        "anchor",
+        "pivot",
+        "scale",
+        "rotate",
+        "opacity",
+        "blur",
+        "start",
+        "end",
+        "size",
+        "width",
+        "height",
+        "radius",
+        "fit",
+        "font",
+        "weight",
+        "wrap",
+        "align",
+        "line",
+        "spacing",
+        "fill",
+        "stroke",
+        "dash",
+        "cap",
+        "join",
+        "shadow"
+      ]
+    },
+    "animated": {
+      "enum": [
+        "at",
+        "x",
+        "y",
+        "pivot",
+        "scale",
+        "rotate",
+        "opacity",
+        "blur",
+        "size",
+        "width",
+        "height",
+        "radius",
+        "weight",
+        "wrap",
+        "line",
+        "spacing",
+        "fill"
+      ]
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# Scene language, version 0 (proposal)
+# Scene language, version 0
 
 A scene is a text file ending in `.scene`. One statement per line. `//` starts a comment.
 
@@ -34,14 +34,14 @@ group
 | `text "words"` | `font` `size` `weight` `wrap` (line width) `align` left/center/right `line` (line height, 1.2) `spacing` |
 | `box` | `size` 480x80 `radius` |
 | `circle` | `size` (diameter) |
-| `path "M0 0L9 9"` | SVG path data |
+| `path "M0 0L9 9"` | SVG path data; its 0,0 sits at `at` |
 | `image "file"` | PNG, JPEG or SVG. `size` `radius` `fit` cover/contain/stretch |
 | `group` | holds the indented objects below it; their positions start at the group's `at` |
 
 **Properties of every object**
 - `at x,y`, or `x` and `y` alone
-- `anchor`: which part sits at that point. `top-left` `top` `top-right` `left` `center` `right` `bottom-left` `bottom` `bottom-right`. Default: text `left`, circle `center`, others `top-left`. Up and down, text is measured by its line height.
-- `scale` `rotate` `pivot x,y` (default: the object's middle; for a group, its `at` point)
+- `anchor`: which part sits at that point. `top-left` `top` `top-right` `left` `center` `right` `bottom-left` `bottom` `bottom-right`. Default: text `left`, circle `center`, others `top-left`. Paths and groups have no anchor. Up and down, text is measured by its line height.
+- `scale` `rotate` around `pivot x,y`, measured from `at` (default: the object's middle; for a group, `0,0`)
 - `opacity` 0 to 1, `blur` in pixels
 - `start 10s end 20s`: visible only then. Times inside count from its start.
 

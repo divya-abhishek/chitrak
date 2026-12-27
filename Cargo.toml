@@ -21,3 +21,11 @@ panic = "abort"
 [profile.dev.package."*"]
 opt-level = 2
 debug = false
+
+# Like release, but stops at number overflows and failed internal checks
+[profile.fuzz]
+inherits = "release"
+lto = false
+overflow-checks = true
+debug-assertions = true
+panic = "unwind"

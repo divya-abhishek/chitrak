@@ -24,3 +24,12 @@ Measured on machine A (Windows 11, RTX 2060 driver 610.47, Intel UHD driver
 ## 2026-12-27: The equal-error limit stays at FLIP 0.03
 
 A stricter limit of 0.005 was proposed, because EEVEE passes 0.03 with 1 sample in 5 of 6 scenes, where shadow edges look jagged. The owner decided to keep 0.03. Every tool, chitrak included, is timed under the same limit, and pictures are shown beside the speed numbers. Errors for other sample counts are in `bench/results/eevee-errors-a.json`.
+
+## 2026-12-27: Scene language, version 0, is frozen for 2D
+
+The owner approved `docs/language.md`. Later changes need the owner's approval. 3D words are proposed at the start of M2 and are already reserved as names.
+
+- Two gaps in the approved text were filled in the way the 12 approved clips already work: the 0,0 of a path sits at `at` (paths and groups have no `anchor`), and `pivot` is measured from `at`.
+- The JSON form holds every value exactly as written in the scene language and is read by the same code, so the two cannot drift apart. `let` values are already filled in there.
+- Groups can be nested 62 deep. With the scene and a property that makes the brief's 64 levels.
+- Random-input test: our own program (`crates/chitrak-scene/examples/fuzz.rs`), because `cargo-fuzz` would be a new tool. It damages scenes at random and is not guided by code coverage, which is weaker.

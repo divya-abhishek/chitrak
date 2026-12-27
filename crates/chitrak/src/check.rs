@@ -1,0 +1,166 @@
+//! Loads a scene and checks everything that can be known without drawing it.
+use std::io::Read;
+use std::path::{Component, Path, PathBuf};
+
+use chitrak_scene::{Error, Kind, Object, Prop, Scene, Value};
+use vello_cpu::kurbo::BezPath;
+
+const MAX_FILE: u64 = 32 << 20;
+
+/// Exit codes from the brief.
+pub const SCENE_ERROR: u8 = 2;
+pub const MISSING_FILE: u8 = 3;
+
+#[derive(Debug)]
+pub struct Failure {
+    pub code: u8,
+    pub errors: Vec<Error>,
+}
+
+/// The folders a scene may read from. Links are resolved before the check.
+pub struct Folders {
+    scene: PathBuf,
+    allowed: Vec<PathBuf>,
+}
+
+impl Folders {
+    pub fn find(&self, name: &str) -> Result<PathBuf, (u8, String, String)> {
+        let path = Path::new(name);
+        if path
+            .components()
+            .any(|c| matches!(c, Component::Prefix(_) | Component::RootDir))
+        {
+            return Err((SCENE_ERROR, format!("{name} is a full path"), "Put the file next to the scene, and write its path from there, such as images/photo.jpg".into()));
+        }
+        let full = self.scene.join(path).canonicalize().map_err(|_| {
+            (
+                MISSING_FILE,
+                format!("the file {name} was not found"),
+                "Check its spelling. The path starts at the scene's folder".to_string(),
+            )
+        })?;
+        if !self.allowed.iter().any(|dir| full.starts_with(dir)) {
+            return Err((
+                SCENE_ERROR,
+                format!("{name} is outside the scene's folder"),
+                "Copy it next to the scene, or allow its folder with --allow-dir FOLDER".into(),
+            ));
+        }
+        if !full.is_file() {
+            return Err((
+                MISSING_FILE,
+                format!("{name} is not a file"),
+                "Name one file, not a folder".into(),
+            ));
+        }
+        Ok(full)
+    }
+}
+
+pub fn load(
+    file: &Path,
+    set: &[(String, String)],
+    allow: &[PathBuf],
+) -> Result<(Scene, Folders), Failure> {
+    let fail = |code, message: String, fix: &str| Failure {
+        code,
+        errors: vec![Error::new(0, message, fix)],
+    };
+    let shown = file.display();
+    let path = file.canonicalize().map_err(|_| {
+        fail(
+            MISSING_FILE,
+            format!("the file {shown} was not found"),
+            "Check its spelling and folder",
+        )
+    })?;
+    let mut bytes = vec![];
+    std::fs::File::open(&path)
+        .and_then(|f| f.take(MAX_FILE + 1).read_to_end(&mut bytes))
+        .map_err(|e| {
+            fail(
+                MISSING_FILE,
+                format!("{shown} cannot be opened: {e}"),
+                "Check that it is a file you may read",
+            )
+        })?;
+    if bytes.len() as u64 > MAX_FILE {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("{shown} is larger than 32 MB"),
+            "Split the scene into smaller ones",
+        ));
+    }
+    let text = String::from_utf8(bytes).map_err(|_| {
+        fail(
+            SCENE_ERROR,
+            format!("{shown} is not a text file in UTF-8"),
+            "Save it as UTF-8 in your text editor",
+        )
+    })?;
+    let is_json = path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("json"));
+    let scene = if is_json {
+        Scene::from_json(&text)
+    } else {
+        Scene::parse(&text, set)
+    };
+    let scene = scene.map_err(|errors| Failure {
+        code: SCENE_ERROR,
+        errors,
+    })?;
+
+    let home = path.parent().unwrap_or(&path).to_path_buf();
+    let mut allowed = vec![home.clone()];
+    for dir in allow {
+        allowed.push(dir.canonicalize().map_err(|_| {
+            fail(
+                MISSING_FILE,
+                format!("the folder {} was not found", dir.display()),
+                "Check the folder after --allow-dir",
+            )
+        })?);
+    }
+    let folders = Folders {
+        scene: home,
+        allowed,
+    };
+    let (mut code, mut errors) = (0, vec![]);
+    objects(&scene.objects, &folders, &mut |line, c, message, fix| {
+        // A mistake in the scene is reported before a missing file.
+        code = if code == SCENE_ERROR { code } else { c };
+        errors.push(Error { line, message, fix });
+    });
+    if errors.is_empty() {
+        Ok((scene, folders))
+    } else {
+        Err(Failure { code, errors })
+    }
+}
+
+fn objects(list: &[Object], folders: &Folders, report: &mut impl FnMut(usize, u8, String, String)) {
+    for o in list {
+        let font = match o.set.get(&Prop::Font) {
+            Some(Value::File(f)) => Some(f),
+            _ => None,
+        };
+        let image = (o.kind == Kind::Image).then_some(&o.content);
+        for name in font.into_iter().chain(image) {
+            if let Err((code, message, fix)) = folders.find(name) {
+                report(o.line, code, message, fix);
+            }
+        }
+        if o.kind == Kind::Path
+            && let Err(e) = BezPath::from_svg(&o.content)
+        {
+            report(
+                o.line,
+                SCENE_ERROR,
+                format!("this path data cannot be read: {e}"),
+                "Use SVG path data, such as M0 0L100 50".into(),
+            );
+        }
+        objects(&o.objects, folders, report);
+    }
+}

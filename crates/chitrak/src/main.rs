@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use chitrak::{APP, doctor};
+use chitrak::{APP, check, doctor};
 use clap::{Parser, Subcommand};
 use std::{
     path::{Path, PathBuf},
@@ -25,6 +25,21 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Find mistakes in a scene without drawing it
+    Check {
+        file: PathBuf,
+        /// Replace the value of a `let` line, as name=value
+        #[arg(long, value_parser = name_value)]
+        set: Vec<(String, String)>,
+        /// Another folder the scene may read files from
+        #[arg(long)]
+        allow_dir: Vec<PathBuf>,
+        /// Print the result as JSON
+        #[arg(long)]
+        json: bool,
+    },
+    /// Print the scene language on one page
+    Reference,
     /// Used by `doctor`: test one device, or list the devices
     #[command(hide = true)]
     Probe {
@@ -37,8 +52,51 @@ enum Command {
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Doctor { out, json } => doctor(&out, json),
+        Command::Check {
+            file,
+            set,
+            allow_dir,
+            json,
+        } => check(&file, &set, &allow_dir, json),
+        Command::Reference => {
+            print!("{}", include_str!("../../../docs/language.md"));
+            ExitCode::SUCCESS
+        }
         Command::Probe { device, out } => probe(device, &out),
     }
+}
+
+fn name_value(s: &str) -> Result<(String, String), String> {
+    let (name, value) = s.split_once('=').ok_or("write it as name=value")?;
+    Ok((name.trim().to_string(), value.to_string()))
+}
+
+fn check(file: &Path, set: &[(String, String)], allow: &[PathBuf], json: bool) -> ExitCode {
+    let (code, errors) = match check::load(file, set, allow) {
+        Ok(_) => (0, vec![]),
+        Err(f) => (f.code, f.errors),
+    };
+    if json {
+        print_json(&serde_json::json!({ "ok": code == 0, "file": file, "errors": errors }));
+    } else if code == 0 {
+        println!("{}: no mistakes found", file.display());
+    }
+    if !json {
+        for e in &errors {
+            let line = if e.line > 0 {
+                format!("{}:", e.line)
+            } else {
+                String::new()
+            };
+            eprintln!(
+                "{}:{line} {}\n    fix: {}",
+                file.display(),
+                e.message,
+                e.fix
+            );
+        }
+    }
+    ExitCode::from(code)
 }
 
 fn print_json(value: &impl serde::Serialize) {
