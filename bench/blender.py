@@ -44,9 +44,10 @@ def main():
             pairs = [str(p) for a, b in zip(reference, pictures) for p in (a, b)]
             out = subprocess.run([str(FLIP), *pairs], capture_output=True, text=True, check=True).stdout.split()
             errors[n] = round(sum(map(float, out)) / len(out), 5)
-            if errors[n] <= 0.03:
+            if samples is None and errors[n] <= 0.03:
                 samples = n
-                break
+            if samples and ENGINE == "EEVEE":
+                break  # bench/errors.py records the rest
         assert samples, f"{scene}: 512 samples are not enough: {errors}"
         runs, inner = [], []
         for _ in range(5):

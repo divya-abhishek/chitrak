@@ -39,7 +39,23 @@ def cool():
     end = time.time() + 180
     while float(gpu("temperature.gpu")) > START + 5 and time.time() < end:
         time.sleep(3)
+    quiet()
     return float(gpu("temperature.gpu"))
+
+
+def quiet():
+    """Refuses to measure while another program, such as a game, uses the GPU."""
+    end = time.time() + 180
+    while True:
+        busy = []
+        for _ in range(5):
+            busy.append(int(gpu("utilization.gpu")))
+            time.sleep(0.3)
+        if min(busy) < 15:
+            return
+        if time.time() > end:
+            raise SystemExit(f"stopped: another program keeps the GPU at least {min(busy)}% busy")
+        time.sleep(5)
 
 
 def timed(command, cwd=None, limit=1800):
