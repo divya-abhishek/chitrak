@@ -18,3 +18,5 @@ Measured on machine A (Windows 11, RTX 2060 driver 610.47, Intel UHD driver
 | Program size | 5,992,448 bytes, 2,554,691 zipped, with `wgpu`, `vello_cpu` and the encoder. G1 allows 25 MB. |
 | Licences | `cargo deny check` passes with only the approved list (cargo-deny 0.22.3). |
 | `gltf` crate extensions | Its main branch lists clearcoat, sheen and animation pointer among others; the released 1.4.1 has not been compared yet. |
+| Checks run on machine A, not on GitHub | Owner's decision, 2026-12-27: no spending. `check.ps1` runs formatting, lint, tests and licences. |
+| Suites are described by Remotion and Blender sources plus JSON | The scene language is only approved in M1. Awaiting the owner's approval. |

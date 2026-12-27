@@ -4,3 +4,7 @@
 /BUILD_PROMPT.md
 /STATUS.md
 /REPORT.md
+/suites/assets
+/suites/previews
+node_modules
+__pycache__

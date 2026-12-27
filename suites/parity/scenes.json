@@ -1,0 +1,939 @@
+{
+ "about": "960x540, 30 fps, seed 1. 'draft' is 4 subframes, 'final' is 64. 'time' is in seconds. 3D uses the axes, units and conventions of suites/3d/scenes.json; 2D is in pixels from the top left, a box is [x, y, width, height] and text 'at' is the middle of its line. Colours are sRGB, #RRGGBB or #RRGGBBAA. Shapes are matte: metallic 0, roughness 0.6.",
+ "curves": {
+  "linear": null,
+  "in": [
+   0.32,
+   0,
+   0.67,
+   0
+  ],
+  "out": [
+   0.16,
+   1,
+   0.3,
+   1
+  ],
+  "in-out": [
+   0.65,
+   0,
+   0.35,
+   1
+  ],
+  "step": "holds the first value until the end time"
+ },
+ "pass": {
+  "mean_flip": 0.02,
+  "worst_32px_block": "to be set by the owner after machines B and C are measured"
+ },
+ "scenes": [
+  {
+   "name": "p01-text-latin",
+   "quality": "draft",
+   "time": 0,
+   "covers": [
+    "text",
+    "weights",
+    "exact colour"
+   ],
+   "background": "#101418",
+   "screen_2d": [
+    {
+     "text": "Fresh Press",
+     "font": "Inter",
+     "weight": 700,
+     "size": 96,
+     "fill": "#FF5A00",
+     "at": [
+      480,
+      150
+     ],
+     "anchor": "center"
+    },
+    {
+     "text": "Office fjord AVAWAY 0123456789",
+     "font": "Inter",
+     "weight": 400,
+     "size": 40,
+     "fill": "#F4EFE6",
+     "at": [
+      480,
+      280
+     ],
+     "anchor": "center"
+    },
+    {
+     "text": "Tiny text must stay readable at 14 px",
+     "font": "Inter",
+     "weight": 400,
+     "size": 14,
+     "fill": "#F4EFE6",
+     "at": [
+      480,
+      350
+     ],
+     "anchor": "center"
+    },
+    {
+     "box": [
+      80,
+      420,
+      800,
+      60
+     ],
+     "fill": "#FF5A00"
+    }
+   ]
+  },
+  {
+   "name": "p02-text-scripts",
+   "quality": "draft",
+   "time": 0,
+   "covers": [
+    "Devanagari",
+    "Bengali",
+    "Arabic",
+    "right to left"
+   ],
+   "background": "#1B1330",
+   "screen_2d": [
+    {
+     "text": "ताज़ी कॉफ़ी, हर सुबह",
+     "font": "NotoSansDevanagari",
+     "weight": 700,
+     "size": 64,
+     "fill": "#F4EFE6",
+     "at": [
+      480,
+      130
+     ],
+     "anchor": "center"
+    },
+    {
+     "text": "প্রতিদিন সকালে তাজা কফি",
+     "font": "NotoSansBengali",
+     "weight": 700,
+     "size": 64,
+     "fill": "#F4EFE6",
+     "at": [
+      480,
+      270
+     ],
+     "anchor": "center"
+    },
+    {
+     "text": "قهوة طازجة كل صباح",
+     "font": "NotoSansArabic",
+     "weight": 700,
+     "size": 64,
+     "fill": "#F4EFE6",
+     "at": [
+      480,
+      410
+     ],
+     "anchor": "center",
+     "direction": "rtl"
+    }
+   ]
+  },
+  {
+   "name": "p03-shapes-gradients",
+   "quality": "draft",
+   "time": 0,
+   "covers": [
+    "paths",
+    "strokes",
+    "dashes",
+    "linear and radial gradients",
+    "opacity"
+   ],
+   "background": "#F4EFE6",
+   "screen_2d": [
+    {
+     "box": [
+      40,
+      40,
+      260,
+      200
+     ],
+     "radius": 32,
+     "fill": {
+      "linear": [
+       [
+        40,
+        40
+       ],
+       [
+        300,
+        240
+       ]
+      ],
+      "stops": [
+       "#FF5A00",
+       "#D64570",
+       "#5B7DB1"
+      ]
+     }
+    },
+    {
+     "circle": [
+      480,
+      140,
+      100
+     ],
+     "fill": {
+      "radial": [
+       480,
+       140,
+       100
+      ],
+      "stops": [
+       "#F4EFE6",
+       "#1FB5A8"
+      ]
+     }
+    },
+    {
+     "path": "M680 240L800 40L920 240Z",
+     "fill": "#F2C14E",
+     "stroke": "#101418",
+     "stroke_width": 8,
+     "join": "round"
+    },
+    {
+     "path": "M60 400C200 260 320 540 460 400S720 260 900 400",
+     "stroke": "#FF5A00",
+     "stroke_width": 6,
+     "dash": [
+      24,
+      14
+     ],
+     "cap": "round"
+    },
+    {
+     "circle": [
+      430,
+      430,
+      80
+     ],
+     "fill": "#1FB5A8",
+     "opacity": 0.5
+    },
+    {
+     "circle": [
+      530,
+      430,
+      80
+     ],
+     "fill": "#D64570",
+     "opacity": 0.5
+    }
+   ]
+  },
+  {
+   "name": "p04-svg-image-mask",
+   "quality": "draft",
+   "time": 0,
+   "covers": [
+    "SVG",
+    "image scaling",
+    "masks",
+    "rotation"
+   ],
+   "screen_2d": [
+    {
+     "image": "photo-07.jpg",
+     "box": [
+      0,
+      0,
+      960,
+      540
+     ]
+    },
+    {
+     "image": "photo-12.jpg",
+     "box": [
+      520,
+      60,
+      400,
+      225
+     ],
+     "rotate": 8,
+     "radius": 20
+    },
+    {
+     "image": "logo.svg",
+     "box": [
+      60,
+      120,
+      300,
+      300
+     ]
+    },
+    {
+     "box": [
+      0,
+      400,
+      960,
+      140
+     ],
+     "fill": "#FF5A00",
+     "mask": {
+      "linear": [
+       [
+        0,
+        0
+       ],
+       [
+        960,
+        0
+       ]
+      ],
+      "stops": [
+       "#FFFFFFFF",
+       "#FFFFFF00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "p05-shadow-blur",
+   "quality": "draft",
+   "time": 0,
+   "covers": [
+    "drop shadow",
+    "blur"
+   ],
+   "background": "#101418",
+   "screen_2d": [
+    {
+     "circle": [
+      250,
+      270,
+      140
+     ],
+     "fill": "#FF5A00",
+     "blur": 40
+    },
+    {
+     "box": [
+      330,
+      130,
+      300,
+      280
+     ],
+     "radius": 24,
+     "fill": "#F4EFE6",
+     "shadow": {
+      "offset": [
+       0,
+       16
+      ],
+      "blur": 32,
+      "colour": "#00000080"
+     }
+    },
+    {
+     "image": "photo-03.jpg",
+     "box": [
+      680,
+      150,
+      240,
+      240
+     ],
+     "blur": 6
+    }
+   ]
+  },
+  {
+   "name": "p06-keyframes",
+   "quality": "draft",
+   "time": "19/30",
+   "covers": [
+    "keyframes",
+    "easing",
+    "fractional frame times"
+   ],
+   "background": "#101418",
+   "screen_2d": [
+    {
+     "note": "five 80 px boxes move from x = 80 to x = 800 over 1 s, one per easing, at y = 40, 140, 240, 340, 440",
+     "easings": [
+      "linear",
+      "in",
+      "out",
+      "in-out",
+      "step"
+     ],
+     "fill": "#1FB5A8"
+    }
+   ]
+  },
+  {
+   "name": "p07-materials",
+   "quality": "draft",
+   "time": 0,
+   "covers": [
+    "metal and roughness",
+    "environment light"
+   ],
+   "ground": {
+    "colour": "#B8B8B8",
+    "roughness": 0.6
+   },
+   "environment": {
+    "file": "studio_small_08_1k",
+    "strength": 0.7,
+    "visible": false,
+    "background": "#30343C"
+   },
+   "lights": [],
+   "camera": {
+    "at": [
+     0,
+     1.1,
+     6.0
+    ],
+    "look": [
+     0,
+     0.5,
+     0
+    ],
+    "lens": 60,
+    "fstop": 0,
+    "focus": 1
+   },
+   "spheres": {
+    "radius": 0.3,
+    "rows": [
+     {
+      "y": 0.95,
+      "metallic": 1,
+      "colour": "#F2C14E"
+     },
+     {
+      "y": 0.3,
+      "metallic": 0,
+      "colour": "#5B7DB1"
+     }
+    ],
+    "x": [
+     -1.6,
+     -0.8,
+     0,
+     0.8,
+     1.6
+    ],
+    "roughness": [
+     0.05,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "p08-product",
+   "quality": "draft",
+   "time": "2",
+   "covers": [
+    "glTF model",
+    "textures",
+    "normal map",
+    "area light"
+   ],
+   "models": [
+    {
+     "file": "WaterBottle",
+     "scale": 4.0,
+     "at": [
+      0,
+      0.52,
+      0
+     ],
+     "turn_y": 200
+    }
+   ],
+   "ground": {
+    "colour": "#B8B8B8",
+    "roughness": 0.6
+   },
+   "environment": {
+    "file": "studio_small_08_1k",
+    "strength": 0.7,
+    "visible": false,
+    "background": "#30343C"
+   },
+   "lights": [
+    {
+     "type": "area",
+     "at": [
+      2.2,
+      2.6,
+      1.8
+     ],
+     "look": [
+      0,
+      0.5,
+      0
+     ],
+     "size": 1.4,
+     "watts": 130
+    }
+   ],
+   "camera": {
+    "at": [
+     0,
+     0.75,
+     4.2
+    ],
+    "look": [
+     0,
+     0.5,
+     0
+    ],
+    "lens": 70,
+    "fstop": 0,
+    "focus": 1
+   }
+  },
+  {
+   "name": "p09-car",
+   "quality": "draft",
+   "time": 0,
+   "covers": [
+    "clear coat",
+    "cloth",
+    "glass"
+   ],
+   "models": [
+    {
+     "file": "ToyCar",
+     "scale": 30.0,
+     "at": [
+      0,
+      0.48,
+      0
+     ]
+    }
+   ],
+   "environment": {
+    "file": "studio_small_08_1k",
+    "strength": 0.7,
+    "visible": false,
+    "background": "#30343C"
+   },
+   "lights": [
+    {
+     "type": "sun",
+     "azimuth": 40,
+     "elevation": 45,
+     "strength": 3.0,
+     "angle": 0.5
+    }
+   ],
+   "camera": {
+    "at": [
+     -3.9,
+     1.7,
+     4.0
+    ],
+    "look": [
+     0,
+     0.02,
+     0
+    ],
+    "lens": 60,
+    "fstop": 0,
+    "focus": 1
+   }
+  },
+  {
+   "name": "p10-lights",
+   "quality": "draft",
+   "time": 0,
+   "covers": [
+    "point light",
+    "spot light",
+    "orthographic camera",
+    "built-in box, sphere and plane"
+   ],
+   "ground": {
+    "colour": "#B8B8B8",
+    "roughness": 0.6
+   },
+   "environment": {
+    "file": "studio_small_08_1k",
+    "strength": 0.05,
+    "visible": false,
+    "background": "#30343C"
+   },
+   "lights": [
+    {
+     "type": "point",
+     "at": [
+      -1.5,
+      1.5,
+      1
+     ],
+     "radius": 0.1,
+     "watts": 80,
+     "colour": "#FF8A3D"
+    },
+    {
+     "type": "spot",
+     "at": [
+      2,
+      3,
+      1
+     ],
+     "look": [
+      0.6,
+      0,
+      0
+     ],
+     "cone": 40,
+     "softness": 0.3,
+     "radius": 0.1,
+     "watts": 250,
+     "colour": "#7FB4FF"
+    }
+   ],
+   "camera": {
+    "at": [
+     4,
+     4,
+     4
+    ],
+    "look": [
+     0,
+     0.3,
+     0
+    ],
+    "orthographic_height": 3.2
+   },
+   "shapes": [
+    {
+     "box": [
+      0.7,
+      0.7,
+      0.7
+     ],
+     "at": [
+      -0.6,
+      0.35,
+      0
+     ],
+     "colour": "#F4EFE6"
+    },
+    {
+     "sphere": 0.4,
+     "at": [
+      0.6,
+      0.4,
+      0
+     ],
+     "colour": "#F4EFE6"
+    }
+   ]
+  },
+  {
+   "name": "p11-skin-and-morph",
+   "quality": "draft",
+   "time": "0.5",
+   "covers": [
+    "skinned animation",
+    "morph animation"
+   ],
+   "models": [
+    {
+     "file": "Fox",
+     "scale": 0.0134,
+     "at": [
+      -0.7,
+      0,
+      0
+     ],
+     "turn_y": 55,
+     "animation": "Run"
+    },
+    {
+     "file": "AnimatedMorphCube",
+     "scale": 0.4,
+     "at": [
+      1.2,
+      0.4,
+      0
+     ]
+    }
+   ],
+   "ground": {
+    "colour": "#B8B8B8",
+    "roughness": 0.6
+   },
+   "environment": {
+    "file": "studio_small_08_1k",
+    "strength": 0.7,
+    "visible": false,
+    "background": "#30343C"
+   },
+   "lights": [
+    {
+     "type": "sun",
+     "azimuth": 40,
+     "elevation": 45,
+     "strength": 3.0,
+     "angle": 0.5
+    }
+   ],
+   "camera": {
+    "at": [
+     0,
+     1.2,
+     5.0
+    ],
+    "look": [
+     0,
+     0.5,
+     0
+    ],
+    "lens": 45,
+    "fstop": 0,
+    "focus": 1
+   }
+  },
+  {
+   "name": "p12-titles-in-3d",
+   "quality": "draft",
+   "time": "1",
+   "covers": [
+    "2D behind and in front of a 3D object",
+    "2D on screen",
+    "extruded text"
+   ],
+   "models": [
+    {
+     "file": "WaterBottle",
+     "scale": 4.0,
+     "at": [
+      0,
+      0.52,
+      0
+     ]
+    }
+   ],
+   "ground": {
+    "colour": "#B8B8B8",
+    "roughness": 0.6
+   },
+   "environment": {
+    "file": "studio_small_08_1k",
+    "strength": 0.7,
+    "visible": false,
+    "background": "#30343C"
+   },
+   "lights": [
+    {
+     "type": "sun",
+     "azimuth": 40,
+     "elevation": 45,
+     "strength": 3.0,
+     "angle": 0.5
+    }
+   ],
+   "camera": {
+    "at": [
+     0,
+     0.8,
+     4.2
+    ],
+    "look": [
+     0,
+     0.5,
+     0
+    ],
+    "lens": 50,
+    "fstop": 0,
+    "focus": 1
+   },
+   "world_2d": [
+    {
+     "text": "BEHIND",
+     "height": 0.45,
+     "at": [
+      0,
+      0.8,
+      -0.8
+     ],
+     "fill": "#1FB5A8"
+    },
+    {
+     "text": "FRONT",
+     "height": 0.18,
+     "at": [
+      0.25,
+      0.25,
+      0.5
+     ],
+     "fill": "#F4EFE6"
+    }
+   ],
+   "world_3d_text": [
+    {
+     "text": "3D",
+     "height": 0.4,
+     "depth": 0.12,
+     "at": [
+      1.2,
+      0.2,
+      0
+     ],
+     "colour": "#D64570"
+    }
+   ],
+   "screen_2d": [
+    {
+     "text": "ON SCREEN",
+     "font": "Inter",
+     "weight": 700,
+     "size": 36,
+     "fill": "#FF5A00",
+     "at": [
+      480,
+      500
+     ],
+     "anchor": "center"
+    }
+   ]
+  },
+  {
+   "name": "p13-final-blur",
+   "quality": "final",
+   "time": "1",
+   "covers": [
+    "motion blur",
+    "depth of field"
+   ],
+   "ground": {
+    "colour": "#B8B8B8",
+    "roughness": 0.6
+   },
+   "environment": {
+    "file": "studio_small_08_1k",
+    "strength": 0.7,
+    "visible": false,
+    "background": "#30343C"
+   },
+   "lights": [
+    {
+     "type": "sun",
+     "azimuth": 40,
+     "elevation": 45,
+     "strength": 3.0,
+     "angle": 0.5
+    }
+   ],
+   "shutter": 0.5,
+   "camera": {
+    "at": [
+     0,
+     0.9,
+     4.0
+    ],
+    "look": [
+     0,
+     0.4,
+     0
+    ],
+    "lens": 50,
+    "fstop": 1.4,
+    "focus": 4.0
+   },
+   "shapes": [
+    {
+     "box": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "at": [
+      [
+       0,
+       [
+        -3,
+        0.25,
+        0
+       ]
+      ],
+      [
+       2,
+       [
+        3,
+        0.25,
+        0
+       ]
+      ]
+     ],
+     "ease": "linear",
+     "colour": "#FF5A00"
+    },
+    {
+     "sphere": 0.3,
+     "at": [
+      -0.9,
+      0.3,
+      -3
+     ],
+     "colour": "#1FB5A8"
+    },
+    {
+     "sphere": 0.3,
+     "at": [
+      0.8,
+      0.3,
+      1.4
+     ],
+     "colour": "#5B7DB1"
+    }
+   ]
+  },
+  {
+   "name": "p14-final-everything",
+   "quality": "final",
+   "time": "2",
+   "covers": [
+    "soft shadows",
+    "skinned motion blur",
+    "transparency",
+    "title over 3D"
+   ],
+   "same_3d_as": "suites/3d/scenes.json: 6-animated-character",
+   "screen_2d": [
+    {
+     "box": [
+      60,
+      420,
+      420,
+      80
+     ],
+     "radius": 12,
+     "fill": "#101418CC"
+    },
+    {
+     "text": "Three foxes",
+     "font": "Inter",
+     "weight": 700,
+     "size": 40,
+     "fill": "#F4EFE6",
+     "at": [
+      270,
+      460
+     ],
+     "anchor": "center"
+    }
+   ]
+  }
+ ]
+}
