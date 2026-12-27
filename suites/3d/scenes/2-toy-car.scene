@@ -1,0 +1,9 @@
+size 1920x1080  fps 30  length 8s
+background #2A2E36
+
+world
+  camera look 0,0.22,0 lens 60
+    at: 0s -3.9,1.7,4, 8s -1.8,1.4,5.2 ease in-out
+  sky "../../assets/light/studio_small_08_1k.hdr" power 1
+  light sun azimuth 40 elevation 40 power 2.5 size 3
+  model "../../assets/models/ToyCar.glb" scale 30 at 0,0.48,0

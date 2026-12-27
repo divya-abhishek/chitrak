@@ -1,0 +1,15 @@
+size 960x540  fps 30  length 3s
+background #30343C
+font "../../assets/fonts/Inter.ttf"
+
+world
+  camera at 0,0.8,4.2 look 0,0.5,0 lens 50
+  sky "../../assets/light/studio_small_08_1k.hdr" power 0.7
+  light sun azimuth 40 elevation 45 power 3 size 0.5
+  ground fill #B8B8B8 rough 0.6
+  model "../../assets/models/WaterBottle.glb" scale 4 at 0,0.52,0
+  text "BEHIND" size 0.45 weight 700 fill #1FB5A8 at 0,0.8,-0.8
+  text "FRONT" size 0.18 weight 700 fill #F4EFE6 at 0.25,0.25,0.5
+  text "3D" size 0.4 depth 0.12 weight 700 fill #D64570 at 1.2,0.2,0
+
+text "ON SCREEN" size 36 weight 700 fill #FF5A00 at 480,500 anchor center

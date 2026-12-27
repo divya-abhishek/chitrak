@@ -1,0 +1,10 @@
+size 1920x1080  fps 30  length 8s
+background #C9C3B8
+
+world
+  camera at 0,0.75,4.2 look 0,0.5,0 lens 70 fstop 2.8 focus 4.2
+  sky "../../assets/light/studio_small_08_1k.hdr" power 0.7
+  light area at 2.2,2.6,1.8 look 0,0.5,0 size 1.4 power 130 fill #FFF1E0
+  ground fill #C9C3B8 rough 0.45
+  model "../../assets/models/WaterBottle.glb" scale 4 at 0,0.52,0
+    turn: 0s 0deg, 8s 360deg ease linear

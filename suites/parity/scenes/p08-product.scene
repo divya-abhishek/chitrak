@@ -1,0 +1,9 @@
+size 960x540  fps 30  length 3s
+background #30343C
+
+world
+  camera at 0,0.75,4.2 look 0,0.5,0 lens 70
+  sky "../../assets/light/studio_small_08_1k.hdr" power 0.7
+  light area at 2.2,2.6,1.8 look 0,0.5,0 size 1.4 power 130
+  ground fill #B8B8B8 rough 0.6
+  model "../../assets/models/WaterBottle.glb" scale 4 at 0,0.52,0 turn 200

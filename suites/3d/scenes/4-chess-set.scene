@@ -1,0 +1,10 @@
+size 1920x1080  fps 30  length 8s
+background #3A2F28
+
+world
+  camera look 0,0.08,0 lens 50 fstop 1.4 focus 1.15
+    at: 0s -0.75,0.42,1.35, 8s 0.45,0.36,1.35 ease in-out
+  sky "../../assets/light/studio_small_08_1k.hdr" power 0.6
+  light area at 1.6,1.8,-0.8 look 0,0,0 size 0.8 power 60 fill #FFE8CC
+  ground fill #3A2F28 rough 0.6
+  model "../../assets/models/ABeautifulGame.glb" scale 2

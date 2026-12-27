@@ -1,0 +1,12 @@
+size 960x540  fps 30  length 3s
+background #30343C
+
+world
+  camera at 0,0.9,4 look 0,0.4,0 lens 50 fstop 1.4 focus 4
+  sky "../../assets/light/studio_small_08_1k.hdr" power 0.7
+  light sun azimuth 40 elevation 45 power 3 size 0.5
+  ground fill #B8B8B8 rough 0.6
+  box size 0.5x0.5x0.5 fill #FF5A00
+    at: 0s -3,0.25,0, 2s 3,0.25,0 ease linear
+  sphere size 0.6 fill #1FB5A8 at -0.9,0.3,-3
+  sphere size 0.6 fill #5B7DB1 at 0.8,0.3,1.4

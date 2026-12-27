@@ -1,0 +1,10 @@
+size 960x540  fps 30  length 3s
+background #30343C
+
+world
+  camera at 0,1.2,5 look 0,0.5,0 lens 45
+  sky "../../assets/light/studio_small_08_1k.hdr" power 0.7
+  light sun azimuth 40 elevation 45 power 3 size 0.5
+  ground fill #B8B8B8 rough 0.6
+  model "../../assets/models/Fox.glb" scale 0.0134 at -0.7,0,0 turn 55 clip "Run"
+  model "../../assets/models/AnimatedMorphCube.glb" scale 0.4 at 1.2,0.4,0

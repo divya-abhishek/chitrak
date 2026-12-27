@@ -1,0 +1,16 @@
+size 960x540  fps 30  length 8s
+background #BFD4E6
+font "../../assets/fonts/Inter.ttf"
+
+world
+  camera look 0.05,0.45,0 lens 45
+    at: 0s -0.9,1.4,6.6, 8s 0.9,1.4,6.6 ease in-out
+  sky "../../assets/light/studio_small_08_1k.hdr" power 0.6
+  light sun azimuth 35 elevation 45 power 3.5 size 1
+  ground fill #7FA06A rough 0.9
+  model "../../assets/models/Fox.glb" scale 0.0134 at -1.75,0,0.2 turn 25 clip "Survey"
+  model "../../assets/models/Fox.glb" scale 0.0134 at -0.1,0,-0.3 turn 55 clip "Walk"
+  model "../../assets/models/Fox.glb" scale 0.0134 at 1.75,0,0 turn 55 clip "Run"
+
+box size 420x80 radius 12 fill #101418CC at 60,420
+text "Three foxes" size 40 weight 700 fill #F4EFE6 at 270,460 anchor center
