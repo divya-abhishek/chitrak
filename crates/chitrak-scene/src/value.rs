@@ -100,6 +100,13 @@ pub enum Value {
     Time(Time),
     Stroke(Color, f64),
     Shadow([Length; 2], f64, Color),
+    /// Metres: x right, y up, z towards you.
+    Place([f64; 3]),
+    Solid([f64; 3]),
+    /// The name of an object in the world.
+    Name(String),
+    /// The name of an animation in a model.
+    Clip(String),
 }
 
 pub(crate) fn quoted(s: &str) -> String {
@@ -135,6 +142,10 @@ impl Display for Value {
             Value::Time(t) => write!(f, "{t}"),
             Value::Stroke(c, w) => write!(f, "{c} {w}"),
             Value::Shadow([x, y], b, c) => write!(f, "{x},{y} {b} {c}"),
+            Value::Place([x, y, z]) => write!(f, "{x},{y},{z}"),
+            Value::Solid([x, y, z]) => write!(f, "{x}x{y}x{z}"),
+            Value::Name(n) => f.write_str(n),
+            Value::Clip(c) => f.write_str(&quoted(c)),
         }
     }
 }

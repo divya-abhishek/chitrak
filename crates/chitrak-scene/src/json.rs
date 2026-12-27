@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::read::{Cursor, Settings, blank, finish, property};
+use crate::read::{Cursor, Settings, blank, check_content, finish, property, whole};
 use crate::{Error, Kind, MAX_DEPTH, Object, Scene, Value};
 
 #[derive(Serialize, Deserialize)]
@@ -48,7 +48,7 @@ pub fn write(scene: &Scene) -> String {
                 .iter()
                 .map(|(p, v)| {
                     (
-                        p.spec().name.into(),
+                        p.name().into(),
                         if let Value::File(f) = v {
                             f.clone()
                         } else {
@@ -62,7 +62,7 @@ pub fn write(scene: &Scene) -> String {
                 .iter()
                 .map(|(p, k)| {
                     (
-                        p.spec().name.into(),
+                        p.name().into(),
                         k.iter()
                             .map(|k| k.to_string())
                             .collect::<Vec<_>>()
@@ -118,7 +118,10 @@ pub fn read(json: &str) -> Result<Scene, Vec<Error>> {
             .and_then(|mut c| settings.read(name, &mut c).and_then(|()| end(&c)));
         read.unwrap_or_else(|p| errors.push(place(name, p)));
     }
-    let objects = list(scene.objects, "objects", 0, &mut errors);
+    let objects = list(scene.objects, "objects", 0, false, &mut errors);
+    if errors.is_empty() {
+        errors = whole(&objects);
+    }
     let scene = settings.scene(objects);
     if errors.is_empty() {
         scene
@@ -146,27 +149,40 @@ fn list(
     objects: Vec<JsonObject>,
     path: &str,
     depth: usize,
+    inside: bool,
     errors: &mut Vec<Error>,
 ) -> Vec<Object> {
     objects
         .into_iter()
         .enumerate()
-        .map(|(i, o)| object(o, &format!("{path}[{i}]"), depth, errors))
+        .map(|(i, o)| object(o, &format!("{path}[{i}]"), depth, inside, errors))
         .collect()
 }
 
-fn object(json: JsonObject, path: &str, depth: usize, errors: &mut Vec<Error>) -> Object {
-    let Some((_, kind)) = Kind::NAMES.iter().find(|(n, _)| *n == json.kind) else {
+fn object(
+    json: JsonObject,
+    path: &str,
+    depth: usize,
+    inside: bool,
+    errors: &mut Vec<Error>,
+) -> Object {
+    let Some(kind) = Kind::find(&json.kind, inside) else {
+        let names: Vec<_> = if inside {
+            Kind::SPACE.iter().map(|(n, _)| *n).collect()
+        } else {
+            Kind::FLAT.iter().map(|(n, _)| *n).collect()
+        };
+        let place_of = if inside { "inside" } else { "outside" };
         errors.push(place(
             path,
             (
-                format!("there is no object called {}", json.kind),
-                format!("Use one of: {}", Kind::NAMES.map(|(n, _)| n).join(", ")),
+                format!("there is no {} {place_of} a world", json.kind),
+                format!("Use one of: {}", names.join(", ")),
             ),
         ));
         return blank(Kind::Group, 0);
     };
-    let (kind, lets, before) = (*kind, BTreeMap::new(), errors.len());
+    let (lets, before) = (BTreeMap::new(), errors.len());
     let mut o = Object {
         name: json.name,
         mask: json.mask,
@@ -175,13 +191,24 @@ fn object(json: JsonObject, path: &str, depth: usize, errors: &mut Vec<Error>) -
     };
     let mut fail =
         |message: &str, fix: &str| errors.push(place(path, (message.into(), fix.into())));
-    if matches!(kind, Kind::Text | Kind::Path | Kind::Image) == o.content.trim().is_empty() {
+    if kind.has_content() == o.content.trim().is_empty() {
         fail(
-            "content is for the words of a text, the data of a path or the file of an image",
+            "content is for the words of a text, the data of a path, or a file",
             "Add content, or remove it from other objects",
         );
+    } else if let Err((message, fix)) = check_content(kind, &o.content) {
+        fail(&message, &fix);
     }
-    if !json.objects.is_empty() && kind != Kind::Group {
+    if kind == Kind::World && (depth > 0 || o.mask) {
+        fail(
+            "a world cannot be inside a group or be a mask",
+            "Move it to the first list of objects",
+        );
+    }
+    if o.mask && inside {
+        fail("a mask works only in 2D", "Remove it");
+    }
+    if !json.objects.is_empty() && !kind.holds_objects() {
         fail("only a group can hold other objects", "Put them in a group");
     }
     if o.mask && depth == 0 {
@@ -220,7 +247,9 @@ fn object(json: JsonObject, path: &str, depth: usize, errors: &mut Vec<Error>) -
         });
         read.unwrap_or_else(|p| errors.push(place(&format!("{path}.animate.{name}"), p)));
     }
-    o.objects = list(json.objects, &format!("{path}.objects"), depth + 1, errors);
+    let inside = inside || kind == Kind::World;
+    let below = format!("{path}.objects");
+    o.objects = list(json.objects, &below, depth + 1, inside, errors);
     if errors.len() == before
         && let Err(p) = finish(&mut o, None)
     {

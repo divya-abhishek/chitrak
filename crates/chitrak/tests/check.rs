@@ -162,3 +162,16 @@ fn reference_prints_the_language() {
     let out = chitrak(&["reference"]);
     assert!(out.status.success() && text(&out.stdout).contains("in-out"));
 }
+
+#[test]
+fn a_world_names_its_missing_files_and_what_cannot_be_drawn_yet() {
+    let body = "world\n  model \"gone.glb\"\n  sky \"gone.hdr\"\n";
+    let scene = project("world", body);
+    let out = chitrak(&["check", scene.to_str().unwrap()]);
+    let said = text(&out.stdout) + &text(&out.stderr);
+    assert_eq!(out.status.code(), Some(3), "{said}");
+    assert!(
+        said.contains("gone.glb") && said.contains("gone.hdr"),
+        "{said}"
+    );
+}

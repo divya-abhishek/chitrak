@@ -73,3 +73,13 @@ The owner approved `docs/language.md`. Later changes need the owner's approval. 
 ## 2026-12-27: Speed test postponed by the owner
 
 The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 12 clips. Three clips had uneven times, so its results are **not final and must not be quoted**. All long tests will be run together later; the list is in `STATUS.md`.
+
+## 2026-12-28: 3D words frozen, reader, model loading
+
+- **The owner approved the 3D words** in `docs/language-3d.md`: one `world` block, `fit` and `anchor bottom`, a default camera and sky, an exact background, flat text and images without light, and a reference of two pages with at most 1,500 tokens each (a test limits each to 4,500 bytes). Any change to the words needs the owner.
+- Details the approved text left open: a solid text has a plain `fill` and no `stroke`, `shadow`, `blur` or `opacity`. The `size` of a point or spot light is how wide the lamp is. A camera without `at` shows the whole world. A spot or area light needs `at` and `look`. `ortho` cannot be combined with `lens`, `fstop` or `focus`. A scene has one camera and one sky, without `start` and `end`.
+- New 3D words such as `turn` stay usable as names in 2D, because 2D was frozen first.
+- Until 3D can be drawn, `render` and `check` say so for a scene with a `world`.
+- **Models:** `crates/chitrak-model` uses `gltf` 1.4.1 for the structure of a file and reads the numbers itself, which adds KHR_mesh_quantization. Read completely: KHR_texture_transform, KHR_materials_unlit, KHR_materials_emissive_strength. Everything else a file uses is named in `Model::missing`; if the file requires it, the file is refused with a fix (Draco, meshopt, Basis and WebP pictures among them).
+- **Gaps of `gltf` 1.4.1 (open since M0):** no typed access to clearcoat, sheen, anisotropy, iridescence, dispersion or diffuse transmission, but their raw values can be read, so no other parser is needed. It stops the program on five kinds of damaged file that its own check lets through: unknown vertex data names, vertex data, animated nodes and textures that point nowhere, unknown animated properties, and pictures without a source. They are caught before it sees them.
+- **Movement compared with Blender 5.3.1:** 19 of 20 moments are within the brief's 0.1% of the model's size; the fox's run at 0.788 s is 0.14% away. Blender mixes the four numbers of a turn one by one between two keys, glTF asks for an even turn. With Blender's way all 20 are within 0.0001%. **The owner chose to follow the glTF standard (2026-12-28).** Always report both results.

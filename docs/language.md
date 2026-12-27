@@ -1,6 +1,6 @@
 # Scene language, version 0
 
-A scene is a text file ending in `.scene`. One statement per line. `//` starts a comment.
+A scene is a text file ending in `.scene`. One statement per line. `//` starts a comment. This page is 2D; [3D](language-3d.md) has its own.
 
 ```
 size 1920x1080  fps 30  length 5s

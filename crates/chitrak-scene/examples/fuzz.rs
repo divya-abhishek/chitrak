@@ -109,6 +109,26 @@ const PIECES: &[&str] = &[
     "[",
     "]",
     "null",
+    "world",
+    "camera",
+    "sky",
+    "studio",
+    "light",
+    "sun",
+    "spot",
+    "sphere",
+    "model",
+    "\"a.glb\"",
+    "look",
+    "focus",
+    "clip",
+    "none",
+    "1,2,3",
+    "1x2x3",
+    "9x9x",
+    "depth",
+    "metal",
+    "tone",
     "\"kind\"",
     "\"set\":{}",
     "\"objects\":[",
@@ -186,13 +206,13 @@ fn main() {
         .map(|a| a.parse().expect("a number"))
         .collect();
     let (minutes, threads) = (args[0], args[1] as u64);
-    let mut seeds: Vec<String> = vec![include_str!("../../../docs/language.md").into()];
-    for file in std::fs::read_dir(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../suites/2d/scenes"
-    ))
-    .unwrap()
-    {
+    let mut seeds: Vec<String> = vec![
+        include_str!("../../../docs/language.md").into(),
+        include_str!("../../../docs/language-3d.md").into(),
+    ];
+    let folder = |name| format!("{}/../../suites/{name}/scenes", env!("CARGO_MANIFEST_DIR"));
+    let files = ["2d", "3d", "parity"].map(|name| std::fs::read_dir(folder(name)).unwrap());
+    for file in files.into_iter().flatten() {
         // The first lines hold every form; whole files of 1,000 lines would only slow this down.
         let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
         let part: String = text.lines().take(24).map(|l| format!("{l}\n")).collect();

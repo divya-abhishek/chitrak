@@ -1,4 +1,4 @@
-//! Reads the scene language described in docs/language.md.
+//! Reads the scene language described in docs/language.md and docs/language-3d.md.
 #![forbid(unsafe_code)]
 
 mod json;
@@ -30,7 +30,7 @@ pub struct Scene {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Object {
     pub kind: Kind,
-    /// The words of a text, the data of a path, the file of an image.
+    /// The words of a text, the data of a path, the file of an image, a model or a sky, or `studio`.
     pub content: String,
     pub name: Option<String>,
     pub mask: bool,

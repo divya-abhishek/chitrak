@@ -108,6 +108,7 @@ fn main() -> ExitCode {
         } => check(&file, &set, &allow_dir, json),
         Command::Reference => {
             print!("{}", include_str!("../../../docs/language.md"));
+            print!("\n{}", include_str!("../../../docs/language-3d.md"));
             ExitCode::SUCCESS
         }
         Command::Probe { device, out } => probe(device, &out),

@@ -8,6 +8,7 @@ pub enum Token {
     Number(f64, Unit),
     Time(Time),
     Dims([Length; 2]),
+    Solid([f64; 3]),
     Color(Color),
     Mark(char),
 }
@@ -28,6 +29,7 @@ impl std::fmt::Display for Token {
             Token::Number(n, u) => write!(f, "{n}{}", ["", "px", "%", "deg"][*u as usize]),
             Token::Time(t) => write!(f, "{t}"),
             Token::Dims([w, h]) => write!(f, "{w}x{h}"),
+            Token::Solid([x, y, z]) => write!(f, "{x}x{y}x{z}"),
             Token::Color(c) => write!(f, "{c}"),
             Token::Mark(c) => write!(f, "{c}"),
         }
@@ -146,6 +148,13 @@ fn number(rest: &str) -> Result<(Token, &str), Problem> {
             value: value(second)?,
             percent: percent(after),
         };
+        if let Some((third, end)) = after.strip_prefix('x').and_then(digits)
+            && !left.percent
+            && !end.starts_with(|c: char| c.is_alphanumeric() || c == '.' || c == '%')
+        {
+            let sides = [left.value, right.value, value(third)?];
+            return Ok((Token::Solid(sides), end));
+        }
         let after = after.strip_prefix('%').unwrap_or(after);
         return if after.starts_with(|c: char| c.is_alphanumeric() || c == '.') {
             Err(unreadable())

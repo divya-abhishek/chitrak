@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Scene, version 0",
-  "description": "The JSON form of a .scene file. Values are written as in docs/language.md, such as \"480x80\" or \"0s 0, 1s 1 ease in-out\".",
+  "description": "The JSON form of a .scene file. Values are written as in docs/language.md and docs/language-3d.md, such as \"480x80\" or \"0s 0, 1s 1 ease in-out\".",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -64,12 +64,22 @@
             "circle",
             "path",
             "image",
-            "group"
+            "group",
+            "world",
+            "camera",
+            "sky",
+            "light sun",
+            "light area",
+            "light point",
+            "light spot",
+            "model",
+            "sphere",
+            "ground"
           ]
         },
         "content": {
           "type": "string",
-          "description": "The words of a text, the data of a path or the file of an image."
+          "description": "The words of a text, the data of a path, the file of an image, model or sky, or studio for a sky."
         },
         "name": {
           "type": "string"
@@ -132,7 +142,29 @@
         "dash",
         "cap",
         "join",
-        "shadow"
+        "shadow",
+        "z",
+        "turn",
+        "tilt",
+        "roll",
+        "clip",
+        "depth",
+        "rough",
+        "metal",
+        "look",
+        "lens",
+        "ortho",
+        "fstop",
+        "focus",
+        "shutter",
+        "exposure",
+        "tone",
+        "power",
+        "show",
+        "azimuth",
+        "elevation",
+        "cone",
+        "soft"
       ]
     },
     "animated": {
@@ -153,7 +185,24 @@
         "wrap",
         "line",
         "spacing",
-        "fill"
+        "fill",
+        "z",
+        "turn",
+        "tilt",
+        "roll",
+        "depth",
+        "rough",
+        "look",
+        "lens",
+        "ortho",
+        "fstop",
+        "focus",
+        "exposure",
+        "power",
+        "azimuth",
+        "elevation",
+        "cone",
+        "soft"
       ]
     }
   }

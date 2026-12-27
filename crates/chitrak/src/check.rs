@@ -218,7 +218,12 @@ fn objects(list: &[Object], folders: &Folders, report: &mut impl FnMut(usize, u8
             Some(Value::File(f)) => Some(f),
             _ => None,
         };
-        let image = (o.kind == Kind::Image).then_some(&o.content);
+        let file = match o.kind {
+            Kind::Image | Kind::Image3 | Kind::Model => true,
+            Kind::Sky => o.content != "studio",
+            _ => false,
+        };
+        let image = file.then_some(&o.content);
         for name in font.into_iter().chain(image) {
             if let Err((code, message, fix)) = folders.find(name) {
                 report(o.line, code, message, fix);

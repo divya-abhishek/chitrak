@@ -2,7 +2,7 @@
 use std::collections::BTreeMap;
 
 use crate::lex::{Problem, Token, Unit, lex};
-use crate::props::{Form, Prop, RESERVED, SPECS, closest};
+use crate::props::{Form, Prop, RESERVED, closest, table};
 use crate::value::{Color, Ease, Key, Length, Paint, Stop, Time, Value};
 use crate::{Error, Kind, MAX_DEPTH, MAX_SECONDS, MAX_SIDE, Object, Scene};
 
@@ -83,7 +83,8 @@ impl<'a> Cursor<'a> {
                     Some(near) => format!("Did you mean {near}?"),
                     None if w.starts_with("let")
                         || RESERVED.contains(&w.as_str())
-                        || Prop::from_name(w).is_some() =>
+                        || Prop::find(w, false).is_some()
+                        || Prop::find(w, true).is_some() =>
                     {
                         format!("Write it like this: {example}")
                     }
@@ -153,6 +154,31 @@ impl<'a> Cursor<'a> {
                 format!("Use a number from {low} to {high}"),
             )
         }
+    }
+
+    /// A number inside a world, where nothing is measured in pixels.
+    fn metres(&mut self, name: &str, example: &str, low: f64, high: f64) -> Check<f64> {
+        if let Some(Token::Number(n, Unit::Px)) = self.peek() {
+            return problem(
+                format!("{name} is in metres inside a world, but found {n}px"),
+                format!("Remove px and write metres: {example}"),
+            );
+        }
+        self.number(name, example, low, high, false)
+    }
+
+    fn place(&mut self, name: &str, example: &str) -> Check<[f64; 3]> {
+        let mut place = [0.0; 3];
+        for (i, n) in place.iter_mut().enumerate() {
+            if i > 0 && !self.mark(',') {
+                return problem(
+                    format!("{name} needs three numbers inside a world: x,y,z"),
+                    format!("Write it like this: {example}"),
+                );
+            }
+            *n = self.metres(name, example, -1e5, 1e5)?;
+        }
+        Ok(place)
     }
 
     fn length(&mut self, name: &str, example: &str) -> Check<Length> {
@@ -241,8 +267,100 @@ impl<'a> Cursor<'a> {
 
     /// The value of one property.
     pub fn value(&mut self, prop: Prop, kind: Kind) -> Check<Value> {
-        let (name, example) = (prop.spec().name, prop.spec().example);
-        Ok(match prop.spec().form {
+        let spec = prop.spec(kind).expect("property() was asked first");
+        let (name, example, inside) = (prop.name(), spec.example, kind.is_3d());
+        let sides = |t: &Token| match t {
+            Token::Number(n, Unit::None) => Some([*n; 3]),
+            Token::Solid(s) => Some(*s),
+            _ => None,
+        };
+        let flat = |t: &Token| match t {
+            Token::Number(value, Unit::None) => Some([*value; 2]),
+            Token::Dims([w, h]) if !w.percent && !h.percent => Some([w.value, h.value]),
+            _ => None,
+        };
+        let in_metres = |sides: &[f64]| {
+            if sides.iter().all(|s| (0.0..=1e5).contains(s)) {
+                return Ok(());
+            }
+            problem(
+                "each side must be from 0 to 100000 metres",
+                format!("Write it like this: {example}"),
+            )
+        };
+        if let (true, Some(Token::Number(n, Unit::Px))) = (inside, self.peek()) {
+            return problem(
+                format!("{name} is in metres inside a world, but found {n}px"),
+                format!("Remove px and write metres: {example}"),
+            );
+        }
+        Ok(match spec.form {
+            Form::Place => Value::Place(self.place(name, example)?),
+            Form::Target(distance) => match self.peek() {
+                Some(Token::Word(w)) => {
+                    let name = w.clone();
+                    self.next += 1;
+                    Value::Name(name)
+                }
+                // In `focus: 1s 3, 2s 4` the comma ends the value, so look one word further.
+                _ if distance
+                    && !matches!(
+                        (
+                            self.tokens.get(self.next + 1),
+                            self.tokens.get(self.next + 2),
+                        ),
+                        (Some(Token::Mark(',')), t) if !matches!(t, Some(Token::Time(_)))
+                    ) =>
+                {
+                    Value::Number(self.metres(name, example, 0.0001, 1e5)?)
+                }
+                _ => Value::Place(self.place(name, example)?),
+            },
+            Form::Solid => {
+                let s = self.take("three sides such as 1x0.5x1, or one number", example, sides)?;
+                in_metres(&s)?;
+                Value::Solid(s)
+            }
+            Form::Flat => {
+                let s = self.take("two sides such as 2x1, or one number", example, flat)?;
+                in_metres(&s)?;
+                Value::Dims(s.map(|value| Length {
+                    value,
+                    percent: false,
+                }))
+            }
+            Form::Color => {
+                if matches!(self.word(), Some("linear" | "radial")) {
+                    return problem(
+                        format!("a {} cannot have a gradient", kind.name()),
+                        format!("Use one colour, such as {example}"),
+                    );
+                }
+                Value::Paint(Paint::Solid(self.color(example)?))
+            }
+            Form::Switch => {
+                let n = self.number(name, example, -1e6, 1e6, false)?;
+                if n != 0.0 && n != 1.0 {
+                    return problem(format!("{name} cannot be {n}"), "Use 0 or 1");
+                }
+                Value::Number(n.abs())
+            }
+            Form::Clip => {
+                if self.eat(&Token::Word("none".into())) {
+                    return Ok(Value::Word("none"));
+                }
+                Value::Clip(self.take(
+                    "the name of an animation in quotes, or none",
+                    example,
+                    |t| {
+                        if let Token::Text(t) = t {
+                            Some(t.clone())
+                        } else {
+                            None
+                        }
+                    },
+                )?)
+            }
             Form::Number(low, high, degrees) => {
                 Value::Number(self.number(name, example, low, high, degrees)?)
             }
@@ -319,7 +437,11 @@ impl<'a> Cursor<'a> {
             Form::Time => Value::Time(self.time(example)?),
             Form::Stroke => Value::Stroke(
                 self.color(example)?,
-                self.number("the stroke width", example, 0.0, 10_000.0, false)?,
+                if inside {
+                    self.metres("the stroke width", example, 0.0, 10_000.0)?
+                } else {
+                    self.number("the stroke width", example, 0.0, 10_000.0, false)?
+                },
             ),
             Form::Shadow => {
                 let offset = self.pair(name, example)?;
@@ -333,20 +455,24 @@ impl<'a> Cursor<'a> {
     }
 
     pub fn keys(&mut self, prop: Prop, kind: Kind) -> Check<Vec<Key>> {
-        let spec = prop.spec();
+        let spec = prop.spec(kind).expect("property() was asked first");
+        let name = prop.name();
         if !spec.animated {
             return problem(
-                format!("{} cannot be animated", spec.name),
+                format!("{name} cannot be animated"),
                 format!("Write one value without a colon, such as {}", spec.example),
             );
         }
         let (start, end) = match spec.form {
-            Form::Paint => ("#FF5A00", "#1FB5A8"),
+            Form::Paint | Form::Color => ("#FF5A00", "#1FB5A8"),
+            Form::Place | Form::Target(false) => ("0,0,0", "1,0,0"),
+            Form::Solid => ("0x1x1", "1x1x1"),
+            Form::Flat => ("0x1", "2x1"),
             Form::Pair => ("0,0", "960,540"),
             Form::Size if matches!(kind, Kind::Box | Kind::Image) => ("0x80", "480x80"),
             _ => ("0", "1"),
         };
-        let example = format!("{}: 0s {start}, 1s {end} ease in-out", spec.name);
+        let example = format!("{name}: 0s {start}, 1s {end} ease in-out");
         let mut keys: Vec<Key> = vec![];
         loop {
             let time = self.time(&example)?;
@@ -403,21 +529,16 @@ impl<'a> Cursor<'a> {
     }
 }
 
-impl Prop {
-    pub(crate) fn from_name(name: &str) -> Option<Prop> {
-        SPECS.iter().find(|s| s.name == name).map(|s| s.prop)
-    }
-}
-
 /// Finds a property by name and checks that this kind of object has it.
 pub(crate) fn property(name: &str, kind: Kind) -> Check<Prop> {
+    let inside = kind.is_3d() || kind == Kind::World;
     let own = || {
-        SPECS
+        table(inside)
             .iter()
             .filter(|s| s.kinds.contains(&kind))
-            .map(|s| s.name)
+            .map(|s| s.prop.name())
     };
-    let Some(prop) = Prop::from_name(name) else {
+    let Some(prop) = Prop::find(name, inside) else {
         return problem(
             format!("{} has no property called {name}", kind.name()),
             closest(name, own()).map_or_else(
@@ -426,9 +547,13 @@ pub(crate) fn property(name: &str, kind: Kind) -> Check<Prop> {
             ),
         );
     };
-    let kinds = prop.spec().kinds;
-    if !kinds.contains(&kind) {
-        let names: Vec<_> = kinds.iter().map(|k| k.name()).collect();
+    if prop.spec(kind).is_none() {
+        let names: Vec<_> = table(inside)
+            .iter()
+            .filter(|s| s.prop == prop)
+            .flat_map(|s| s.kinds)
+            .map(|k| k.name())
+            .collect();
         return problem(
             format!("{} has no {name}", kind.name()),
             format!("Remove it. {name} works on: {}", names.join(", ")),
@@ -441,6 +566,70 @@ pub(crate) fn property(name: &str, kind: Kind) -> Check<Prop> {
 pub(crate) fn finish(o: &mut Object, font: Option<&str>) -> Check<()> {
     let has = |p: Prop| o.set.contains_key(&p) || o.animate.contains_key(&p);
     let kind = o.kind.name();
+    let need = |what: &str, example: &str| {
+        problem(
+            format!("this {kind} has no {what}"),
+            format!("Add {what}, such as {example}"),
+        )
+    };
+    let both = |a: Prop, b: Prop| {
+        if !has(a) || !has(b) {
+            return Ok(());
+        }
+        problem(
+            format!("{} and {} cannot be used together", a.name(), b.name()),
+            "Keep one of them",
+        )
+    };
+    let placed = [Prop::At, Prop::X, Prop::Y, Prop::Z].into_iter().any(has);
+    match o.kind {
+        Kind::Model => both(Prop::Fit, Prop::Scale)?,
+        Kind::Camera => {
+            both(Prop::Lens, Prop::Ortho)?;
+            both(Prop::Fstop, Prop::Ortho)?;
+            both(Prop::Focus, Prop::Ortho)?;
+        }
+        Kind::Area | Kind::Point | Kind::Spot if !placed => return need("at", "at 2,3,2"),
+        Kind::Area | Kind::Spot if !has(Prop::Look) => return need("look", "look 0,0,0"),
+        Kind::Box3 | Kind::Sphere | Kind::Text3 if !has(Prop::Size) => {
+            return need("size", "size 0.5");
+        }
+        Kind::Image3 if !has(Prop::Size) => return need("size", "size 2x1"),
+        Kind::Box3 | Kind::Sphere | Kind::Ground if !has(Prop::Fill) => {
+            return need("fill", "fill #FF5A00");
+        }
+        Kind::Text3 if !has(Prop::Fill) && (!has(Prop::Stroke) || has(Prop::Depth)) => {
+            return need("fill", "fill #FF5A00");
+        }
+        Kind::Text3 if has(Prop::Depth) => {
+            use Prop::{Blur, Cap, Dash, Join, Opacity, Shadow, Stroke};
+            let flat = [Stroke, Dash, Cap, Join, Shadow, Blur, Opacity];
+            if let Some(p) = flat.into_iter().find(|p| has(*p)) {
+                return problem(
+                    format!("a solid text has no {}", p.name()),
+                    format!("Remove {}, or remove depth to make the text flat", p.name()),
+                );
+            }
+            if !matches!(
+                o.set.get(&Prop::Fill),
+                None | Some(Value::Paint(Paint::Solid(_)))
+            ) {
+                return problem(
+                    "a solid text cannot have a gradient",
+                    "Use one colour, or remove depth to make the text flat",
+                );
+            }
+        }
+        Kind::Text3 => {
+            if let Some(p) = [Prop::Rough, Prop::Metal].into_iter().find(|p| has(*p)) {
+                return problem(
+                    format!("{} works only on a solid text", p.name()),
+                    "Add depth 0.1 to make the text solid, or remove it",
+                );
+            }
+        }
+        _ => {}
+    }
     let sized = has(Prop::Size) || has(Prop::Width) && has(Prop::Height);
     if matches!(o.kind, Kind::Text | Kind::Box | Kind::Circle) && !sized {
         return problem(
@@ -470,7 +659,7 @@ pub(crate) fn finish(o: &mut Object, font: Option<&str>) -> Check<()> {
         .find(|p| has(*p) && !has(Prop::Stroke))
     {
         return problem(
-            format!("{} needs a stroke", p.spec().name),
+            format!("{} needs a stroke", p.name()),
             "Add a stroke, such as stroke #101418 8",
         );
     }
@@ -493,7 +682,7 @@ pub(crate) fn finish(o: &mut Object, font: Option<&str>) -> Check<()> {
             "Keep one mask here, and put another group with the second mask inside this one",
         );
     }
-    if o.kind == Kind::Text && !has(Prop::Font) {
+    if o.kind.is_text() && !has(Prop::Font) {
         let Some(font) = font else {
             return problem(
                 "this text has no font",
@@ -503,6 +692,69 @@ pub(crate) fn finish(o: &mut Object, font: Option<&str>) -> Check<()> {
         o.set.insert(Prop::Font, Value::File(font.into()));
     }
     Ok(())
+}
+
+/// Checks that need the whole scene.
+pub(crate) fn whole(objects: &[Object]) -> Vec<Error> {
+    fn walk<'a>(list: &'a [Object], all: &mut Vec<&'a Object>) {
+        for o in list {
+            all.push(o);
+            walk(&o.objects, all);
+        }
+    }
+    let (mut errors, mut all) = (vec![], vec![]);
+    for world in objects.iter().filter(|o| o.kind == Kind::World) {
+        all.push(world);
+        walk(&world.objects, &mut all);
+    }
+    // What is inside a second world is not worth a message of its own.
+    let worlds = objects.iter().filter(|o| o.kind == Kind::World).count();
+    let single: &[Kind] = if worlds > 1 {
+        &[Kind::World]
+    } else {
+        &[Kind::Camera, Kind::Sky]
+    };
+    for &kind in single {
+        for o in all.iter().filter(|o| o.kind == kind).skip(1) {
+            errors.push(Error::new(
+                o.line,
+                format!("the scene already has a {}", kind.name()),
+                format!("Keep one {}", kind.name()),
+            ));
+        }
+    }
+    let names = || {
+        let inside = all.iter().filter(|o| o.kind != Kind::World);
+        inside.filter_map(|o| o.name.as_deref())
+    };
+    for o in &all {
+        let keys = o
+            .animate
+            .iter()
+            .flat_map(|(p, k)| k.iter().map(move |k| (p, &k.value)));
+        for (prop, value) in o.set.iter().chain(keys) {
+            let Value::Name(name) = value else { continue };
+            if o.name.as_ref() == Some(name) {
+                errors.push(Error::new(
+                    o.line,
+                    format!("this {} cannot {} at itself", o.kind.name(), prop.name()),
+                    "Use the name of another object, or a place such as 0,0.5,0",
+                ));
+            } else if !names().any(|n| n == name) {
+                errors.push(Error::new(
+                    o.line,
+                    format!("{} needs an object called {name} in the world", prop.name()),
+                    match closest(name, names()) {
+                        Some(near) => format!("Did you mean {near}?"),
+                        None => format!(
+                            "Name an object in the world, such as {name} = model \"file.glb\", or write a place such as 0,0.5,0"
+                        ),
+                    },
+                ));
+            }
+        }
+    }
+    errors
 }
 
 /// Scene settings, shared with the JSON form.
@@ -690,6 +942,9 @@ pub(crate) fn read(text: &str, set: &[(String, String)]) -> Result<Scene, Vec<Er
             near,
         ));
     }
+    if r.errors.is_empty() {
+        r.errors = whole(&r.objects);
+    }
     let scene = r.settings.scene(r.objects);
     match scene {
         Ok(scene) if r.errors.is_empty() => Ok(scene),
@@ -710,7 +965,7 @@ pub(crate) fn read(text: &str, set: &[(String, String)]) -> Result<Scene, Vec<Er
 
 fn fonts(objects: &mut [Object], font: Option<&str>, errors: &mut Vec<Error>) {
     for o in objects {
-        if o.kind == Kind::Text && !o.set.contains_key(&Prop::Font) {
+        if o.kind.is_text() && !o.set.contains_key(&Prop::Font) {
             match font {
                 Some(f) => _ = o.set.insert(Prop::Font, Value::File(f.into())),
                 None => errors.push(Error::new(
@@ -839,18 +1094,76 @@ impl Reader<'_> {
             }
             return Ok(None);
         }
+        let inside = self.open.iter().any(|o| o.object.kind == Kind::World);
         let mut name = None;
         if c.tokens.get(1) == Some(&Token::Mark('=')) {
+            let word = c.word().unwrap_or("");
+            if inside && (Prop::find(word, true).is_some() || Kind::words(true).contains(&word)) {
+                return problem(
+                    format!("{word} is a word of the scene language"),
+                    format!("Choose another name, such as my-{word}"),
+                );
+            }
             name = Some(self.new_name(c, "title = text \"Hi\"")?);
             c.next += 1;
         }
         let mask = c.eat(&Token::Word("mask".into()));
         let word = c.word().unwrap_or("").to_string();
-        let kind = Kind::NAMES
-            .iter()
-            .find(|(n, _)| *n == word)
-            .map(|(_, k)| *k);
+        if word == "world" && !self.open.is_empty() {
+            return problem(
+                "a world cannot be inside another object",
+                "Move the line world to the left edge",
+            );
+        }
+        if mask && inside {
+            return problem(
+                "a mask does not work inside a world",
+                "Use it on 2D objects, outside the world",
+            );
+        }
+        let has = |inside| Kind::words(inside).contains(&word.as_str());
+        if !inside && has(true) && !has(false) {
+            return problem(
+                format!("{word} works only inside a world"),
+                format!("Add a line world at the left edge, and indent the {word} under it"),
+            );
+        }
+        let kind = if inside && word == "light" {
+            let sort = match c.tokens.get(c.next + 1) {
+                Some(Token::Word(w)) => w.clone(),
+                _ => String::new(),
+            };
+            let kind = Kind::find(&format!("light {sort}"), true);
+            if kind.is_none() {
+                const SORTS: [&str; 4] = ["sun", "area", "point", "spot"];
+                let known = Prop::find(&sort, true).is_some() || sort.is_empty();
+                return problem(
+                    if known {
+                        "this light does not say which kind it is".into()
+                    } else {
+                        format!("there is no light called {sort}")
+                    },
+                    match closest(&sort, SORTS).filter(|_| !known) {
+                        Some(near) => format!("Did you mean light {near}?"),
+                        None => format!("Write one of these after light: {}", SORTS.join(", ")),
+                    },
+                );
+            }
+            c.next += 1;
+            kind
+        } else {
+            Kind::find(&word, inside)
+        };
         let Some(kind) = kind else {
+            if inside && Kind::find(&word, false).is_some() {
+                return problem(
+                    format!("there is no {word} inside a world"),
+                    match closest(&word, Kind::words(true)) {
+                        Some(near) => format!("Did you mean {near}?"),
+                        None => format!("Put the {word} outside the world, as a 2D object"),
+                    },
+                );
+            }
             if let (Some(open), None, false) = (self.open.last_mut(), &name, mask) {
                 let result = if word.is_empty() {
                     problem(
@@ -862,27 +1175,25 @@ impl Reader<'_> {
                 };
                 open.bad |= result.is_err();
                 // A misspelled object in a group is more likely than a misspelled property.
-                if let (Err((message, _)), Kind::Group, None) =
-                    (&result, open.object.kind, Prop::from_name(&word))
-                    && let Some(near) = closest(&word, Kind::NAMES.map(|(n, _)| n))
+                if result.is_err()
+                    && open.object.kind.holds_objects()
+                    && Prop::find(&word, inside).is_none()
+                    && let Some(near) = closest(&word, Kind::words(inside))
                 {
                     return problem(
-                        message.replace(
-                            "group has no property called",
-                            "there is no object or property called",
-                        ),
+                        format!("there is no object or property called {word}"),
                         format!("Did you mean {near}?"),
                     );
                 }
                 return result.map(|()| None);
             }
-            let kinds = Kind::NAMES.map(|(n, _)| n);
+            let kinds = Kind::words(inside);
             let found = if word.is_empty() {
                 c.raw().map_or("nothing".into(), Token::to_string)
             } else {
                 word.clone()
             };
-            if Prop::from_name(&word).is_some() {
+            if Prop::find(&word, inside).is_some() {
                 return problem(
                     format!("{word} is a property, but this line belongs to no object"),
                     format!(
@@ -890,13 +1201,13 @@ impl Reader<'_> {
                     ),
                 );
             }
-            let fix = match closest(&word, kinds.into_iter().chain(["let"]).chain(SETTINGS)) {
+            let fix = match closest(&word, kinds.iter().copied().chain(["let"]).chain(SETTINGS)) {
                 Some(near) => format!("Did you mean {near}?"),
                 None => format!("Start with one of: {}", kinds.join(", ")),
             };
             return problem(format!("there is no object called {found}"), fix);
         };
-        if let Some(open) = self.open.last().filter(|o| o.object.kind != Kind::Group) {
+        if let Some(open) = self.open.last().filter(|o| !o.object.kind.holds_objects()) {
             let outer = open.object.kind.name();
             return problem(
                 format!("a {outer} cannot hold this {word}"),
@@ -929,6 +1240,7 @@ impl Reader<'_> {
         });
         let open = self.open.last_mut().expect("just pushed");
         open.object.content = content(c, kind)?;
+        check_content(kind, &open.object.content)?;
         properties(c, &mut open.object)?;
         open.bad = false;
         Ok(None)
@@ -989,8 +1301,8 @@ impl Reader<'_> {
         };
         if RESERVED.contains(&name.as_str())
             || SETTINGS.contains(&name.as_str())
-            || Prop::from_name(&name).is_some()
-            || Kind::NAMES.iter().any(|(n, _)| *n == name)
+            || Prop::find(&name, false).is_some()
+            || Kind::find(&name, false).is_some()
         {
             return problem(
                 format!("{name} is a word of the scene language"),
@@ -1022,8 +1334,37 @@ pub(crate) fn blank(kind: Kind, line: usize) -> Object {
     }
 }
 
+/// Checks the ending of a file, where it decides what the file is.
+pub(crate) fn check_content(kind: Kind, content: &str) -> Check<()> {
+    let ends = |with: &str| {
+        let start = content.len().checked_sub(with.len());
+        start
+            .is_some_and(|i| content.is_char_boundary(i) && content[i..].eq_ignore_ascii_case(with))
+    };
+    match kind {
+        Kind::Model if !ends(".glb") && !ends(".gltf") => problem(
+            format!("{content} is not a model this program can read"),
+            "Use a .glb or .gltf file. Blender and most 3D programs can export it",
+        ),
+        Kind::Sky if content != "studio" && !ends(".hdr") => problem(
+            format!("{content} is not a sky this program can read"),
+            "Use a .hdr file, or write sky studio",
+        ),
+        _ => Ok(()),
+    }
+}
+
 fn content(c: &mut Cursor, kind: Kind) -> Check<String> {
+    if kind == Kind::Sky && c.eat(&Token::Word("studio".into())) {
+        return Ok("studio".into());
+    }
     let (expected, example) = match kind {
+        Kind::Text3 => (
+            "words in quotes",
+            "text \"Fresh Press\" size 0.4 fill #FF5A00",
+        ),
+        Kind::Model => ("a file name in quotes", "model \"bottle.glb\""),
+        Kind::Sky => ("studio or a file name in quotes after sky", "sky studio"),
         Kind::Text => (
             "words in quotes",
             "text \"Fresh Press\" size 96 fill #FF5A00",
@@ -1032,7 +1373,7 @@ fn content(c: &mut Cursor, kind: Kind) -> Check<String> {
             "path data in quotes",
             "path \"M0 0L100 50\" stroke #101418 8",
         ),
-        Kind::Image => ("a file name in quotes", "image \"photo.jpg\""),
+        Kind::Image | Kind::Image3 => ("a file name in quotes", "image \"photo.jpg\""),
         _ => return Ok(String::new()),
     };
     let word = c.raw().cloned();
@@ -1045,7 +1386,8 @@ fn content(c: &mut Cursor, kind: Kind) -> Check<String> {
     });
     match (found, word) {
         (Err((message, _)), Some(Token::Word(w)))
-            if !c.lets.contains_key(&w)
+            if kind != Kind::Sky
+                && !c.lets.contains_key(&w)
                 && closest(&w, c.lets.keys().map(String::as_str)).is_none() =>
         {
             problem(

@@ -134,6 +134,14 @@ impl Artist {
         errors: &mut Vec<Error>,
     ) {
         for o in objects {
+            if o.kind == Kind::World {
+                errors.push(Error::new(
+                    o.line,
+                    "3D cannot be drawn yet",
+                    "Remove the world to draw the 2D part",
+                ));
+                continue;
+            }
             self.prepare(&o.objects, load, room, failed, errors);
             let (name, is_font) = match (o.kind, o.set.get(&Prop::Font)) {
                 (Kind::Image, _) => (&o.content, false),
@@ -244,6 +252,8 @@ impl Artist {
             (Kind::Group, _) => Form::Group,
             (Kind::Box, _) => Form::Box,
             (Kind::Circle, _) => Form::Circle,
+            // Artist::new refuses scenes with a world.
+            _ => return,
         };
         let area = form.area(&look);
         let [x, y] = look.at();
