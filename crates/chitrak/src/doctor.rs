@@ -20,16 +20,25 @@ pub struct Report {
     pub h264_encoder: Check,
 }
 
+/// One way to reach a GPU: the same chip can appear under Vulkan and Direct3D.
 #[derive(Serialize, Deserialize)]
-pub struct Device {
+pub struct Identity {
     pub name: String,
     pub kind: String,
     pub backend: String,
     pub driver: String,
-    pub max_texture_side: u32,
+    /// Set if the program tests this path but never renders with it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub not_used_because: Option<String>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct Device {
+    #[serde(flatten)]
+    pub id: Identity,
     pub picture: Check,
     pub ray_query: Check,
-    /// False if the driver crashed while shutting down after the tests.
+    /// False if the driver crashed during the tests or while shutting down.
     #[serde(default)]
     pub closes_cleanly: bool,
 }
@@ -72,16 +81,17 @@ impl Check {
 /// `program` is this program's own file, started again once per device.
 pub fn run(program: &Path, dir: &Path) -> Result<Report, String> {
     fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
-    let (names, _) = child::<Vec<String>>(program, dir, None)?;
-    let devices = names.into_iter().enumerate().map(|(n, name)| {
-        match child::<Device>(program, dir, Some(n)) {
-            Ok((device, closes_cleanly)) => Device {
-                closes_cleanly,
-                ..device
-            },
-            Err(e) => Device::crashed(name, e),
-        }
-    });
+    let (list, _) = child::<Vec<Identity>>(program, dir, None)?;
+    let devices =
+        list.into_iter()
+            .enumerate()
+            .map(|(n, id)| match child::<Device>(program, dir, Some(n)) {
+                Ok((device, closes_cleanly)) => Device {
+                    closes_cleanly,
+                    ..device
+                },
+                Err(e) => Device::crashed(id, e),
+            });
     let devices = devices.collect();
     let clip = "encoder-test.mp4";
     let report = Report {
@@ -126,17 +136,37 @@ fn child<T: DeserializeOwned>(
     Ok((answer, out.status.success()))
 }
 
-/// Gives the names of all devices, in a fixed order, to `answer`.
+/// Gives the list of all devices, in a fixed order, to `answer`.
 ///
 /// `answer` runs before the drivers close, because that is when a faulty one
 /// crashes.
-pub fn names(answer: impl FnOnce(&[String])) {
+pub fn list(answer: impl FnOnce(&[Identity])) {
     let adapters = gpu::adapters();
-    let names: Vec<String> = adapters.iter().map(|a| a.get_info().name).collect();
-    answer(&names);
+    let list: Vec<Identity> = adapters.iter().map(identity).collect();
+    answer(&list);
 }
 
-/// Tests one device, counted in the order of [`names`], and gives the result
+fn identity(adapter: &wgpu::Adapter) -> Identity {
+    let info = adapter.get_info();
+    Identity {
+        kind: match info.device_type {
+            wgpu::DeviceType::DiscreteGpu => "separate GPU",
+            wgpu::DeviceType::IntegratedGpu => "built-in GPU",
+            wgpu::DeviceType::Cpu => "software (CPU)",
+            wgpu::DeviceType::VirtualGpu => "virtual GPU",
+            wgpu::DeviceType::Other => "unknown",
+        }
+        .into(),
+        backend: format!("{:?}", info.backend),
+        driver: format!("{} {}", info.driver, info.driver_info)
+            .trim()
+            .into(),
+        not_used_because: gpu::avoid_reason(info.vendor, info.backend).map(Into::into),
+        name: info.name,
+    }
+}
+
+/// Tests one device, counted in the order of [`list`], and gives the result
 /// to `answer` before the drivers close.
 pub fn probe(dir: &Path, number: usize, answer: impl FnOnce(&Device)) -> Result<(), String> {
     let adapters = gpu::adapters();
@@ -148,7 +178,7 @@ pub fn probe(dir: &Path, number: usize, answer: impl FnOnce(&Device)) -> Result<
 }
 
 impl Device {
-    fn crashed(name: String, error: String) -> Self {
+    fn crashed(id: Identity, error: String) -> Self {
         let failed = || Check {
             status: "fails".into(),
             error: Some(error.clone()),
@@ -156,11 +186,7 @@ impl Device {
             milliseconds: None,
         };
         Self {
-            name,
-            kind: "unknown".into(),
-            backend: "unknown".into(),
-            driver: "unknown".into(),
-            max_texture_side: 0,
+            id,
             picture: failed(),
             ray_query: failed(),
             closes_cleanly: false,
@@ -169,7 +195,6 @@ impl Device {
 }
 
 fn device(dir: &Path, number: usize, adapter: &wgpu::Adapter) -> Device {
-    let info = adapter.get_info();
     let file = format!("device-{number}.png");
     let picture = Check::run(Some(file.clone()), || {
         save_png(
@@ -189,20 +214,7 @@ fn device(dir: &Path, number: usize, adapter: &wgpu::Adapter) -> Device {
         }
     };
     Device {
-        kind: match info.device_type {
-            wgpu::DeviceType::DiscreteGpu => "separate GPU",
-            wgpu::DeviceType::IntegratedGpu => "built-in GPU",
-            wgpu::DeviceType::Cpu => "software (CPU)",
-            wgpu::DeviceType::VirtualGpu => "virtual GPU",
-            wgpu::DeviceType::Other => "unknown",
-        }
-        .into(),
-        name: info.name,
-        backend: format!("{:?}", info.backend),
-        driver: format!("{} {}", info.driver, info.driver_info)
-            .trim()
-            .into(),
-        max_texture_side: adapter.limits().max_texture_dimension_2d,
+        id: identity(adapter),
         picture,
         ray_query,
         closes_cleanly: true,

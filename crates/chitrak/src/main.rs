@@ -51,7 +51,7 @@ fn print_json(value: &impl serde::Serialize) {
 fn probe(device: Option<usize>, out: &Path) -> ExitCode {
     let done = match device {
         None => {
-            doctor::names(|names| print_json(&names));
+            doctor::list(|list| print_json(&list));
             Ok(())
         }
         Some(n) => doctor::probe(out, n, print_json),
@@ -97,14 +97,15 @@ fn doctor(out: &Path, json: bool) -> ExitCode {
         for d in &report.devices {
             println!(
                 "{} [{}, {}]\n  driver       {}",
-                d.name, d.kind, d.backend, d.driver
+                d.id.name, d.id.kind, d.id.backend, d.id.driver
             );
+            if let Some(why) = &d.id.not_used_because {
+                println!("  not used     {why}");
+            }
             show("test picture", &d.picture);
             show("ray query", &d.ray_query);
             if !d.closes_cleanly {
-                println!(
-                    "  warning      this driver crashed while closing: look for a driver update"
-                );
+                println!("  warning      this driver crashed: look for a driver update");
             }
         }
         println!("This computer");
@@ -112,7 +113,11 @@ fn doctor(out: &Path, json: bool) -> ExitCode {
         show("H.264 video", &report.h264_encoder);
         println!("\nReport saved in {}", out.display());
     }
-    if report.devices.iter().any(|d| d.picture.status == "works") {
+    if report
+        .devices
+        .iter()
+        .any(|d| d.id.not_used_because.is_none() && d.picture.status == "works")
+    {
         ExitCode::SUCCESS
     } else {
         eprintln!(

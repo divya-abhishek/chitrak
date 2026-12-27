@@ -20,7 +20,19 @@ fn doctor_saves_a_complete_report() {
     assert!(!devices.is_empty());
     for d in devices {
         assert!(d["name"].is_string() && d["backend"].is_string() && d["driver"].is_string());
+        if d["not_used_because"].is_string() {
+            // Reported, but it may fail: another path must reach the same GPU.
+            let same =
+                |o: &&serde_json::Value| o["name"] == d["name"] && o["not_used_because"].is_null();
+            assert!(
+                devices.iter().any(|o| same(&o)),
+                "no usable path to {}",
+                d["name"]
+            );
+            continue;
+        }
         assert_eq!(d["picture"]["status"], "works", "{d}");
+        assert_eq!(d["closes_cleanly"], true, "{d}");
         assert!(dir.join(d["picture"]["file"].as_str().unwrap()).is_file());
         let rq = d["ray_query"]["status"].as_str().unwrap();
         assert!(["works", "fails", "not offered"].contains(&rq), "{rq}");

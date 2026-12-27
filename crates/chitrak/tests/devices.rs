@@ -2,8 +2,12 @@
 //!
 //! Devices run through the real program, one process each: Intel's Vulkan
 //! driver 31.0.101.2115 (igvk64.dll) often crashes the process that uses it.
-//! See DECISIONS.md.
-use chitrak::{doctor::Device, gpu::TEST_SIZE};
+//! The program does not render with that path, so its crashes are printed here
+//! but do not fail a test. Its pictures are still compared. See DECISIONS.md.
+use chitrak::{
+    doctor::{Device, Identity},
+    gpu::TEST_SIZE,
+};
 use std::{
     path::PathBuf,
     process::Command,
@@ -47,25 +51,27 @@ fn draw_everywhere() -> Round {
     let id = RUN.fetch_add(1, Ordering::Relaxed);
     let dir = std::env::temp_dir().join(format!("devices-{}-{id}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let names: Vec<String> = serde_json::from_slice(&probe(None, &dir).0).unwrap();
+    let list: Vec<Identity> = serde_json::from_slice(&probe(None, &dir).0).unwrap();
     let mut round = Round {
         pictures: vec![],
         broken: vec![],
     };
-    for (n, name) in names.iter().enumerate() {
+    for (n, id) in list.iter().enumerate() {
+        let name = format!("{} ({})", id.name, id.backend);
+        let mut fault = |what: String| match &id.not_used_because {
+            Some(_) => println!("not used: {name}: {what}"),
+            None => round.broken.push(format!("{name}: {what}")),
+        };
         let (json, clean) = probe(Some(n), &dir);
         let Ok(d) = serde_json::from_slice::<Device>(&json) else {
-            round
-                .broken
-                .push(format!("device {n}, {name}: crashed while drawing"));
+            fault("crashed while drawing".into());
             continue;
         };
-        let name = format!("{} ({})", d.name, d.backend);
         if !clean {
-            round.broken.push(format!("{name}: crashed while closing"));
+            fault("crashed while closing".into());
         }
         let Some(file) = d.picture.file else {
-            round.broken.push(format!("{name}: {:?}", d.picture.error));
+            fault(format!("{:?}", d.picture.error));
             continue;
         };
         let file = std::io::BufReader::new(std::fs::File::open(dir.join(file)).unwrap());

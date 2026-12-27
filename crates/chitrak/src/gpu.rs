@@ -5,6 +5,9 @@ use std::sync::{Arc, Mutex};
 /// Side of the square test picture, in pixels.
 pub const TEST_SIZE: u32 = 512;
 
+/// The number that identifies Intel as the maker of a GPU.
+const INTEL: u32 = 0x8086;
+
 /// Rays per side of the ray query test grid.
 const RAYS: u32 = 64;
 
@@ -14,6 +17,16 @@ pub fn adapters() -> Vec<wgpu::Adapter> {
     let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
     desc.backends = backends;
     pollster::block_on(wgpu::Instance::new(desc).enumerate_adapters(backends))
+}
+
+/// Why this program does not use a device path, or `None` if it does.
+///
+/// Intel's Vulkan driver 31.0.101.2115 crashed 10 of 12 runs on Windows, while
+/// Direct3D 12 on the same chip never did. Many computers keep old drivers, so
+/// the rule covers every version.
+pub fn avoid_reason(vendor: u32, backend: wgpu::Backend) -> Option<&'static str> {
+    (cfg!(windows) && vendor == INTEL && backend == wgpu::Backend::Vulkan)
+        .then_some("Intel's Vulkan driver can crash, so Direct3D 12 is used for this GPU")
 }
 
 /// An open device that collects errors instead of crashing the program.
@@ -387,6 +400,22 @@ mod tests {
                 ]
             })
             .collect()
+    }
+
+    #[test]
+    fn avoids_only_intel_vulkan_on_windows() {
+        use wgpu::Backend::{Dx12, Metal, Vulkan};
+        const NVIDIA: u32 = 0x10DE;
+        const AMD: u32 = 0x1002;
+        assert_eq!(avoid_reason(INTEL, Vulkan).is_some(), cfg!(windows));
+        for (vendor, backend) in [
+            (INTEL, Dx12),
+            (NVIDIA, Vulkan),
+            (AMD, Vulkan),
+            (0x106B, Metal),
+        ] {
+            assert_eq!(avoid_reason(vendor, backend), None);
+        }
     }
 
     #[test]
