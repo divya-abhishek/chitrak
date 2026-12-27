@@ -2,12 +2,14 @@
 
 blender -b --factory-startup -P suites/3d/blender_scene.py -- NAME OUT [options]
   --engine EEVEE|CYCLES  --samples 64  --size 1920x1080  --frames 1,120  (or: all)
+  --video  all 240 frames to one H.264 file
 """
 import argparse
 import json
 import math
 import pathlib
 import sys
+import time
 
 import bpy
 from mathutils import Vector
@@ -107,6 +109,7 @@ def main():
     ap.add_argument("--samples", type=int, default=64)
     ap.add_argument("--size", default="1920x1080")
     ap.add_argument("--frames", default="1,120")
+    ap.add_argument("--video", action="store_true")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1 :])
     spec = json.loads((HERE / "scenes.json").read_text(encoding="utf-8"))
     shared, curves = spec["shared"], spec["curves"]
@@ -180,6 +183,13 @@ def main():
     if a.engine == "CYCLES":
         sc.render.engine = "CYCLES"
         sc.cycles.samples = a.samples
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "OPTIX"
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type == "OPTIX"
+        assert any(d.use for d in prefs.devices), "no OptiX device"
+        sc.cycles.device = "GPU"
         sc.cycles.use_adaptive_sampling = sc.cycles.use_denoising = False
     else:
         sc.render.engine = "BLENDER_EEVEE"
@@ -187,12 +197,26 @@ def main():
         sc.eevee.use_raytracing = False
         sc.eevee.use_shadows = True
     sc.render.resolution_x, sc.render.resolution_y = map(int, a.size.split("x"))
+    if a.video:
+        sc.render.image_settings.media_type = "VIDEO"
+        sc.render.image_settings.file_format = "FFMPEG"
+        sc.render.ffmpeg.format, sc.render.ffmpeg.codec = "MPEG4", "H264"
+        sc.render.ffmpeg.constant_rate_factor = "NONE"
+        sc.render.ffmpeg.video_bitrate = 12000
+        sc.render.ffmpeg.ffmpeg_preset = "REALTIME"
+        sc.render.filepath = str(pathlib.Path(a.out).resolve() / f"{s['name']}.mp4")
+        begin = time.perf_counter()
+        bpy.ops.render.render(animation=True)
+        print("DONE", s["name"], "render seconds", round(time.perf_counter() - begin, 3))
+        return
     sc.render.image_settings.file_format = "PNG"
     frames = range(1, FRAMES + 1) if a.frames == "all" else map(int, a.frames.split(","))
     for f in frames:
         sc.frame_set(f)
         sc.render.filepath = str(pathlib.Path(a.out).resolve() / f"{s['name']}-{f:03}.png")
+        begin = time.perf_counter()
         bpy.ops.render.render(write_still=True)
+        print("FRAME", f, round(time.perf_counter() - begin, 3))
     print("DONE", s["name"], bpy.app.version_string)
 
 

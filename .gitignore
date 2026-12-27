@@ -8,3 +8,4 @@
 /suites/previews
 node_modules
 __pycache__
+/.claude

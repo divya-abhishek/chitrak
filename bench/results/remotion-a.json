@@ -1,0 +1,590 @@
+{
+ "tool": "Remotion 4.0.551",
+ "timer": "process start to finished 1080p30 H.264 file. The project is bundled\nbefore timing. Results are saved after every clip, so it can be restarted.\n",
+ "machine": "A",
+ "date": "2026-12-27",
+ "os": "Windows-10-10.0.26300-SP0",
+ "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+ "gpu": "NVIDIA GeForce RTX 2060",
+ "driver": "610.47",
+ "power_plan": "Legion Performance - Cooler",
+ "plugged_in": true,
+ "clips": {
+  "01-title-card": {
+   "median": 7.777,
+   "min": 7.572,
+   "max": 7.94,
+   "runs": [
+    7.777,
+    7.572,
+    7.858,
+    7.94,
+    7.605
+   ],
+   "setting": {
+    "gl": "angle",
+    "workers": 12,
+    "encoder": "x264 ultrafast"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.214
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.498
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.691
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.865
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "nvenc",
+     "seconds": 8.039
+    }
+   ]
+  },
+  "02-lower-third": {
+   "median": 8.732,
+   "min": 7.64,
+   "max": 9.537,
+   "runs": [
+    7.64,
+    8.387,
+    9.537,
+    8.974,
+    8.732
+   ],
+   "setting": {
+    "gl": "angle",
+    "workers": 6,
+    "encoder": "nvenc"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.494
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.734
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.474
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.752
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "nvenc",
+     "seconds": 7.16
+    }
+   ]
+  },
+  "03-bar-chart": {
+   "median": 8.346,
+   "min": 7.365,
+   "max": 8.597,
+   "runs": [
+    7.365,
+    8.597,
+    8.346,
+    8.448,
+    7.573
+   ],
+   "setting": {
+    "gl": "angle",
+    "workers": 12,
+    "encoder": "nvenc"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.964
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.982
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.622
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.805
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "nvenc",
+     "seconds": 7.471
+    }
+   ]
+  },
+  "04-moving-shapes": {
+   "median": 8.581,
+   "min": 8.028,
+   "max": 8.877,
+   "runs": [
+    8.581,
+    8.7,
+    8.877,
+    8.444,
+    8.028
+   ],
+   "setting": {
+    "gl": "default",
+    "workers": 6,
+    "encoder": "x264 ultrafast"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.786
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 9.536
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 9.495
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 9.591
+    },
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "nvenc",
+     "seconds": 9.611
+    }
+   ]
+  },
+  "05-moving-words": {
+   "median": 12.106,
+   "min": 11.342,
+   "max": 12.771,
+   "runs": [
+    11.342,
+    11.849,
+    12.106,
+    12.771,
+    12.605
+   ],
+   "setting": {
+    "gl": "default",
+    "workers": 6,
+    "encoder": "nvenc"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 12.255
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 12.285
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 12.408
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 14.754
+    },
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "nvenc",
+     "seconds": 11.729
+    }
+   ]
+  },
+  "06-logo-reveal": {
+   "median": 8.248,
+   "min": 7.683,
+   "max": 8.478,
+   "runs": [
+    8.478,
+    7.683,
+    8.34,
+    8.248,
+    7.729
+   ],
+   "setting": {
+    "gl": "default",
+    "workers": 6,
+    "encoder": "x264 ultrafast"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.661
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.763
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.65
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.634
+    },
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "nvenc",
+     "seconds": 8.319
+    }
+   ]
+  },
+  "07-image-wall": {
+   "median": 9.141,
+   "min": 8.86,
+   "max": 9.617,
+   "runs": [
+    9.617,
+    9.002,
+    8.86,
+    9.443,
+    9.141
+   ],
+   "setting": {
+    "gl": "default",
+    "workers": 6,
+    "encoder": "x264 ultrafast"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 9.892
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 10.726
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 10.03
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 10.577
+    },
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "nvenc",
+     "seconds": 11.819
+    }
+   ]
+  },
+  "08-mask-wipe": {
+   "median": 7.394,
+   "min": 6.706,
+   "max": 7.776,
+   "runs": [
+    7.394,
+    7.776,
+    7.601,
+    6.706,
+    7.385
+   ],
+   "setting": {
+    "gl": "angle",
+    "workers": 12,
+    "encoder": "nvenc"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.52
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.467
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.631
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 6.812
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "nvenc",
+     "seconds": 6.697
+    }
+   ]
+  },
+  "09-shadows-blur": {
+   "median": 7.865,
+   "min": 7.744,
+   "max": 8.062,
+   "runs": [
+    7.842,
+    7.865,
+    7.744,
+    8.034,
+    8.062
+   ],
+   "setting": {
+    "gl": "angle",
+    "workers": 6,
+    "encoder": "x264 ultrafast"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 11.159
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 11.58
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.847
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.338
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "nvenc",
+     "seconds": 8.705
+    }
+   ]
+  },
+  "10-two-scripts": {
+   "median": 7.776,
+   "min": 7.172,
+   "max": 7.883,
+   "runs": [
+    7.172,
+    7.776,
+    7.842,
+    7.754,
+    7.883
+   ],
+   "setting": {
+    "gl": "default",
+    "workers": 6,
+    "encoder": "x264 ultrafast"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.538
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 8.02
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.557
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.661
+    },
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "nvenc",
+     "seconds": 7.853
+    }
+   ]
+  },
+  "11-overlay": {
+   "median": 7.201,
+   "min": 6.257,
+   "max": 8.396,
+   "runs": [
+    7.337,
+    8.396,
+    7.201,
+    6.257,
+    6.582
+   ],
+   "setting": {
+    "gl": "default",
+    "workers": 12,
+    "encoder": "x264 ultrafast"
+   },
+   "sweep": [
+    {
+     "gl": "default",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.329
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.185
+    },
+    {
+     "gl": "angle",
+     "workers": 6,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.222
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 7.321
+    },
+    {
+     "gl": "default",
+     "workers": 12,
+     "encoder": "nvenc",
+     "seconds": 7.234
+    }
+   ]
+  },
+  "12-sixty-seconds": {
+   "median": 48.098,
+   "min": 45.383,
+   "max": 52.0,
+   "runs": [
+    45.383,
+    52.0,
+    50.407,
+    48.098,
+    47.788
+   ],
+   "setting": {
+    "gl": "angle",
+    "workers": 12,
+    "encoder": "nvenc"
+   },
+   "sweep": [
+    {
+     "gl": "angle",
+     "workers": 8,
+     "encoder": "x264 ultrafast",
+     "seconds": 46.399
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "x264 ultrafast",
+     "seconds": 41.833
+    },
+    {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "nvenc",
+     "seconds": 41.811
+    }
+   ]
+  }
+ }
+}

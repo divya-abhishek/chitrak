@@ -1,0 +1,21 @@
+{
+ "tool": "vork 0.9.6",
+ "about": "Times vork from install to its first 1080p picture (target G2).\n\nCold: `vork setup`, which its documentation asks for, then the first render of\nits own starter scene, on a machine that never ran vork. A cold run cannot be\nrepeated honestly, because the graphics driver keeps its own cache, so there is\none. Warm: five later renders.\n",
+ "machine": "A",
+ "date": "2026-12-27",
+ "os": "Windows-10-10.0.26300-SP0",
+ "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+ "gpu": "NVIDIA GeForce RTX 2060",
+ "driver": "610.47",
+ "power_plan": "Legion Performance - Cooler",
+ "plugged_in": true,
+ "arguments": [
+  "--set",
+  "resolution=1920x1080"
+ ],
+ "setup": null,
+ "setup_note": "warning: OpenVDB converter ownership manifest unchanged: The process cannot access the file because another process has locked a portion of the file. (os error 33)\n[0s] Setup: opening GPU and checking tools\nNVIDIA pipeline cache: no matching build, GPU and driver; compiling locally.\nError: device or encoder failure: Shader warmup failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
+ "first_render": null,
+ "first_render_note": "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
+ "warm": null
+}

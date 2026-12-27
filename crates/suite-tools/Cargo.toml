@@ -1,0 +1,11 @@
+[package]
+name = "suite-tools"
+description = "Compares pictures for the benchmarks. Never shipped."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+nv-flip = "0.2.0"
+png = "0.18.1"

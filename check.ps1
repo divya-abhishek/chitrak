@@ -13,5 +13,8 @@ foreach ($name in $steps.Keys) {
     & cargo $steps[$name].Split(' ')
     if ($LASTEXITCODE -ne 0) { $failed += $name }
 }
+Write-Host '== approved test scenes'
+& python suites/lock.py
+if ($LASTEXITCODE -ne 0) { $failed += 'approved test scenes' }
 if ($failed) { Write-Host "FAILED: $($failed -join ', ')"; exit 1 }
 Write-Host 'All checks passed on this PC.'
