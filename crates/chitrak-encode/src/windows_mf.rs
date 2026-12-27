@@ -125,11 +125,16 @@ impl Encoder {
                 CoCreateInstance(&H264_ENCODER, None, CLSCTX_INPROC_SERVER)?;
             let output = media_type(spec)?;
             output.SetGUID(&MF_MT_SUBTYPE, &MFVideoFormat_H264)?;
-            output.SetUINT32(&MF_MT_AVG_BITRATE, spec.bitrate)?;
+            // Windows wants a number here, but ignores it when the quality is fixed.
+            output.SetUINT32(&MF_MT_AVG_BITRATE, 20_000_000)?;
             output.SetUINT32(&MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_High.0 as u32)?;
             // Without this the encoder stores frames out of display order.
             let settings: ICodecAPI = transform.cast()?;
             settings.SetValue(&CODECAPI_AVEncMPVDefaultBPictureCount, &VARIANT::from(0u32))?;
+            // A fixed amount of data would make busy pictures worse and worse.
+            let mode = eAVEncCommonRateControlMode_Quality.0 as u32;
+            settings.SetValue(&CODECAPI_AVEncCommonRateControlMode, &VARIANT::from(mode))?;
+            settings.SetValue(&CODECAPI_AVEncCommonQuality, &VARIANT::from(spec.quality))?;
             transform.SetOutputType(0, &output, 0)?;
             let input = media_type(spec)?;
             input.SetGUID(&MF_MT_SUBTYPE, &MFVideoFormat_NV12)?;

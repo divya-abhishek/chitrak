@@ -45,3 +45,13 @@ The owner approved `docs/language.md`. Later changes need the owner's approval. 
 - **vello_cpu's fast 8-bit mode is kept.** Its precise mode changed FLIP by 0.005 at most and took up to 3 times as long per frame.
 - SVG files that use text, pictures, patterns, masks, filters or animation are refused with a fix, instead of being drawn incompletely. Scripts are never run.
 - Every text needs a font with all its letters and its weight; nothing is replaced silently.
+
+## 2026-12-27: `chitrak render`
+
+- The output name decides the kind: `.mp4` is video, `.png` is one picture, a name without an ending is a folder of `frame-00000.png` pictures, which can be transparent.
+- Frames are drawn on all processor threads and written in order. Memory for frames in progress is limited to 2 GB.
+- A video or picture is written under a `.part` name and renamed when it is complete, so a failed render does not damage an earlier file. A file that the scene uses is never overwritten.
+- A folder that holds frames outside the range of the new render is refused, because the old frames would become part of the new film. Nothing is deleted.
+- **H.264 uses constant quality (70 of 100) instead of a fixed amount of data.** With 12 Mbit/s, the 500 moving words fell from 41 dB to 28 dB within 3 seconds. Quality 70 keeps them at 41 dB, about the same as x264 at CRF 18, with a file about twice as large (30 MB for 5 s). The other 11 clips are 0.1 to 6.4 MB.
+- `check` now also opens the fonts and pictures, so it finds missing letters and damaged files.
+- `--device`, `--quality` and `--seed` are not there yet, because nothing in 2D uses them. `.svg` and `.glb` files as input are also still to come.

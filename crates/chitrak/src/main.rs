@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use chitrak::{APP, check, doctor};
+use chitrak::{APP, check, doctor, render};
 use clap::{Parser, Subcommand};
 use std::{
     path::{Path, PathBuf},
@@ -22,6 +22,32 @@ enum Command {
         #[arg(long, default_value = "doctor-report")]
         out: PathBuf,
         /// Print the report as JSON
+        #[arg(long)]
+        json: bool,
+    },
+    /// Turn a scene into a video, a picture or a folder of pictures
+    Render {
+        file: PathBuf,
+        /// What to make: name.mp4 for video, name.png for one picture, or a
+        /// folder for numbered PNG pictures, which can be transparent
+        #[arg(short, long)]
+        out: PathBuf,
+        /// Only this frame. The first frame is 0
+        #[arg(long, conflicts_with = "frames")]
+        frame: Option<u32>,
+        /// Only these frames, as first-last
+        #[arg(long)]
+        frames: Option<String>,
+        /// Make it larger or smaller, such as 1280x720
+        #[arg(long)]
+        size: Option<String>,
+        /// Replace the value of a `let` line, as name=value
+        #[arg(long, value_parser = name_value)]
+        set: Vec<(String, String)>,
+        /// Another folder the scene may read files from
+        #[arg(long)]
+        allow_dir: Vec<PathBuf>,
+        /// Print the result as JSON
         #[arg(long)]
         json: bool,
     },
@@ -52,6 +78,28 @@ enum Command {
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Doctor { out, json } => doctor(&out, json),
+        Command::Render {
+            file,
+            out,
+            frame,
+            frames,
+            size,
+            set,
+            allow_dir,
+            json,
+        } => render(
+            &render::Job {
+                file: &file,
+                out: &out,
+                frame,
+                frames: frames.as_deref(),
+                size: size.as_deref(),
+                set: &set,
+                allow: &allow_dir,
+                show: !json,
+            },
+            json,
+        ),
         Command::Check {
             file,
             set,
@@ -72,31 +120,52 @@ fn name_value(s: &str) -> Result<(String, String), String> {
 }
 
 fn check(file: &Path, set: &[(String, String)], allow: &[PathBuf], json: bool) -> ExitCode {
-    let (code, errors) = match check::load(file, set, allow) {
-        Ok(_) => (0, vec![]),
-        Err(f) => (f.code, f.errors),
-    };
-    if json {
-        print_json(&serde_json::json!({ "ok": code == 0, "file": file, "errors": errors }));
-    } else if code == 0 {
-        println!("{}: no mistakes found", file.display());
+    match check::open(file, set, allow) {
+        Ok(_) if json => print_json(&serde_json::json!({ "ok": true, "file": file, "errors": [] })),
+        Ok(_) => println!("{}: no mistakes found", file.display()),
+        Err(f) => return failed(file, &f, json),
     }
-    if !json {
-        for e in &errors {
-            let line = if e.line > 0 {
-                format!("{}:", e.line)
-            } else {
-                String::new()
-            };
-            eprintln!(
-                "{}:{line} {}\n    fix: {}",
-                file.display(),
-                e.message,
-                e.fix
+    ExitCode::SUCCESS
+}
+
+fn render(job: &render::Job, json: bool) -> ExitCode {
+    match render::run(job) {
+        Ok(done) if json => print_json(&done),
+        Ok(done) => {
+            for note in &done.notes {
+                println!("note: {note}");
+            }
+            let s = if done.frames == 1 { "" } else { "s" };
+            println!(
+                "{}: {} frame{s}, {}x{}, made in {:.1} s",
+                done.output.display(),
+                done.frames,
+                done.size[0],
+                done.size[1],
+                done.seconds
             );
         }
+        Err(f) => return failed(job.file, &f, json),
     }
-    ExitCode::from(code)
+    ExitCode::SUCCESS
+}
+
+/// Prints what went wrong and how to fix it.
+fn failed(file: &Path, failure: &check::Failure, json: bool) -> ExitCode {
+    if json {
+        print_json(&serde_json::json!({ "ok": false, "file": file, "errors": failure.errors }));
+        return ExitCode::from(failure.code);
+    }
+    for e in &failure.errors {
+        // Line 0 means the mistake is not in the scene's text.
+        let place = if e.line > 0 {
+            format!("{}:{}:", file.display(), e.line)
+        } else {
+            "error:".to_string()
+        };
+        eprintln!("{place} {}\n    fix: {}", e.message, e.fix);
+    }
+    ExitCode::from(failure.code)
 }
 
 fn print_json(value: &impl serde::Serialize) {

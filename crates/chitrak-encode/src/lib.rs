@@ -8,6 +8,9 @@ pub mod mp4;
 #[cfg(windows)]
 mod windows_mf;
 
+/// The quality of finished videos.
+pub const QUALITY: u32 = 70;
+
 /// Size and exact frame rate of a video.
 #[derive(Clone, Copy, Debug)]
 pub struct VideoSpec {
@@ -15,7 +18,9 @@ pub struct VideoSpec {
     pub height: u32,
     pub fps_num: u32,
     pub fps_den: u32,
-    pub bitrate: u32,
+    /// From 1 to 100. The file grows with the detail in the pictures, and the
+    /// quality stays the same.
+    pub quality: u32,
 }
 
 /// Writes `frames` RGBA pictures, produced one at a time by `picture`, to an MP4.
@@ -24,6 +29,17 @@ pub fn encode_h264(
     spec: VideoSpec,
     frames: u32,
     picture: &mut dyn FnMut(u32) -> Vec<u8>,
+) -> Result<(), String> {
+    let width = spec.width.max(1) as usize;
+    encode_nv12(path, spec, frames, &mut |n| Ok(to_nv12(&picture(n), width)))
+}
+
+/// Like `encode_h264`, for pictures that `to_nv12` has already converted.
+pub fn encode_nv12(
+    path: &Path,
+    spec: VideoSpec,
+    frames: u32,
+    picture: &mut dyn FnMut(u32) -> Result<Vec<u8>, String>,
 ) -> Result<(), String> {
     let VideoSpec {
         width,
@@ -41,14 +57,14 @@ pub fn encode_h264(
         return Err("the frame rate must be above zero".into());
     }
     let mut nv12 = |n| {
-        let rgba = picture(n);
-        let want = width as usize * height as usize * 4;
-        if rgba.len() == want {
-            Ok(to_nv12(&rgba, width as usize))
+        let data = picture(n)?;
+        let want = width as usize * height as usize * 3 / 2;
+        if data.len() == want {
+            Ok(data)
         } else {
             Err(format!(
                 "frame {n} has {} bytes, expected {want}",
-                rgba.len()
+                data.len()
             ))
         }
     };
@@ -62,8 +78,8 @@ pub fn encode_h264(
 }
 
 /// Full-range RGBA to limited-range BT.709 NV12: brightness for every pixel,
-/// then colour averaged over each 2x2 block.
-fn to_nv12(rgba: &[u8], width: usize) -> Vec<u8> {
+/// then colour averaged over each 2x2 block. Width and height must be even.
+pub fn to_nv12(rgba: &[u8], width: usize) -> Vec<u8> {
     let height = rgba.len() / 4 / width;
     let luma =
         |p: &[u8]| 0.2126 * f32::from(p[0]) + 0.7152 * f32::from(p[1]) + 0.0722 * f32::from(p[2]);

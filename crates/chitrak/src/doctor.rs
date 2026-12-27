@@ -4,7 +4,7 @@
 //! can crash the program that uses it. The parent never touches a GPU.
 
 use crate::{APP, gpu};
-use chitrak_encode::{VideoSpec, encode_h264};
+use chitrak_encode::{QUALITY, VideoSpec, encode_h264};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{fs, path::Path, process::Command, time::Instant};
 
@@ -241,7 +241,7 @@ fn test_clip(path: &Path) -> Result<(), String> {
         height: 360,
         fps_num: 30,
         fps_den: 1,
-        bitrate: 6_000_000,
+        quality: QUALITY,
     };
     encode_h264(path, spec, 60, &mut |n| {
         let bar = n * spec.width / 60;

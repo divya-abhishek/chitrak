@@ -1,0 +1,491 @@
+//! Turns a scene file into a picture, a folder of numbered pictures, or a video.
+use std::collections::BTreeMap;
+use std::io::IsTerminal;
+use std::ops::Range;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use std::time::Instant;
+
+use chitrak_draw::{Artist, Canvas};
+use chitrak_encode::{QUALITY, VideoSpec, encode_nv12, to_nv12};
+use chitrak_scene::{Color, Error};
+
+use crate::check::{self, Failure, SCENE_ERROR};
+
+/// Exit codes from the brief. 1 is for a disk that cannot be written to.
+const DISK_ERROR: u8 = 1;
+const ENCODER_ERROR: u8 = 6;
+const MAX_SIDE: u32 = chitrak_scene::MAX_SIDE as u32;
+/// Memory that frames in progress may use together.
+const MEMORY: u64 = 2 << 30;
+
+pub struct Job<'a> {
+    pub file: &'a Path,
+    pub out: &'a Path,
+    pub frame: Option<u32>,
+    pub frames: Option<&'a str>,
+    pub size: Option<&'a str>,
+    pub set: &'a [(String, String)],
+    pub allow: &'a [PathBuf],
+    /// Show the progress while working.
+    pub show: bool,
+}
+
+#[derive(serde::Serialize)]
+pub struct Done {
+    pub ok: bool,
+    pub output: PathBuf,
+    pub frames: u32,
+    pub size: [u32; 2],
+    pub seconds: f64,
+    pub notes: Vec<String>,
+}
+
+fn fail(code: u8, message: impl Into<String>, fix: impl Into<String>) -> Failure {
+    Failure {
+        code,
+        errors: vec![Error::new(0, message, fix)],
+    }
+}
+
+#[derive(PartialEq)]
+enum Kind {
+    Picture,
+    Folder,
+    Video,
+}
+
+pub fn run(job: &Job) -> Result<Done, Failure> {
+    let start = Instant::now();
+    let shown = job.out.display();
+    let kind = match job
+        .out
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .as_deref()
+    {
+        Some("png") => Kind::Picture,
+        Some("mp4") => Kind::Video,
+        None => Kind::Folder,
+        Some(other) => {
+            return Err(fail(
+                SCENE_ERROR,
+                format!("{shown}: .{other} files cannot be made"),
+                "End the name with .mp4 for video or .png for one picture, or give a folder name for numbered pictures",
+            ));
+        }
+    };
+    let parent = job
+        .out
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    if !parent.is_dir() {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("the folder {} does not exist", parent.display()),
+            "Create it first, or check its spelling",
+        ));
+    }
+    if kind != Kind::Folder && job.out.is_dir() {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("{shown} is a folder"),
+            "Choose another name for the file",
+        ));
+    }
+
+    let (artist, used) = check::open(job.file, job.set, job.allow)?;
+    if let Ok(full) = job.out.canonicalize()
+        && used.contains(&full)
+    {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("{shown} is used by the scene and would be overwritten"),
+            "Choose another output name",
+        ));
+    }
+    let frames = range(job, &kind, artist.frames())?;
+    let size = size(job.size, artist.scene().size)?;
+    let mut notes = vec![];
+    match kind {
+        Kind::Picture => {
+            let data = png(
+                &artist,
+                size,
+                artist.draw(frames.start, &mut artist.canvas_at(size)),
+            )?;
+            save(job.out, |part| {
+                std::fs::write(part, &data).map_err(|e| disk(job.out, e))
+            })?;
+        }
+        Kind::Folder => folder(job, &artist, size, frames.clone())?,
+        Kind::Video => {
+            if size.iter().any(|s| s % 2 != 0) {
+                return Err(fail(
+                    SCENE_ERROR,
+                    format!(
+                        "MP4 video needs an even width and height, not {}x{}",
+                        size[0], size[1]
+                    ),
+                    "Change the size in the scene, or choose one with --size",
+                ));
+            }
+            if see_through(&artist) {
+                notes.push("MP4 cannot be transparent, so the scene is on black. Give a folder name instead of a file for transparent PNG pictures.".to_string());
+            }
+            save(job.out, |part| {
+                video(job, part, &artist, size, frames.clone())
+            })?;
+        }
+    }
+    Ok(Done {
+        ok: true,
+        output: job.out.to_path_buf(),
+        frames: frames.len() as u32,
+        size,
+        seconds: start.elapsed().as_secs_f64(),
+        notes,
+    })
+}
+
+fn range(job: &Job, kind: &Kind, count: u32) -> Result<Range<u32>, Failure> {
+    let last = count - 1;
+    let outside = |n| {
+        fail(
+            SCENE_ERROR,
+            format!("frame {n} is not in this scene"),
+            format!("Use a frame from 0 to {last}"),
+        )
+    };
+    if let Some(n) = job.frame {
+        return if n < count {
+            Ok(n..n + 1)
+        } else {
+            Err(outside(n))
+        };
+    }
+    let Some(text) = job.frames else {
+        return Ok(if *kind == Kind::Picture {
+            0..1
+        } else {
+            0..count
+        });
+    };
+    if *kind == Kind::Picture {
+        return Err(fail(
+            SCENE_ERROR,
+            "one .png file cannot hold several frames",
+            "Give a folder name instead, or use --frame for one frame",
+        ));
+    }
+    let ends = text
+        .split_once('-')
+        .and_then(|(a, b)| Some((a.trim().parse::<u32>().ok()?, b.trim().parse::<u32>().ok()?)));
+    match ends {
+        Some((a, b)) if a <= b && b < count => Ok(a..b + 1),
+        Some((a, b)) if a <= b => Err(outside(b)),
+        _ => Err(fail(
+            SCENE_ERROR,
+            format!("--frames {text} cannot be read"),
+            format!("Write the first and last frame, such as --frames 0-{last}"),
+        )),
+    }
+}
+
+fn size(asked: Option<&str>, [w, h]: [u32; 2]) -> Result<[u32; 2], Failure> {
+    let Some(text) = asked else { return Ok([w, h]) };
+    let Some([a, b]) = text
+        .split_once('x')
+        .and_then(|(a, b)| Some([a.trim().parse::<u32>().ok()?, b.trim().parse::<u32>().ok()?]))
+    else {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("--size {text} cannot be read"),
+            format!("Write it like this: --size {w}x{h}"),
+        ));
+    };
+    if a == 0 || b == 0 || a > MAX_SIDE || b > MAX_SIDE {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("the size {a}x{b} is not possible"),
+            format!("Use sides from 1 to {MAX_SIDE} pixels"),
+        ));
+    }
+    let same = (f64::from(a) * f64::from(h) / f64::from(w)).round();
+    // Even sides for video may need one pixel more or less.
+    if (f64::from(b) - same).abs() > 1.0 {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("{a}x{b} has another shape than the scene, which is {w}x{h}"),
+            format!("Use --size {a}x{same}, or change the size in the scene"),
+        ));
+    }
+    Ok([a, b])
+}
+
+fn see_through(artist: &Artist) -> bool {
+    let Color([.., opacity]) = artist.scene().background;
+    opacity < 255
+}
+
+fn disk(path: &Path, e: impl std::fmt::Display) -> Failure {
+    fail(
+        DISK_ERROR,
+        format!("cannot write {}: {e}", path.display()),
+        "Check that the disk has space, that you may write there, and that no other program has the file open",
+    )
+}
+
+/// Writes under another name first, so that a failed render never damages an earlier file.
+fn save(out: &Path, write: impl FnOnce(&Path) -> Result<(), Failure>) -> Result<(), Failure> {
+    let mut part = out.as_os_str().to_owned();
+    part.push(".part");
+    let part = PathBuf::from(part);
+    let done = write(&part).and_then(|()| std::fs::rename(&part, out).map_err(|e| disk(out, e)));
+    if done.is_err() {
+        // Nothing to remove is fine: writing may have failed before the file existed.
+        let _ = std::fs::remove_file(&part);
+    }
+    done
+}
+
+fn png(artist: &Artist, [w, h]: [u32; 2], rgba: Vec<u8>) -> Result<Vec<u8>, Failure> {
+    let mut out = vec![];
+    let clear = see_through(artist);
+    let mut write = || -> Result<(), png::EncodingError> {
+        let mut e = png::Encoder::new(&mut out, w, h);
+        e.set_color(if clear {
+            png::ColorType::Rgba
+        } else {
+            png::ColorType::Rgb
+        });
+        e.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
+        e.set_compression(png::Compression::Fast);
+        let mut e = e.write_header()?;
+        if clear {
+            e.write_image_data(&rgba)?;
+        } else {
+            let rgb: Vec<u8> = rgba
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .flat_map(|[r, g, b, _]| [*r, *g, *b])
+                .collect();
+            e.write_image_data(&rgb)?;
+        }
+        e.finish()
+    };
+    write().map_err(|e| {
+        fail(
+            DISK_ERROR,
+            format!("the PNG could not be made: {e}"),
+            "Try a smaller --size",
+        )
+    })?;
+    Ok(out)
+}
+
+fn folder(job: &Job, artist: &Artist, size: [u32; 2], frames: Range<u32>) -> Result<(), Failure> {
+    let name = |n: u32| format!("frame-{n:05}.png");
+    if job.out.exists() {
+        let old = std::fs::read_dir(job.out).map_err(|e| disk(job.out, e))?;
+        let mut old: Vec<String> = old
+            .flatten()
+            .map(|f| f.file_name().to_string_lossy().into_owned())
+            .collect();
+        old.sort();
+        // Frames of an earlier, longer render would become part of this film.
+        let number = |f: &String| {
+            f.strip_prefix("frame-")?
+                .strip_suffix(".png")?
+                .parse::<u32>()
+                .ok()
+        };
+        if let Some(extra) = old
+            .iter()
+            .find(|f| number(f).is_some_and(|n| !frames.contains(&n)))
+        {
+            return Err(fail(
+                SCENE_ERROR,
+                format!(
+                    "{} already holds {extra}, which is not part of this render",
+                    job.out.display()
+                ),
+                "Choose a new folder, or delete the old pictures",
+            ));
+        }
+    } else {
+        std::fs::create_dir(job.out).map_err(|e| disk(job.out, e))?;
+    }
+    let make = |n, rgba| {
+        let path = job.out.join(name(n));
+        let data = png(artist, size, rgba)?;
+        std::fs::write(&path, data).map_err(|e| disk(&path, e))
+    };
+    in_order(job, artist, size, frames.clone(), make, |next| {
+        frames.clone().try_for_each(|_| next()?)
+    })
+}
+
+fn video(
+    job: &Job,
+    path: &Path,
+    artist: &Artist,
+    size: [u32; 2],
+    frames: Range<u32>,
+) -> Result<(), Failure> {
+    let [width, height] = size;
+    let [fps_num, fps_den] = artist.scene().fps;
+    let spec = VideoSpec {
+        width,
+        height,
+        fps_num,
+        fps_den,
+        quality: QUALITY,
+    };
+    let clear = see_through(artist);
+    let make = |_, mut rgba: Vec<u8>| {
+        if clear {
+            for p in rgba.as_chunks_mut::<4>().0 {
+                let a = u32::from(p[3]);
+                *p = [0, 1, 2, 3].map(|i| ((u32::from(p[i]) * a + 127) / 255) as u8);
+            }
+        }
+        to_nv12(&rgba, width as usize)
+    };
+    in_order(job, artist, size, frames.clone(), make, |next| {
+        encode_nv12(path, spec, frames.len() as u32, &mut |_| {
+            next().map_err(|f| f.errors[0].message.clone())
+        })
+        .map_err(|e| {
+            fail(
+                ENCODER_ERROR,
+                e,
+                "Try another --size, or make PNG pictures by giving a folder name",
+            )
+        })
+    })
+}
+
+struct Queue<T> {
+    state: Mutex<State<T>>,
+    changed: Condvar,
+}
+
+struct State<T> {
+    ready: BTreeMap<u32, T>,
+    /// The frame that is needed next.
+    next: u32,
+    stop: bool,
+}
+
+impl<T> Queue<T> {
+    fn lock(&self) -> MutexGuard<'_, State<T>> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// Stops the other threads when one ends early, so that none waits for ever.
+struct StopAtEnd<'a, T>(&'a Queue<T>, bool);
+
+impl<T> Drop for StopAtEnd<'_, T> {
+    fn drop(&mut self) {
+        if self.1 || std::thread::panicking() {
+            self.0.lock().stop = true;
+            self.0.changed.notify_all();
+        }
+    }
+}
+
+/// Draws frames on all processor threads and hands them to `consume` in order.
+fn in_order<T: Send>(
+    job: &Job,
+    artist: &Artist,
+    size: [u32; 2],
+    frames: Range<u32>,
+    make: impl Fn(u32, Vec<u8>) -> T + Sync,
+    consume: impl FnOnce(&mut dyn FnMut() -> Result<T, Failure>) -> Result<(), Failure>,
+) -> Result<(), Failure> {
+    // A thread holds its drawing, the finished pixels, and up to two frames that wait.
+    let each = u64::from(size[0]) * u64::from(size[1]) * 4 * 4;
+    let cores = std::thread::available_parallelism().map_or(1, |n| n.get() as u64);
+    let threads = cores.min(MEMORY / each).min(frames.len() as u64).max(1) as u32;
+    let queue = Queue {
+        state: Mutex::new(State {
+            ready: BTreeMap::new(),
+            next: frames.start,
+            stop: false,
+        }),
+        changed: Condvar::new(),
+    };
+    let claim = AtomicU32::new(frames.start);
+    let worker = || {
+        let _guard = StopAtEnd(&queue, false);
+        let mut canvas: Option<Canvas> = None;
+        loop {
+            let n = claim.fetch_add(1, Ordering::Relaxed);
+            if n >= frames.end {
+                return;
+            }
+            let mut state = queue.lock();
+            while !state.stop && n >= state.next + threads * 2 {
+                state = queue
+                    .changed
+                    .wait(state)
+                    .unwrap_or_else(PoisonError::into_inner);
+            }
+            if state.stop {
+                return;
+            }
+            drop(state);
+            let done = make(
+                n,
+                artist.draw(n, canvas.get_or_insert_with(|| artist.canvas_at(size))),
+            );
+            queue.lock().ready.insert(n, done);
+            queue.changed.notify_all();
+        }
+    };
+    let show = job.show && std::io::stderr().is_terminal();
+    let result = std::thread::scope(|s| {
+        let _guard = StopAtEnd(&queue, true);
+        for _ in 0..threads {
+            s.spawn(worker);
+        }
+        let mut told = Instant::now();
+        let mut next = || {
+            let mut state = queue.lock();
+            loop {
+                let n = state.next;
+                if let Some(frame) = state.ready.remove(&n) {
+                    state.next += 1;
+                    drop(state);
+                    queue.changed.notify_all();
+                    if show && told.elapsed().as_millis() > 250 {
+                        told = Instant::now();
+                        eprint!("\r{} of {} frames ", n + 1 - frames.start, frames.len());
+                    }
+                    return Ok(frame);
+                }
+                if state.stop {
+                    return Err(fail(
+                        DISK_ERROR,
+                        "drawing stopped unexpectedly",
+                        "Please report this scene as a bug",
+                    ));
+                }
+                state = queue
+                    .changed
+                    .wait(state)
+                    .unwrap_or_else(PoisonError::into_inner);
+            }
+        };
+        consume(&mut next)
+    });
+    if show {
+        eprint!("\r{:30}\r", "");
+    }
+    result
+}

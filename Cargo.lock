@@ -183,6 +183,7 @@ name = "chitrak"
 version = "0.0.0"
 dependencies = [
  "bytemuck",
+ "chitrak-draw",
  "chitrak-encode",
  "chitrak-experimental",
  "chitrak-scene",

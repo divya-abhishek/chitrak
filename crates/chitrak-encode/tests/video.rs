@@ -25,7 +25,7 @@ fn check(fps_num: u32, fps_den: u32, frames: u32) {
         height: 360,
         fps_num,
         fps_den,
-        bitrate: 6_000_000,
+        quality: chitrak_encode::QUALITY,
     };
     // Left half flat brand colour, right half a moving white bar on dark blue.
     encode_h264(&path, spec, frames, &mut |n| {
@@ -124,4 +124,65 @@ fn two_seconds_at_23_976() {
 #[test]
 fn two_seconds_at_59_94() {
     check(60000, 1001, 120);
+}
+
+/// Busy pictures must not get worse as the video goes on.
+#[test]
+fn a_busy_video_keeps_its_quality_to_the_end() {
+    const W: usize = 640;
+    const H: usize = 360;
+    // Rows of 4x4 blocks in pseudo-random grey, each row moving at its own speed.
+    let grey = |n: usize, x: usize, y: usize| {
+        let y = y / 4;
+        let x = (x + W * 9 - n * (1 + y * 7 % 5)) / 4;
+        let h = (x as u32).wrapping_mul(0x9E37_79B1) ^ (y as u32).wrapping_mul(0x85EB_CA77);
+        (h.wrapping_mul(0xC2B2_AE3D) >> 24) as u8
+    };
+    let path = std::env::temp_dir().join(format!("busy-{}.mp4", std::process::id()));
+    let spec = VideoSpec {
+        width: W as u32,
+        height: H as u32,
+        fps_num: 30,
+        fps_den: 1,
+        quality: chitrak_encode::QUALITY,
+    };
+    encode_h264(&path, spec, 90, &mut |n| {
+        (0..W * H)
+            .flat_map(|i| {
+                let g = grey(n as usize, i % W, i / W);
+                [g, g, g, 255]
+            })
+            .collect()
+    })
+    .unwrap();
+    let raw = run(
+        "ffmpeg",
+        &[
+            "-v",
+            "error",
+            "-i",
+            path.to_str().unwrap(),
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "yuv420p",
+            "-",
+        ],
+    );
+    let frames: Vec<_> = raw.as_chunks::<{ W * H * 3 / 2 }>().0.iter().collect();
+    assert_eq!(frames.len(), 90);
+    let quality = |n: usize| {
+        let sum: f64 = (0..W * H)
+            .map(|i| {
+                (f64::from(frames[n][i])
+                    - (16.0 + f64::from(grey(n, i % W, i / W)) * 219.0 / 255.0))
+                    .powi(2)
+            })
+            .sum();
+        10.0 * (255.0 * 255.0 / (sum / (W * H) as f64)).log10()
+    };
+    let worst = (0..90).map(quality).fold(f64::MAX, f64::min);
+    println!("worst frame {worst:.1} dB");
+    std::fs::remove_file(&path).unwrap();
+    assert!(worst >= 38.0, "the worst frame is {worst:.1} dB");
 }

@@ -1,11 +1,14 @@
 //! Loads a scene and checks everything that can be known without drawing it.
+use std::cell::RefCell;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
+use chitrak_draw::Artist;
 use chitrak_scene::{Error, Kind, Object, Prop, Scene, Value};
 use vello_cpu::kurbo::BezPath;
 
 const MAX_FILE: u64 = 32 << 20;
+const MAX_ASSET: u64 = 1 << 30;
 
 /// Exit codes from the brief.
 pub const SCENE_ERROR: u8 = 2;
@@ -137,6 +140,30 @@ pub fn load(
     } else {
         Err(Failure { code, errors })
     }
+}
+
+/// Loads a scene with its fonts and pictures, ready to draw, and names every file it uses.
+pub fn open(
+    file: &Path,
+    set: &[(String, String)],
+    allow: &[PathBuf],
+) -> Result<(Artist, Vec<PathBuf>), Failure> {
+    let (scene, folders) = load(file, set, allow)?;
+    let used = RefCell::new(vec![file.canonicalize().unwrap_or_default()]);
+    let read = |name: &str| {
+        let path = folders.find(name).map_err(|(_, message, _)| message)?;
+        let size = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
+        if size > MAX_ASSET {
+            return Err("it is larger than 1 GB".into());
+        }
+        used.borrow_mut().push(path.clone());
+        std::fs::read(path).map_err(|e| e.to_string())
+    };
+    let artist = Artist::new(scene, &read).map_err(|errors| Failure {
+        code: SCENE_ERROR,
+        errors,
+    })?;
+    Ok((artist, used.into_inner()))
 }
 
 fn objects(list: &[Object], folders: &Folders, report: &mut impl FnMut(usize, u8, String, String)) {

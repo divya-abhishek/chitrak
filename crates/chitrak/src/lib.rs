@@ -7,3 +7,4 @@ pub const APP: &str = "chitrak";
 pub mod check;
 pub mod doctor;
 pub mod gpu;
+pub mod render;

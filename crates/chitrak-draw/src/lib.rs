@@ -90,8 +90,12 @@ impl Artist {
     }
 
     pub fn canvas(&self) -> Canvas {
-        // The reader allows at most 16,384 pixels per side.
-        let [w, h] = self.scene.size.map(|s| s as u16);
+        self.canvas_at(self.scene.size)
+    }
+
+    /// A canvas that shows the whole scene larger or smaller. Sides may be up to `MAX_SIDE`.
+    pub fn canvas_at(&self, size: [u32; 2]) -> Canvas {
+        let [w, h] = size.map(|s| f64::from(s).min(chitrak_scene::MAX_SIDE) as u16);
         Canvas {
             context: RenderContext::new(w, h),
             resources: Resources::new(),
@@ -101,17 +105,21 @@ impl Artist {
 
     /// The frame as red, green, blue and opacity, 8 bits each, not premultiplied.
     pub fn draw(&self, frame: u32, canvas: &mut Canvas) -> Vec<u8> {
-        let [w, h] = self.scene.size;
+        let [w, h] = [canvas.context.width(), canvas.context.height()];
+        let scale = Affine::scale_non_uniform(
+            f64::from(w) / f64::from(self.scene.size[0]),
+            f64::from(h) / f64::from(self.scene.size[1]),
+        );
         let c = &mut canvas.context;
         c.reset();
         c.set_paint(Brush::Solid(solid(self.scene.background)));
         c.fill_rect(&Rect::new(0.0, 0.0, w.into(), h.into()));
         let time = Moment::of_frame(frame, self.scene.fps);
         for o in &self.scene.objects {
-            self.object(canvas, o, time, Affine::IDENTITY);
+            self.object(canvas, o, time, scale);
         }
         canvas.context.flush();
-        let mut pixels = Pixmap::new(w as u16, h as u16);
+        let mut pixels = Pixmap::new(w, h);
         canvas.context.render(&mut pixels, &mut canvas.resources);
         pixels.take_rgba8(ImageAlphaType::Alpha)
     }

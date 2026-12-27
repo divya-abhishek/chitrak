@@ -17,7 +17,12 @@ fn project(name: &str, body: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     std::fs::create_dir_all(dir.join("project")).unwrap();
     for f in ["project/a.png", "secret.png"] {
-        std::fs::write(dir.join(f), "x").unwrap();
+        let mut png = png::Encoder::new(std::fs::File::create(dir.join(f)).unwrap(), 1, 1);
+        png.set_color(png::ColorType::Rgb);
+        png.write_header()
+            .unwrap()
+            .write_image_data(&[9; 3])
+            .unwrap();
     }
     let scene = dir.join("project/shot.scene");
     std::fs::write(&scene, format!("size 100x100 fps 30 length 1s\n{body}\n")).unwrap();

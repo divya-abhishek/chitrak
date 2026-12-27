@@ -242,7 +242,7 @@ mod tests {
             height: 2,
             fps_num: 30,
             fps_den: 1,
-            bitrate: 1,
+            quality: 1,
         };
         let mut w = Mp4Writer::new(io::Cursor::new(Vec::new()), spec).unwrap();
         w.add_frame(&[0, 0, 1, 0x41, 9]).unwrap();

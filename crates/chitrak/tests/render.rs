@@ -1,0 +1,351 @@
+//! `chitrak render`: pictures and video on disk. Reads video back with ffmpeg and ffprobe (tests only).
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+const SUITES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../suites");
+
+fn chitrak(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_chitrak"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+/// A new, empty folder with shot.scene in it.
+fn project(name: &str, scene: &str) -> PathBuf {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("render")
+        .join(name);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("shot.scene"), scene).unwrap();
+    dir
+}
+
+/// Renders shot.scene to `out`; gives the exit code and everything that was printed.
+fn render(dir: &Path, out: &str, more: &[&str]) -> (Option<i32>, String) {
+    let (scene, out) = (dir.join("shot.scene"), dir.join(out));
+    let mut args = vec![
+        "render",
+        scene.to_str().unwrap(),
+        "-o",
+        out.to_str().unwrap(),
+    ];
+    args.extend(more);
+    let o = chitrak(&args);
+    (o.status.code(), text(&o.stdout) + &text(&o.stderr))
+}
+
+fn ok(dir: &Path, out: &str, more: &[&str]) -> String {
+    let (code, said) = render(dir, out, more);
+    assert_eq!(code, Some(0), "{said}");
+    said
+}
+
+struct Picture {
+    size: [u32; 2],
+    color: png::ColorType,
+    data: Vec<u8>,
+}
+
+fn open(path: PathBuf) -> Picture {
+    let file = std::fs::File::open(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut reader = png::Decoder::new(std::io::BufReader::new(file))
+        .read_info()
+        .unwrap();
+    assert!(
+        reader.info().srgb.is_some(),
+        "the PNG does not say it is sRGB"
+    );
+    let mut data = vec![0; reader.output_buffer_size().unwrap()];
+    let info = reader.next_frame(&mut data).unwrap();
+    Picture {
+        size: [info.width, info.height],
+        color: info.color_type,
+        data,
+    }
+}
+
+fn names(dir: &Path) -> Vec<String> {
+    let mut names: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|f| f.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    names
+}
+
+fn run(tool: &str, args: &[&str]) -> Vec<u8> {
+    let o = Command::new(tool)
+        .args(args)
+        .output()
+        .unwrap_or_else(|e| panic!("{tool}: {e}"));
+    assert!(o.status.success(), "{tool}: {}", text(&o.stderr));
+    o.stdout
+}
+
+/// A square that is orange until 1 s and blue after it.
+const TWO: &str = "size 200x100 fps 10 length 2s\nbackground #101418\nbox size 100x100 fill #FF5A00 end 1s\nbox size 100x100 fill #1F5BB5 start 1s\n";
+
+#[test]
+fn one_frame_becomes_a_png() {
+    let dir = project("still", TWO);
+    ok(&dir, "a.png", &["--frame", "9"]);
+    ok(&dir, "b.png", &["--frame", "10"]);
+    ok(&dir, "first.png", &[]);
+    let [a, b, first] = ["a.png", "b.png", "first.png"].map(|f| open(dir.join(f)));
+    assert_eq!((a.size, a.color), ([200, 100], png::ColorType::Rgb));
+    assert_eq!(
+        (&a.data[..3], &b.data[..3], &a.data[599 - 2..600]),
+        (
+            &[0xFF, 0x5A, 0][..],
+            &[0x1F, 0x5B, 0xB5][..],
+            &[16, 20, 24][..]
+        )
+    );
+    assert!(
+        first.data == a.data,
+        "without --frame it is the first frame"
+    );
+}
+
+#[test]
+fn a_folder_gets_numbered_pictures_with_transparency() {
+    let dir = project(
+        "sequence",
+        "size 40x20 fps 10 length 1s\nbackground transparent\nbox size 20x20 fill #FF5A0080\n",
+    );
+    ok(&dir, "all", &[]);
+    assert_eq!(
+        names(&dir.join("all")),
+        (0..10)
+            .map(|n| format!("frame-{n:05}.png"))
+            .collect::<Vec<_>>()
+    );
+    let p = open(dir.join("all/frame-00009.png"));
+    assert_eq!(
+        (p.color, &p.data[..4], &p.data[39 * 4..][..4]),
+        (
+            png::ColorType::Rgba,
+            &[0xFF, 0x5A, 0, 0x80][..],
+            &[0; 4][..]
+        )
+    );
+    ok(&dir, "part", &["--frames", "3-5"]);
+    assert_eq!(
+        names(&dir.join("part")),
+        ["frame-00003.png", "frame-00004.png", "frame-00005.png"]
+    );
+    // Old frames past the end would silently become part of the new film.
+    let (code, said) = render(&dir, "all", &["--frames", "0-4"]);
+    assert!(
+        code == Some(2) && said.contains("frame-00005.png"),
+        "{said}"
+    );
+    ok(&dir, "all", &[]);
+}
+
+#[test]
+fn an_mp4_has_every_frame_the_exact_rate_and_the_right_colours() {
+    let scene = TWO
+        .replace("fps 10", "fps 30000/1001")
+        .replace("200x100", "640x360")
+        .replace("100x100", "320x360");
+    let dir = project("video", &scene);
+    let said = ok(&dir, "a.mp4", &[]);
+    assert!(!said.contains("transparent"), "{said}");
+    let file = dir.join("a.mp4").to_str().unwrap().to_string();
+    let probe = text(&run(
+        "ffprobe",
+        &[
+            "-v",
+            "error",
+            "-count_frames",
+            "-show_entries",
+            "stream=width,height,r_frame_rate,nb_read_frames,color_space,color_range",
+            "-of",
+            "csv=p=0",
+            &file,
+        ],
+    ));
+    // 2 s at 29.97: frame 59 starts at 1.969 s, frame 60 at 2.002 s.
+    assert_eq!(probe.trim(), "640,360,tv,bt709,30000/1001,60");
+    let raw = run(
+        "ffmpeg",
+        &[
+            "-v",
+            "error",
+            "-i",
+            &file,
+            "-vf",
+            "scale=in_color_matrix=bt709:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-",
+        ],
+    );
+    assert_eq!(raw.len(), 640 * 360 * 3 * 60);
+    // Frame 29 starts at 0.968 s, frame 30 at 1.001 s: the colour changes exactly there.
+    for (n, want) in [
+        (0, [0xFF, 0x5A, 0]),
+        (29, [0xFF, 0x5A, 0]),
+        (30, [0x1F, 0x5B, 0xB5]),
+        (59, [0x1F, 0x5B, 0xB5]),
+    ] {
+        let p = &raw[(n * 360 * 640 + 180 * 640 + 160) * 3..][..3];
+        assert!(
+            p.iter().zip(want).all(|(a, b)| a.abs_diff(b) <= 3),
+            "frame {n}: {p:?} instead of {want:?}"
+        );
+    }
+    assert_eq!(
+        names(&dir),
+        ["a.mp4", "shot.scene"],
+        "no other files are left behind"
+    );
+}
+
+#[test]
+fn a_transparent_scene_in_an_mp4_is_put_on_black_and_says_so() {
+    let dir = project(
+        "black",
+        "size 64x64 fps 10 length 0.5s\nbackground transparent\nbox size 32x64 fill #FFFFFF80\n",
+    );
+    let said = ok(&dir, "a.mp4", &[]);
+    assert!(
+        said.contains("transparent") && said.contains("PNG"),
+        "{said}"
+    );
+}
+
+#[test]
+fn size_scales_the_whole_picture() {
+    let dir = project(
+        "size",
+        "size 400x200 fps 10 length 1s\nbox size 50%x100 fill #FF5A00 at 100,50\nbox size 20x20 fill #FFFFFF blur 4 at 10,10\n",
+    );
+    ok(&dir, "half.png", &["--size", "200x100"]);
+    ok(&dir, "twice.png", &["--size", "800x400"]);
+    let (half, twice) = (open(dir.join("half.png")), open(dir.join("twice.png")));
+    let at =
+        |p: &Picture, x: usize, y: usize| p.data[(y * p.size[0] as usize + x) * 3..][..3].to_vec();
+    assert_eq!((half.size, twice.size), ([200, 100], [800, 400]));
+    assert_eq!(
+        [at(&half, 50, 25), at(&half, 149, 74)],
+        [[0xFF, 0x5A, 0]; 2]
+    );
+    assert_eq!([at(&half, 49, 25), at(&half, 150, 74)], [[0; 3]; 2]);
+    assert_eq!(
+        [
+            at(&twice, 200, 100),
+            at(&twice, 599, 299),
+            at(&twice, 199, 100)
+        ],
+        [vec![0xFF, 0x5A, 0], vec![0xFF, 0x5A, 0], vec![0; 3]]
+    );
+    assert!(
+        at(&half, 9, 9)[0].abs_diff(at(&twice, 38, 38)[0]) < 12,
+        "the blur scales too"
+    );
+    let (code, said) = render(&dir, "bad.png", &["--size", "200x200"]);
+    assert!(code == Some(2) && said.contains("200x100"), "{said}");
+}
+
+/// G7: 10 repeat renders are byte-identical.
+#[test]
+fn ten_renders_give_the_same_bytes() {
+    let scene = format!("{SUITES}/2d/scenes/09-shadows-blur.scene");
+    let dir = project("same", "");
+    let files: Vec<_> = (0..10)
+        .map(|n| {
+            let out = dir.join(format!("{n}.png"));
+            let o = chitrak(&[
+                "render",
+                &scene,
+                "--allow-dir",
+                SUITES,
+                "--frame",
+                "40",
+                "-o",
+                out.to_str().unwrap(),
+            ]);
+            assert!(o.status.success(), "{}", text(&o.stderr));
+            std::fs::read(out).unwrap()
+        })
+        .collect();
+    assert!(files[0].len() > 100_000 && files.iter().all(|f| *f == files[0]));
+    // Many threads give the same frame as one.
+    let o = chitrak(&[
+        "render",
+        &scene,
+        "--allow-dir",
+        SUITES,
+        "--frames",
+        "30-50",
+        "-o",
+        dir.join("all").to_str().unwrap(),
+    ]);
+    assert!(o.status.success(), "{}", text(&o.stderr));
+    assert!(std::fs::read(dir.join("all/frame-00040.png")).unwrap() == files[0]);
+}
+
+#[test]
+fn mistakes_stop_before_anything_is_written() {
+    let font = format!("size 101x100 fps 10 length 1s\nfont \"{}\"\n", "Inter.ttf");
+    let dir = project("mistakes", &font);
+    std::fs::copy(
+        format!("{SUITES}/assets/fonts/Inter.ttf"),
+        dir.join("Inter.ttf"),
+    )
+    .unwrap();
+    let mut photo = png::Encoder::new(std::fs::File::create(dir.join("photo.png")).unwrap(), 1, 1);
+    photo.set_color(png::ColorType::Rgb);
+    photo
+        .write_header()
+        .unwrap()
+        .write_image_data(&[9; 3])
+        .unwrap();
+    let original = std::fs::read(dir.join("photo.png")).unwrap();
+    for (body, out, more, code, words) in [
+        ("", "a.mp4", &[][..], 2, "even"),
+        ("", "a.gif", &[], 2, ".mp4"),
+        ("", "a.png", &["--frame", "10"], 2, "0 to 9"),
+        ("", "a.png", &["--frames", "2-4"], 2, "folder"),
+        ("", "all", &["--frames", "4-2"], 2, "4-2"),
+        ("", "none/a.png", &[], 2, "none"),
+        ("text \"ক\" size 20 fill #FFFFFF", "a.png", &[], 2, "ক"),
+        ("image \"gone.png\"", "a.png", &[], 3, "gone.png"),
+        ("image \"photo.png\"", "photo.png", &[], 2, "photo.png"),
+    ] {
+        std::fs::write(dir.join("shot.scene"), format!("{font}{body}\n")).unwrap();
+        let (got, said) = render(&dir, out, more);
+        assert!(
+            got == Some(code) && said.contains(words) && said.contains("fix:"),
+            "{body} {out} {more:?}: {got:?} {said}"
+        );
+    }
+    assert_eq!(names(&dir), ["Inter.ttf", "photo.png", "shot.scene"]);
+    assert!(std::fs::read(dir.join("photo.png")).unwrap() == original);
+}
+
+#[test]
+fn json_says_what_was_made() {
+    let dir = project("json", TWO);
+    let said = ok(&dir, "a.mp4", &["--json"]);
+    let json: serde_json::Value =
+        serde_json::from_str(&said).unwrap_or_else(|e| panic!("{e}: {said}"));
+    assert_eq!(
+        (&json["ok"], &json["frames"], &json["size"]),
+        (&true.into(), &20.into(), &serde_json::json!([200, 100]))
+    );
+    let (code, said) = render(&dir, "a.gif", &["--json"]);
+    let json: serde_json::Value =
+        serde_json::from_str(&said).unwrap_or_else(|e| panic!("{e}: {said}"));
+    assert_eq!((code, &json["ok"]), (Some(2), &false.into()));
+}
