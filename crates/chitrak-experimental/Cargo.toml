@@ -1,0 +1,10 @@
+[package]
+name = "chitrak-experimental"
+description = "The single unsafe call that switches on wgpu's experimental ray query"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+wgpu.workspace = true

@@ -1,0 +1,6 @@
+/target
+/out
+# Private planning files: never publish without the owner's approval
+/BUILD_PROMPT.md
+/STATUS.md
+/REPORT.md
