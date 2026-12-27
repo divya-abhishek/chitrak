@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <rect x="10" y="10" width="80" height="60" fill="#FF5A00"/>
+  <circle cx="150" cy="45" r="35" fill="#1FB5A8"/>
+  <ellipse cx="55" cy="140" rx="45" ry="25" fill="#D64570"/>
+  <polygon points="110,180 150,100 190,180" fill="#5B7DB1"/>
+  <line x1="100" y1="90" x2="190" y2="90" stroke="#101418" stroke-width="4"/>
+</svg>

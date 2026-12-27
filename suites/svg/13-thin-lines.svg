@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <path d="M10 10L190 20" stroke="#101418" stroke-width="0.1"/>
+  <path d="M10 28L190 38" stroke="#101418" stroke-width="0.3"/>
+  <path d="M10 46L190 56" stroke="#101418" stroke-width="0.5"/>
+  <path d="M10 64L190 74" stroke="#101418" stroke-width="0.7"/>
+  <path d="M10 82L190 92" stroke="#101418" stroke-width="0.9"/>
+  <path d="M10 100L190 110" stroke="#101418" stroke-width="1.1"/>
+  <path d="M10 118L190 128" stroke="#101418" stroke-width="1.3"/>
+  <path d="M10 136L190 146" stroke="#101418" stroke-width="1.5"/>
+  <path d="M10 154L190 164" stroke="#101418" stroke-width="1.7"/>
+  <path d="M10 172L190 182" stroke="#101418" stroke-width="1.9"/>
+</svg>

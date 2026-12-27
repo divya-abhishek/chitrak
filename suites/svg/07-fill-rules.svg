@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <path d="M100 15L151 172L17 75H183L49 172Z" fill="#FF5A00" fill-rule="evenodd" transform="scale(.5)"/>
+  <path d="M100 15L151 172L17 75H183L49 172Z" fill="#1FB5A8" transform="translate(100 100)scale(.5)"/>
+</svg>

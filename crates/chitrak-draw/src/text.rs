@@ -147,3 +147,103 @@ impl Laid {
             .any(|r| r.synthesis().embolden())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::eval::Moment;
+    use chitrak_scene::Scene;
+
+    const SUITES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../suites");
+
+    /// Glyph numbers and places from `suites/text/reference.json`, made by HarfBuzz.
+    #[test]
+    fn letters_are_where_harfbuzz_puts_them() {
+        let file = std::fs::read_to_string(format!("{SUITES}/text/reference.json")).unwrap();
+        let file: serde_json::Value = serde_json::from_str(&file).unwrap();
+        let samples = file["samples"].as_array().unwrap();
+        let (mut worst, mut wrong) = (0.0f64, vec![]);
+        for s in samples {
+            let (text, name) = (s["text"].as_str().unwrap(), s["font"].as_str().unwrap());
+            if !name.contains('/') && !cfg!(windows) {
+                println!("{} not tested: {name} comes with Windows", s["script"]);
+                continue;
+            }
+            let path = if name.contains('/') {
+                format!("{SUITES}/assets/{name}")
+            } else {
+                format!("C:/Windows/Fonts/{name}")
+            };
+            let fonts = HashMap::from([(
+                "f.ttf".to_string(),
+                Font::new(std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"))).unwrap(),
+            )]);
+            let scene = format!(
+                "size 100x100 fps 30 length 1s\ntext \"{text}\" font \"f.ttf\" size 100 fill #FFFFFF weight {}",
+                s["weight"]
+            );
+            let scene = Scene::parse(&scene, &[]).unwrap();
+            let look = Look {
+                object: &scene.objects[0],
+                time: Moment::of_frame(0, [30, 1]),
+                frame: [100.0; 2],
+            };
+            let laid = Texts::new(&fonts).lay(&look).unwrap();
+            let baseline = laid.layout.first_baseline().unwrap();
+            let ours: Vec<(u32, f64, f64)> = laid
+                .layout
+                .lines()
+                .flat_map(|l| l.items().collect::<Vec<_>>())
+                .filter_map(|i| match i {
+                    parley::PositionedLayoutItem::GlyphRun(r) => {
+                        Some(r.positioned_glyphs().collect::<Vec<_>>())
+                    }
+                    _ => None,
+                })
+                .flatten()
+                .map(|g| (g.id, f64::from(g.x), f64::from(baseline - g.y)))
+                .collect();
+            let scale = 100.0 / s["em"].as_f64().unwrap();
+            let theirs: Vec<(u32, f64, f64)> = s["glyphs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|g| {
+                    (
+                        g[0].as_u64().unwrap() as u32,
+                        g[1].as_f64().unwrap() * scale,
+                        g[2].as_f64().unwrap() * scale,
+                    )
+                })
+                .collect();
+            let off = if ours.iter().map(|g| g.0).eq(theirs.iter().map(|g| g.0)) {
+                ours.iter()
+                    .zip(&theirs)
+                    .map(|(a, b)| (a.1 - b.1).abs().max((a.2 - b.2).abs()))
+                    .fold(0.0, f64::max)
+            } else {
+                f64::INFINITY
+            };
+            if off.is_finite() {
+                worst = worst.max(off);
+            }
+            // A twentieth of a pixel at a letter size of 100 px.
+            if off > 0.05 {
+                wrong.push(format!(
+                    "{} {text}: off by {off}\n  ours   {ours:.1?}\n  theirs {theirs:.1?}",
+                    s["script"]
+                ));
+            }
+        }
+        println!(
+            "{} samples, largest distance {worst:.4} px at size 100",
+            samples.len()
+        );
+        assert!(
+            samples.len() >= 30 && wrong.is_empty(),
+            "{} wrong\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
+    }
+}

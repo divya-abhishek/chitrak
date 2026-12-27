@@ -19,7 +19,7 @@ use picture::Picture;
 use text::{Font, Laid, Texts};
 use vello_cpu::color::HueDirection;
 use vello_cpu::kurbo::{
-    Affine, BezPath, Cap, Circle, Join, Point, Rect, RoundedRect, Shape, Stroke, Vec2,
+    self, Affine, BezPath, Cap, Circle, Join, Point, Rect, RoundedRect, Shape, Stroke, Vec2,
 };
 use vello_cpu::peniko::color::{AlphaColor, Srgb};
 use vello_cpu::peniko::{
@@ -560,6 +560,33 @@ fn painted(canvas: &mut Canvas, look: &Look, form: &Form, area: Rect, transform:
     }
 }
 
+/// The largest distance between a curve and the lines it is drawn with, in
+/// pixels. The drawing library alone allows 0.25, which shows on circles.
+const CURVE_ERROR: f64 = 0.02;
+
+fn curve_error(t: Affine) -> f64 {
+    let [a, b, c, d, ..] = t.as_coeffs();
+    CURVE_ERROR / a.hypot(b).max(c.hypot(d)).max(1e-6)
+}
+
+/// The path as short lines, fine enough for where `t` places it.
+fn smooth(path: &BezPath, t: Affine) -> BezPath {
+    let mut out = BezPath::new();
+    kurbo::flatten(path, curve_error(t), |e| out.push(e));
+    out
+}
+
+/// The outline of a stroked path, to be filled.
+fn line(path: &BezPath, style: &Stroke, t: Affine) -> BezPath {
+    let edge = kurbo::stroke(
+        path.iter(),
+        style,
+        &kurbo::StrokeOpts::default(),
+        curve_error(t),
+    );
+    smooth(&edge, t)
+}
+
 /// Fills or strokes the object with the paint that is already set.
 fn shape(
     canvas: &mut Canvas,
@@ -575,9 +602,10 @@ fn shape(
     let Form::Text(laid) = form else {
         context.set_transform(transform);
         if stroke {
-            context.stroke_path(path)
+            let edge = line(path, context.stroke(), transform);
+            context.fill_path(&edge)
         } else {
-            context.fill_path(path)
+            context.fill_path(&smooth(path, transform))
         }
         return;
     };

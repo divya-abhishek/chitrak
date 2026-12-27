@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <linearGradient id="g"><stop stop-color="#fff"/><stop offset="1"/></linearGradient>
+  <mask id="m"><rect width="200" height="200" fill="url(#g)"/><circle cx="60" cy="100" r="30" fill="#000"/></mask>
+  <rect x="10" y="10" width="180" height="180" fill="#FF5A00" mask="url(#m)"/>
+</svg>

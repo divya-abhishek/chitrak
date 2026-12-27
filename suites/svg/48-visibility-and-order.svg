@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <rect width="90" height="90" fill="#FF5A00" display="none"/>
+  <g visibility="hidden"><rect x="10" y="10" width="80" height="80" fill="#5B7DB1"/><rect x="110" y="10" width="80" height="80" fill="#1FB5A8" visibility="visible"/></g>
+  <circle cx="100" cy="140" r="40" fill="#F2C14E" stroke="#D64570" stroke-width="20" paint-order="stroke"/>
+</svg>

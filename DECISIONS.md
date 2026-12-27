@@ -55,3 +55,12 @@ The owner approved `docs/language.md`. Later changes need the owner's approval. 
 - **H.264 uses constant quality (70 of 100) instead of a fixed amount of data.** With 12 Mbit/s, the 500 moving words fell from 41 dB to 28 dB within 3 seconds. Quality 70 keeps them at 41 dB, about the same as x264 at CRF 18, with a file about twice as large (30 MB for 5 s). The other 11 clips are 0.1 to 6.4 MB.
 - `check` now also opens the fonts and pictures, so it finds missing letters and damaged files.
 - `--device`, `--quality` and `--seed` are not there yet, because nothing in 2D uses them. `.svg` and `.glb` files as input are also still to come.
+
+## 2026-12-27: Checking text and SVG
+
+- **Text:** `suites/text/make_reference.py` asks the HarfBuzz library itself (7.3.0) for the place of 413 glyphs in 31 samples: Latin, Devanagari, Bengali, Arabic, Japanese and emoji. chitrak uses the same glyphs, at most 0.0001 px away at a letter size of 100 px; the limit is 0.05. The Japanese and emoji samples use Windows' own fonts, so they are not tested on other systems.
+- **SVG:** 50 files written for this test, compared with `resvg` 0.51.0 at 480 px wide. The owner approved two additions to the brief's limit of 0.01: colours one step of 255 apart count as equal, and a file may match resvg's drawing at 8 times the size, shrunk. Without the additions, 45 of 50 pass; the other five score 0.0101 to 0.0160. With them, all 50 pass.
+- **Finer curves:** the drawing library turns curves into lines that may be 0.25 px off, which made circles worse than resvg's. chitrak now does this itself with 0.02 px. Render times did not change measurably.
+- **SVG clips with several shapes** were wrong where the shapes overlap in opposite directions. They are now drawn as a mask.
+- **SVG masks and patterns** now work. Text, embedded pictures, filters and masks with linearRGB colours are still refused.
+- The precise drawing mode was tried again: it helps group opacity but makes other files worse, so the fast mode stays.

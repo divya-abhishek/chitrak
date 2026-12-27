@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#5B7DB1"/>
+  <rect x="10" y="10" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:multiply"/>
+  <rect x="58" y="10" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:screen"/>
+  <rect x="106" y="10" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:overlay"/>
+  <rect x="154" y="10" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:darken"/>
+  <rect x="10" y="58" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:lighten"/>
+  <rect x="58" y="58" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:color-dodge"/>
+  <rect x="106" y="58" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:color-burn"/>
+  <rect x="154" y="58" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:hard-light"/>
+  <rect x="10" y="106" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:soft-light"/>
+  <rect x="58" y="106" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:difference"/>
+  <rect x="106" y="106" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:exclusion"/>
+  <rect x="154" y="106" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:hue"/>
+  <rect x="10" y="154" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:saturation"/>
+  <rect x="58" y="154" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:color"/>
+  <rect x="106" y="154" width="40" height="40" fill="#F2A03C" style="mix-blend-mode:luminosity"/>
+</svg>

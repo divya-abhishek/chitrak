@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <mask id="a"><rect width="200" height="110" fill="#fff"/></mask>
+  <mask id="b" mask="url(#a)"><circle cx="100" cy="100" r="80" fill="#ccc"/></mask>
+  <rect width="200" height="200" mask="url(#b)" fill="#5B7DB1"/>
+</svg>

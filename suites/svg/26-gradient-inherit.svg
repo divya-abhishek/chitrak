@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <linearGradient id="a"><stop offset="0" stop-color="#FF5A00"/><stop offset=".5" stop-color="#D64570"/><stop offset="1" stop-color="#1F5BB5"/></linearGradient>
+  <linearGradient id="b" href="#a" y2="1"/>
+  <radialGradient id="c" xlink:href="#a"/>
+  <rect width="95" height="200" fill="url(#b)"/>
+  <rect x="105" width="95" height="200" fill="url(#c)"/>
+</svg>

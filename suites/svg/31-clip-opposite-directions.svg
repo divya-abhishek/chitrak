@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <clipPath id="c"><path d="M20 20H140V140H20Z"/><path d="M60 60V180H180V60Z"/></clipPath>
+  <rect width="200" height="200" fill="#5B7DB1" clip-path="url(#c)"/>
+</svg>

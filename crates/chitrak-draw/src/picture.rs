@@ -10,7 +10,7 @@ use vello_cpu::peniko::{
     BlendMode, Brush, ColorStop, Compose, Extend, Fill, Gradient, ImageBrush, ImageQuality,
     ImageSampler, Mix,
 };
-use vello_cpu::{ImageSource, PaintType, Pixmap, RenderContext};
+use vello_cpu::{ImageSource, Mask, PaintType, Pixmap, RenderContext, Resources};
 use zune_jpeg::JpegDecoder;
 use zune_jpeg::zune_core::bytestream::ZCursor;
 use zune_jpeg::zune_core::colorspace::ColorSpace;
@@ -200,8 +200,7 @@ fn drawing(data: &[u8]) -> Result<usvg::Tree, Problem> {
         if let Some(fix) = match name {
             "text" => Some("In your drawing program, convert the text to paths and save again"),
             "image" => Some("Take the picture out of the SVG and add it to the scene as an image"),
-            "foreignObject" | "filter" | "pattern" | "mask" | "animate" | "animateTransform"
-            | "set" => {
+            "foreignObject" | "filter" | "animate" | "animateTransform" | "set" => {
                 Some("In your drawing program, flatten or expand it to plain shapes and save again")
             }
             _ => None,
@@ -216,7 +215,19 @@ fn drawing(data: &[u8]) -> Result<usvg::Tree, Problem> {
         resources_dir: None,
         ..Default::default()
     };
-    usvg::Tree::from_xmltree(&document, &options, &usvg::Resolvers::default()).map_err(unusable)
+    let tree = usvg::Tree::from_xmltree(&document, &options, &usvg::Resolvers::default())
+        .map_err(unusable)?;
+    if tree
+        .masks()
+        .iter()
+        .any(|m| m.color_interpolation() == usvg::ColorInterpolation::LinearRGB)
+    {
+        return Err((
+            "uses a mask with linearRGB colours, which is not supported yet".into(),
+            "Remove color-interpolation from the mask".into(),
+        ));
+    }
+    Ok(tree)
 }
 
 fn affine(t: usvg::Transform) -> Affine {
@@ -246,35 +257,78 @@ fn rule(r: usvg::FillRule) -> Fill {
     }
 }
 
-/// The outline of a clip path, and its fill rule.
-fn clip_outline(g: &usvg::Group, t: Affine, out: &mut BezPath, fill: &mut Fill) {
-    for node in g.children() {
-        match node {
-            usvg::Node::Group(g) => clip_outline(g, t * affine(g.transform()), out, fill),
-            usvg::Node::Path(p) => {
-                if let Some(f) = p.fill() {
-                    *fill = rule(f.rule());
-                }
-                out.extend((t * outline(p)).iter());
+/// The outline and fill rule of a clip path that is a single shape.
+fn single(clip: &usvg::ClipPath) -> Option<(BezPath, Fill)> {
+    let mut t = affine(clip.transform());
+    let mut nodes = clip.root().children();
+    loop {
+        match nodes {
+            [usvg::Node::Path(p)] if p.is_visible() => {
+                return Some((t * outline(p), rule(p.fill()?.rule())));
             }
-            _ => {}
+            [usvg::Node::Group(g)] if g.clip_path().is_none() && g.mask().is_none() => {
+                t *= affine(g.transform());
+                nodes = g.children();
+            }
+            _ => return None,
         }
     }
+}
+
+/// Draws something on a canvas of its own that is `w` x `h` pixels.
+fn apart(w: u16, h: u16, draw: impl FnOnce(&mut RenderContext)) -> Pixmap {
+    let mut c = RenderContext::new(w, h);
+    draw(&mut c);
+    c.flush();
+    let mut pixels = Pixmap::new(w, h);
+    c.render(&mut pixels, &mut Resources::new());
+    pixels
 }
 
 fn group(c: &mut RenderContext, g: &usvg::Group, t: Affine) {
     let t = t * affine(g.transform());
     let mut layers = 0;
+    let (w, h) = (c.width(), c.height());
     let mut clip = g.clip_path();
     while let Some(p) = clip {
-        let (mut path, mut fill) = (BezPath::new(), Fill::NonZero);
-        clip_outline(p.root(), Affine::IDENTITY, &mut path, &mut fill);
-        c.set_transform(t * affine(p.transform()));
-        c.set_fill_rule(fill);
-        c.push_clip_layer(&path);
-        c.set_fill_rule(Fill::NonZero);
+        if let Some((path, fill)) = single(p) {
+            c.set_transform(t);
+            c.set_fill_rule(fill);
+            c.push_clip_layer(&crate::smooth(&path, t));
+            c.set_fill_rule(Fill::NonZero);
+        } else {
+            // Several shapes clip to all of their areas together.
+            let shapes = apart(w, h, |c| group(c, p.root(), t * affine(p.transform())));
+            c.push_mask_layer(Mask::new_alpha(&shapes));
+        }
         layers += 1;
         clip = p.clip_path();
+    }
+    let mut mask = g.mask();
+    while let Some(m) = mask {
+        let r = m.rect();
+        let shapes = apart(w, h, |c| {
+            c.set_transform(t);
+            c.push_clip_layer(
+                &Rect::new(
+                    r.left().into(),
+                    r.top().into(),
+                    r.right().into(),
+                    r.bottom().into(),
+                )
+                .to_path(0.1),
+            );
+            group(c, m.root(), t);
+            c.pop_layer();
+        });
+        let alpha = m.kind() == usvg::MaskType::Alpha;
+        c.push_mask_layer(if alpha {
+            Mask::new_alpha(&shapes)
+        } else {
+            Mask::new_luminance(&shapes)
+        });
+        layers += 1;
+        mask = m.mask();
     }
     if g.should_isolate() {
         c.push_layer(
@@ -306,14 +360,13 @@ fn group(c: &mut RenderContext, g: &usvg::Group, t: Affine) {
                 };
                 for fill in order {
                     if fill && let Some(f) = p.fill() {
-                        paint(c, f.paint(), f.opacity().get());
+                        paint(c, f.paint(), f.opacity().get(), t);
                         c.set_fill_rule(rule(f.rule()));
-                        c.fill_path(&path);
+                        c.fill_path(&crate::smooth(&path, t));
                         c.set_fill_rule(Fill::NonZero);
                     } else if !fill && let Some(s) = p.stroke() {
-                        paint(c, s.paint(), s.opacity().get());
-                        c.set_stroke(stroke(s));
-                        c.stroke_path(&path);
+                        paint(c, s.paint(), s.opacity().get(), t);
+                        c.fill_path(&crate::line(&path, &stroke(s), t));
                     }
                     c.reset_paint_transform();
                 }
@@ -369,7 +422,8 @@ fn stroke(s: &usvg::Stroke) -> Stroke {
     }
 }
 
-fn paint(c: &mut RenderContext, p: &usvg::Paint, opacity: f32) {
+/// Sets the paint for a shape that `t` places on the canvas.
+fn paint(c: &mut RenderContext, p: &usvg::Paint, opacity: f32, t: Affine) {
     let stops = |g: &usvg::BaseGradient| -> Vec<ColorStop> {
         g.stops()
             .iter()
@@ -408,8 +462,30 @@ fn paint(c: &mut RenderContext, p: &usvg::Paint, opacity: f32) {
                     .with_stops(stops(g).as_slice()),
             );
         }
-        // Refused when the file was opened.
-        usvg::Paint::Pattern(_) => c.set_paint(Brush::Solid(AlphaColor::TRANSPARENT)),
+        usvg::Paint::Pattern(p) => {
+            // One tile is drawn as large as it will be seen, and then repeated.
+            // Its contents are measured from its own corner.
+            let place = affine(p.transform());
+            let [a, b, x, y, ..] = (t * place).as_coeffs();
+            let r = p.rect();
+            let (w, h) = (f64::from(r.width()), f64::from(r.height()));
+            let pixels = |side: f64, scale: f64| (side * scale).round().clamp(1.0, 4096.0);
+            let (tile_w, tile_h) = (pixels(w, a.hypot(b)), pixels(h, x.hypot(y)));
+            let corner = Affine::translate((f64::from(r.x()), f64::from(r.y())));
+            let size = Affine::scale_non_uniform(w / tile_w, h / tile_h);
+            let tile = apart(tile_w as u16, tile_h as u16, |c| {
+                group(c, p.root(), size.inverse())
+            });
+            c.set_paint_transform(place * corner * size);
+            let sampler = ImageSampler::new()
+                .with_extend(Extend::Repeat)
+                .with_quality(ImageQuality::Medium)
+                .with_alpha(opacity);
+            c.set_paint(PaintType::Image(ImageBrush {
+                image: ImageSource::Pixmap(Arc::new(tile)),
+                sampler,
+            }));
+        }
     }
 }
 

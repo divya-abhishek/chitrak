@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="4in" height="60mm" viewBox="-20 -10 300 200" preserveAspectRatio="xMaxYMid meet">
+  <rect x="10%" y="1cm" width="50%" height="20mm" fill="#5B7DB1" stroke="tomato" stroke-width="3pt"/>
+  <circle cx="75%" cy="70%" r="2em" font-size="16" fill="currentColor" color="teal"/>
+</svg>

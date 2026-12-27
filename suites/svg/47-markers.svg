@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#D64570"/></marker>
+  <marker id="d" markerWidth="4" markerHeight="4" refX="2" refY="2"><circle cx="2" cy="2" r="1.5" fill="#1FB5A8"/></marker>
+  <polyline points="30,160 70,60 120,120 170,40" fill="none" stroke="#101418" stroke-width="6" marker-start="url(#a)" marker-mid="url(#d)" marker-end="url(#a)"/>
+</svg>

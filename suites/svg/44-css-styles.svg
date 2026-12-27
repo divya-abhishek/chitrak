@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+  <style>.a{fill:#FF5A00;stroke:#101418}.a.b{stroke-width:8}#c{fill:rgb(31,181,168)}rect{opacity:.7}g>path{fill:hsl(340,65%,55%)}</style>
+  <rect class="a b" x="20" y="20" width="70" height="70"/>
+  <circle id="c" cx="145" cy="55" r="35"/>
+  <g><path d="M20 180L100 110L180 180Z" style="stroke:navy;stroke-width:4px"/></g>
+</svg>
