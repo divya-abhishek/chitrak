@@ -17,5 +17,29 @@
  "setup_note": "warning: OpenVDB converter ownership manifest unchanged: The process cannot access the file because another process has locked a portion of the file. (os error 33)\n[0s] Setup: opening GPU and checking tools\nNVIDIA pipeline cache: no matching build, GPU and driver; compiling locally.\nError: device or encoder failure: Shader warmup failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
  "first_render": null,
  "first_render_note": "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
- "warm": null
+ "warm": null,
+ "retry": {
+  "about": "Second try at vork, after setup and first render crashed on 2026-12-27.\n\nOnly NVIDIA's Vulkan driver is shown to vork (VK_DRIVER_FILES), except in the\n\"both drivers\" runs. The first render was timed by vork itself and was not fully\ncold: the crashed setups had already left some compiled shaders behind.\nAdds a \"retry\" entry to vork-a.json and keeps the original failure.\n",
+  "setup": "still crashed with 0xc0000005 during shader warmup, NVIDIA driver only",
+  "first_render_reported_by_vork": 26.55,
+  "warm_nvidia_only": {
+   "finished": null,
+   "failed": [
+    "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
+    "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
+    "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
+    "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
+    "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n"
+   ]
+  },
+  "both_drivers": {
+   "finished": null,
+   "failed": [
+    "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
+    "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n",
+    "[0s] Render: loading scene\nError: device or encoder failure: Render worker failed on \"NVIDIA GeForce RTX 2060\" (Vulkan, vendor 0x10de, driver \"NVIDIA\", version \"610.47\") (exit code: 0xc0000005). Completed cache entries are retained.\n"
+   ]
+  }
+ },
+ "conclusion": "Does not run reliably on machine A: 1 of 10 renders finished, and all setups that reached the GPU crashed with 0xc0000005. Hiding the Intel driver did not fix it. Cause unknown. No benchmark value."
 }
