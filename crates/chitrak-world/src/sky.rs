@@ -1,5 +1,9 @@
 //! Light from all around: Radiance .hdr files, and the built-in studio.
+use std::f64::consts::{PI, TAU};
+
 use crate::Problem;
+use crate::samples::pair;
+use crate::space::V3;
 
 /// Red, green, blue and an unused number per pixel, the top row first. The left
 /// edge is towards -X, the middle towards +X, and +Z halfway from there to the right, as in Blender.
@@ -15,7 +19,90 @@ fn broken(what: &str) -> Problem {
     )
 }
 
+/// A direction of the sky that throws shadows.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ray {
+    /// Before the sky is turned.
+    pub toward: V3,
+    /// The light from there, times the part of the sky that this direction stands for.
+    pub light: [f64; 3],
+    pub part: f64,
+}
+
+/// Cells across and down in which the sky is looked at for shadows.
+const CELLS: [usize; 2] = [64, 32];
+
 impl Sky {
+    /// Directions all around, closer together where the sky is bright.
+    ///
+    /// With a floor, only things under it are lit from below, so fewer directions go there.
+    pub fn rays(&self, count: u32, floor: bool) -> Vec<Ray> {
+        let [across, down] = CELLS;
+        let [w, h] = self.size.map(|v| v as usize);
+        let mut sums = vec![[0.0f64; 4]; across * down];
+        // A picture smaller than the cells is looked at more than once per pixel.
+        let (nx, ny) = (w.max(across), h.max(down));
+        for y in 0..ny {
+            let row = &self.pixels[y * h / ny * w..][..w];
+            for x in 0..nx {
+                let sum = &mut sums[y * down / ny * across + x * across / nx];
+                let p = row[x * w / nx];
+                (0..3).for_each(|k| sum[k] += f64::from(p[k]));
+                sum[3] += 1.0;
+            }
+        }
+        let light = |s: &[f64; 4]| [s[0] / s[3], s[1] / s[3], s[2] / s[3]];
+        // The height of a row on a ball of radius 1 is the part of the ball it covers.
+        let top = |y: f64| (y / down as f64 * PI).cos();
+        let part = |y: usize| (top(y as f64) - top(y as f64 + 1.0)) * TAU / across as f64;
+        let mut odds: Vec<f64> = (0..across * down)
+            .map(|i| light(&sums[i]).iter().sum::<f64>() * part(i / across))
+            .collect();
+        let all: f64 = odds.iter().sum();
+        for (i, odd) in odds.iter_mut().enumerate() {
+            let even = part(i / across) / (2.0 * TAU);
+            *odd = if all > 0.0 {
+                (*odd / all + even) / 2.0
+            } else {
+                even
+            };
+        }
+        if floor {
+            odds[across * down / 2..].iter_mut().for_each(|o| *o /= 3.0);
+            let all: f64 = odds.iter().sum();
+            odds.iter_mut().for_each(|o| *o /= all);
+        }
+        let rows: Vec<f64> = odds.chunks(across).map(|r| r.iter().sum()).collect();
+        // The place where the sum of `odds` reaches `v`: the number, and how far into it.
+        let find = |odds: &[f64], v: f64| {
+            let mut rest = v * odds.iter().sum::<f64>();
+            for (i, odd) in odds.iter().enumerate() {
+                if rest < *odd {
+                    return (i, rest / odd);
+                }
+                rest -= odd;
+            }
+            (odds.len() - 1, 0.5)
+        };
+        (0..count)
+            .map(|i| {
+                let [a, b] = pair(i, 4);
+                let (y, in_y) = find(&rows, a);
+                let cells = y * across..(y + 1) * across;
+                let (x, in_x) = find(&odds[cells.clone()], b);
+                let up = top(y as f64) + (top(y as f64 + 1.0) - top(y as f64)) * in_y;
+                let side = (1.0 - up * up).max(0.0).sqrt();
+                let (sin, cos) = (((x as f64 + in_x) / across as f64 - 0.5) * TAU).sin_cos();
+                let part = part(y) / odds[cells.start + x];
+                Ray {
+                    toward: [side * cos, up, side * sin],
+                    light: light(&sums[cells.start + x]).map(|v| v * part),
+                    part,
+                }
+            })
+            .collect()
+    }
+
     pub fn read(data: &[u8], room: &mut u64) -> Result<Sky, Problem> {
         let mut rest = data;
         let mut line = || -> Option<&[u8]> {

@@ -13,10 +13,25 @@ struct Frame {
     n: vec4f,
     // This subframe from 0 to 1 for see-through things, sides of the picture in pixels.
     sample: vec4f,
+    // The colour of the ground, and its height.
+    ground: vec4f,
+    // 1 if the sky throws shadows, the first direction of this subframe, 1 with a ground, unused.
+    rays: vec4f,
+}
+
+// Directions of the sky that throw shadows.
+struct Ray {
+    clip: mat4x4f,
+    // Direction, and the size of a shadow pixel or 0 without a shadow picture.
+    toward: vec4f,
+    // The light times the part of the sky it stands for, and that part.
+    light: vec4f,
 }
 
 struct Draw {
     model: mat4x4f,
+    // Where it is at the middle of the frame, when the shadows of the sky are drawn.
+    still: mat4x4f,
     normal: array<vec4f, 3>,
     color: vec4f,
     // The light it gives off, and 1 if it is not lit.
@@ -53,6 +68,10 @@ struct Light {
 @group(0) @binding(7) var sky_matt: texture_cube<f32>;
 @group(0) @binding(8) var reflected: texture_2d<f32>;
 @group(0) @binding(9) var smooth_sampler: sampler;
+@group(0) @binding(11) var<storage, read> rays: array<Ray>;
+@group(0) @binding(12) var sky_shadows: texture_depth_2d_array;
+// For every normal the weights of all directions, for an average subframe.
+@group(0) @binding(13) var sky_matt_sum: texture_cube<f32>;
 // Only while shadows are drawn: the view of the light, with the subframe in the second part.
 struct Cast {
     clip: mat4x4f,
@@ -91,16 +110,18 @@ struct In {
     @location(4) color: vec4f,
     // Its number in `draws`. Direct3D 12 does not count instances from the first one asked for.
     @location(5) draw: u32,
+    @location(6) still: vec3f,
 }
 
 struct V {
-    @builtin(position) clip: vec4f,
+    @invariant @builtin(position) clip: vec4f,
     @location(0) at: vec3f,
     @location(1) normal: vec3f,
     @location(2) tangent: vec4f,
     @location(3) uv: vec4f,
     @location(4) color: vec4f,
     @location(5) @interpolate(flat) draw: u32,
+    @location(6) still: vec3f,
 }
 
 fn moved(v: In) -> V {
@@ -108,6 +129,7 @@ fn moved(v: In) -> V {
     let at = draws[v.draw].model * vec4f(v.at, 1.0);
     let n = draws[v.draw].normal;
     out.at = at.xyz;
+    out.still = (draws[v.draw].still * vec4f(v.still, 1.0)).xyz;
     out.normal = n[0].xyz * v.normal.x + n[1].xyz * v.normal.y + n[2].xyz * v.normal.z;
     out.tangent = vec4f((draws[v.draw].model * vec4f(v.tangent.xyz, 0.0)).xyz, v.tangent.w);
     out.uv = v.uv;
@@ -153,6 +175,13 @@ fn fs_shadow(v: V) {
     if hidden(v.draw, alpha, v.clip.xy, cast_.sample.x) { discard; }
 }
 
+// Only the depth, so that hidden surfaces are never lit.
+@fragment
+fn fs_first(v: V) {
+    let alpha = draws[v.draw].color.a * v.color.a * textureSampleBias(t_color, s_color, place(v.draw, 0u, v.uv), frame.n.z).a;
+    if hidden(v.draw, alpha, v.clip.xy, frame.sample.x) { discard; }
+}
+
 fn shine(a: f32, nh: f32, nl: f32, nv: f32) -> f32 {
     let q = nh * nh * (a * a - 1.0) + 1.0;
     let d = a * a / (PI * q * q);
@@ -181,6 +210,14 @@ fn bent(n: vec3f, tangent: vec4f, dp1: vec3f, dp2: vec3f, uv1: vec2f, uv2: vec2f
         y /= sqrt(size);
     }
     return normalize(x * m.x + y * m.y + n * m.z);
+}
+
+fn sky_lit(k: u32, at: vec3f, face: vec3f, l: vec3f) -> f32 {
+    let pixel = rays[k].toward.w;
+    let q = rays[k].clip * vec4f(at + face * sign(dot(face, l)) * pixel * 1.5 + l * pixel * 0.75, 1.0);
+    if any(abs(q.xy) >= vec2f(1.0)) { return 1.0; }
+    let uv = vec2f(q.x, -q.y) * 0.5 + 0.5;
+    return textureSampleCompareLevel(sky_shadows, shadow_sampler, uv, k, clamp(q.z + 2e-6, 0.0, 1.0));
 }
 
 // Rough surfaces shine most a little nearer to their normal than a mirror (Lagarde and de Rousiers 2014).
@@ -224,6 +261,48 @@ fn lit(light: u32, at: vec3f, face: vec3f, l: vec3f) -> f32 {
     return 1.0;
 }
 
+// Directions that one subframe looks at.
+const SKY_RAYS = 4u;
+
+// The part of the sky's light that arrives. The exact light of the whole sky is known. Each
+// subframe looks along other directions for what things keep away, and all together that is
+// right on average, while nothing changes where nothing is in the way.
+fn under_matt(n: vec3f, blocked: array<f32, SKY_RAYS>) -> vec3f {
+    let first = u32(frame.rays.y);
+    var lost = vec3f(0.0);
+    for (var k = 0u; k < SKY_RAYS; k++) {
+        lost += max(dot(n, rays[first + k].toward.xyz), 0.0) * rays[first + k].light.rgb * blocked[k];
+    }
+    let all = textureSampleLevel(sky_matt_sum, smooth_sampler, turned(n), 0.0).rgb;
+    return 1.0 - lost / (all * frame.rays.x + 1e-9);
+}
+
+// The same around a reflection, but within one subframe: skies have lamps so bright that taking
+// them away in one subframe and not in the next would leave specks at edges.
+fn under_shine(eye: vec3f, n: vec3f, rough: f32, blocked: array<f32, SKY_RAYS>) -> vec3f {
+    let first = u32(frame.rays.y);
+    let way = reflect(-eye, n);
+    var all = vec3f(1e-9);
+    var seen = vec3f(1e-9);
+    for (var k = 0u; k < SKY_RAYS; k++) {
+        let l = rays[first + k].toward.xyz;
+        // Directions that only skim the surface count less, or round things would shade themselves.
+        let over = clamp(dot(n, l) * 4.0, 0.0, 1.0);
+        let near = dot(way, l) - 1.0;
+        // A mirror shows shapes, a rough surface gathers light.
+        let w = over * mix(vec3f(exp(8.0 * near) * rays[first + k].light.a), exp(1.5 * near) * rays[first + k].light.rgb, rough);
+        all += w;
+        seen += w * (1.0 - blocked[k]);
+    }
+    return seen / all;
+}
+
+// How much of what a reflection shows is ground.
+fn floor_part(eye: vec3f, n: vec3f, rough: f32) -> f32 {
+    // What faces straight up, such as the ground itself, does not see any.
+    return clamp(2.0 - 2.0 * n.y, 0.0, 1.0) / (1.0 + exp(mix(9.0, 3.0, rough) * reflect(-eye, n).y));
+}
+
 @fragment
 fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     let i = v.draw;
@@ -257,6 +336,8 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     let eye = normalize(select(frame.eye.xyz - v.at, frame.back.xyz, frame.eye.w > 0.5));
     var face = cross(dp1, dp2);
     face = face / max(length(face), 1e-30);
+    var still_face = cross(dpdx(v.still), dpdy(v.still));
+    still_face = still_face / max(length(still_face), 1e-30);
     let own = normalize(v.normal) * select(-1.0, 1.0, outside);
     var n = own;
     if draws[i].places[2][1].w > 0.5 {
@@ -296,8 +377,38 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     let sky_r = textureSampleLevel(sky_shine, smooth_sampler, turned(mirrored(eye, n, rough)), rough * levels).rgb;
     let sky_c = textureSampleLevel(sky_shine, smooth_sampler, turned(mirrored(eye, coat_n, coat_rough)), coat_rough * levels).rgb;
     let shade = mix(1.0, shade_t, draws[i].surface.w);
-    var sum = (once * sky_r + (again + matt) * sky_n) * under_sheen + sheen * sheen_all * sky_n;
-    sum = (sum * under_coat + coat * coat_all * sky_c) * shade * frame.sky.z;
+
+    var blocked = array<f32, SKY_RAYS>();
+    let above = frame.rays.z > 0.5 && v.at.y >= frame.ground.w - 1e-4;
+    if frame.rays.x > 0.0 {
+        for (var k = 0u; k < SKY_RAYS; k++) {
+            let ray = u32(frame.rays.y) + k;
+            let l = rays[ray].toward.xyz;
+            if above && l.y < 0.0 { blocked[k] = 1.0; }
+            else if rays[ray].toward.w > 0.0 {
+                // Light that skims the surface is not counted as blocked: flat triangles that stand
+                // for something round would shade themselves.
+                let clear = smoothstep(0.0, 0.15, dot(own, l));
+                if clear > 0.0 { blocked[k] = clear * (1.0 - sky_lit(ray, v.still, still_face, l)); }
+            }
+        }
+    }
+    var from_n = sky_n;
+    var from_r = sky_r;
+    var from_c = sky_c;
+    if frame.rays.x > 0.0 {
+        from_n *= under_matt(n, blocked);
+        from_r *= under_shine(eye, n, rough, blocked);
+        if coat > 0.0 { from_c *= under_shine(eye, coat_n, coat_rough, blocked); }
+        if above {
+            let floor_light = frame.ground.rgb * textureSampleLevel(sky_matt, smooth_sampler, vec3f(0.0, 1.0, 0.0), 0.0).rgb;
+            from_n += floor_light * (0.5 - 0.5 * n.y);
+            from_r += floor_light * floor_part(eye, n, rough);
+            from_c += floor_light * floor_part(eye, coat_n, coat_rough);
+        }
+    }
+    var sum = (once * from_r + (again + matt) * from_n) * under_sheen + sheen * sheen_all * from_n;
+    sum = (sum * under_coat + coat * coat_all * from_c) * shade * frame.sky.z;
 
     let a0 = rough * rough;
     let coat_a0 = coat_rough * coat_rough;
@@ -346,7 +457,8 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
         sum += out * power * reaches;
     }
     sum += glow.rgb * glow_t * under_coat;
-    return vec4f(clamp(sum, vec3f(0.0), vec3f(60000.0)), 1.0);
+    // One subframe may take away more than it has, the sum of all does not.
+    return vec4f(clamp(sum, vec3f(-60000.0), vec3f(60000.0)), 1.0);
 }
 
 struct Far {

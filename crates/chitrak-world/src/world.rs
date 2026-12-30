@@ -8,6 +8,7 @@ use wgpu::{BindingResource as Res, BufferUsages as B, TextureUsages as U};
 
 use crate::gpu::{DEPTH, HALVED, LIGHT, SUM};
 use crate::samples::{disc, pair};
+use crate::sky::Ray;
 use crate::space::{self, Bounds, V3, add, corners, cross, dot, grow, mul, sub};
 use crate::stage::{Camera, Lamp, Light, Loaded, Shape, Shot, Thing};
 use crate::{Gpu, Quality, Stage};
@@ -17,6 +18,10 @@ const PICTURES: usize = 10;
 const SHADOW_BYTES: u64 = 256 << 20;
 /// Blurred copies of the sky, from a mirror to matt.
 const SKY_LEVELS: u32 = 8;
+/// Directions of the sky that one subframe looks at, as in the shader.
+const SKY_RAYS: usize = 4;
+/// The side of a shadow picture of the sky. The many directions blur its pixels.
+const SKY_SIDE: u32 = 512;
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -29,6 +34,8 @@ struct FrameData {
     sky: [f32; 4],
     n: [f32; 4],
     sample: [f32; 4],
+    ground: [f32; 4],
+    rays: [f32; 4],
 }
 
 /// How a surface looks, as in the shader.
@@ -48,6 +55,7 @@ struct Surface {
 #[derive(Clone, Copy, Pod, Zeroable)]
 struct DrawData {
     model: [[f32; 4]; 4],
+    still: [[f32; 4]; 4],
     normal: [[f32; 4]; 3],
     surface: Surface,
 }
@@ -59,6 +67,14 @@ struct LightData {
     toward: [f32; 4],
     power: [f32; 4],
     shape: [f32; 4],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+struct RayData {
+    clip: [[f32; 4]; 4],
+    toward: [f32; 4],
+    light: [f32; 4],
 }
 
 /// What moves of a vertex: place, normal, tangent.
@@ -101,8 +117,11 @@ pub struct World {
     plain: Paint,
     models: HashMap<String, OnGpu>,
     /// Vertices of parts that bones or morph shapes move, by object, node and part.
-    moving: HashMap<(usize, usize, usize), wgpu::Buffer>,
+    moving: Buffers,
+    /// The same at the middle of the frame, for the shadows of the sky.
+    still: Buffers,
     draws: wgpu::Buffer,
+    still_draws: wgpu::Buffer,
     /// 0, 1, 2 and so on, for the shader to know which thing it draws.
     numbers: wgpu::Buffer,
     frame: wgpu::Buffer,
@@ -110,6 +129,14 @@ pub struct World {
     shadow_clips: wgpu::Buffer,
     casts: wgpu::Buffer,
     shadows: Vec<wgpu::TextureView>,
+    /// The directions of the sky that throw shadows, one picture each.
+    rays: Vec<Ray>,
+    ray_data: wgpu::Buffer,
+    sky_shadows: Vec<wgpu::TextureView>,
+    sky_casts: wgpu::Buffer,
+    sky_cast_group: wgpu::BindGroup,
+    /// What the shadows of the sky were drawn for: they stay while nothing moves.
+    sky_drawn: Option<(Vec<u8>, u64)>,
     shadow_side: u32,
     frame_group: wgpu::BindGroup,
     cast_group: wgpu::BindGroup,
@@ -118,10 +145,15 @@ pub struct World {
     sums: [wgpu::Texture; 2],
 }
 
+type Buffers = HashMap<(usize, usize, usize), wgpu::Buffer>;
+type AllBounds = HashMap<(usize, usize, usize), Bounds>;
+
 /// One call that draws triangles.
 struct Call<'a> {
     mesh: &'a Mesh,
     moves: &'a wgpu::Buffer,
+    /// The same at the middle of the frame.
+    still: &'a wgpu::Buffer,
     paint: &'a Paint,
     holes: bool,
 }
@@ -184,6 +216,12 @@ impl World {
             gpu.wait()?;
         }
         let sky = stage.sky.take();
+        let floor = stage.shapes().contains(&Shape::Ground);
+        let per_frame = match quality {
+            Quality::Draft => 16,
+            Quality::Final => 128,
+        };
+        let rays = sky.as_ref().map_or(vec![], |s| s.rays(per_frame, floor));
         let (shine, matt) = sky_cubes(gpu, sky);
 
         let every = stage.shapes();
@@ -221,6 +259,18 @@ impl World {
         );
         let shadow_clips = gpu.buffer(layers * 64, B::STORAGE);
         let casts = gpu.buffer(layers * CAST, B::UNIFORM);
+        let ray_data = gpu.buffer(rays.len().max(1) * size_of::<RayData>(), B::STORAGE);
+        let still_draws = gpu.buffer(calls * size_of::<DrawData>(), B::STORAGE);
+        let sky_casts = gpu.buffer(rays.len().max(1) * CAST, B::UNIFORM);
+        let matt_sum = ray_cube(gpu, &rays);
+        let sky_side = if rays.is_empty() { 1 } else { SKY_SIDE };
+        let sky_shadow = gpu.texture(
+            [sky_side; 2],
+            per_frame,
+            1,
+            DEPTH,
+            U::RENDER_ATTACHMENT | U::TEXTURE_BINDING,
+        );
         let shadow = gpu.texture(
             [shadow_side; 2],
             layers as u32,
@@ -234,9 +284,11 @@ impl World {
             compare: Some(wgpu::CompareFunction::GreaterEqual),
             ..Default::default()
         });
-        let all_shadows = shadow.create_view(&wgpu::TextureViewDescriptor {
-            dimension: Some(wgpu::TextureViewDimension::D2Array),
-            ..Default::default()
+        let [all_shadows, all_sky_shadows] = [&shadow, &sky_shadow].map(|t| {
+            t.create_view(&wgpu::TextureViewDescriptor {
+                dimension: Some(wgpu::TextureViewDimension::D2Array),
+                ..Default::default()
+            })
         });
         let table = gpu.texture(
             [128; 2],
@@ -263,22 +315,23 @@ impl World {
                 (7, Res::TextureView(&matt)),
                 (8, Res::TextureView(&table)),
                 (9, Res::Sampler(&smooth)),
+                (11, ray_data.as_entire_binding()),
+                (12, Res::TextureView(&all_sky_shadows)),
+                (13, Res::TextureView(&matt_sum)),
             ],
         );
-        let cast_group = gpu.group(
-            &gpu.pipes.cast,
-            &[
-                (1, draws.as_entire_binding()),
-                (
-                    10,
-                    Res::Buffer(wgpu::BufferBinding {
-                        buffer: &casts,
-                        offset: 0,
-                        size: std::num::NonZeroU64::new(80),
-                    }),
-                ),
-            ],
-        );
+        let [cast_group, sky_cast_group] =
+            [(&draws, &casts), (&still_draws, &sky_casts)].map(|(draws, casts)| {
+                let one = Res::Buffer(wgpu::BufferBinding {
+                    buffer: casts,
+                    offset: 0,
+                    size: std::num::NonZeroU64::new(80),
+                });
+                gpu.group(
+                    &gpu.pipes.cast,
+                    &[(1, draws.as_entire_binding()), (10, one)],
+                )
+            });
         let target = |format| {
             gpu.texture(
                 size,
@@ -298,7 +351,17 @@ impl World {
             gpu: gpu.clone(),
             samples: quality.samples(),
             moving: HashMap::new(),
+            still: HashMap::new(),
+            still_draws,
             stage,
+            sky_shadows: (0..rays.len() as u32)
+                .map(|i| gpu.slice(&sky_shadow, i, 0))
+                .collect(),
+            sky_casts,
+            sky_cast_group,
+            sky_drawn: None,
+            rays,
+            ray_data,
             size,
             shapes,
             plain,
@@ -343,8 +406,9 @@ impl World {
         let mut encoder = self.gpu.encoder();
         clear(&mut encoder, &self.gpu.slice(&self.sums[0], 0, 0), None);
         self.gpu.queue.submit([encoder.finish()]);
+        let sky = self.sky_pictures(frame)?;
         for i in 0..self.samples {
-            self.subframe(frame, i)?;
+            self.subframe(frame, i, sky)?;
             // One submission at a time keeps every one short and the memory small.
             if i % 4 == 3 {
                 self.gpu.wait()?;
@@ -354,39 +418,18 @@ impl World {
         Ok(self.samples as usize % 2)
     }
 
-    fn subframe(&mut self, frame: u32, i: u32) -> Result<(), String> {
+    fn subframe(&mut self, frame: u32, i: u32, sky: bool) -> Result<(), String> {
         let gpu = &self.gpu;
         let shot = self.stage.shot(frame, pair(i, 0)[0] - 0.5);
-        // What bones and morph shapes move is worked out first, into its own buffers.
-        let mut moved: HashMap<(usize, usize, usize), Bounds> = HashMap::new();
-        for thing in &shot.things {
-            let (Shape::Model(name), Some(pose)) = (thing.shape, &thing.pose) else {
-                continue;
-            };
-            let model = &self.stage.models[name].model;
-            for (node, n) in model.nodes.iter().enumerate().filter(|(_, n)| n.shown) {
-                let Some(mesh) = n.mesh else { continue };
-                let bones = model.bones(pose, node);
-                for (k, part) in model.meshes[mesh].parts.iter().enumerate() {
-                    if !moves(part, &bones) {
-                        continue;
-                    }
-                    let (vertices, bounds) = shaped(part, &bones, &pose.weights[node]);
-                    let key = (thing.id, node, k);
-                    let buffer = self.moving.entry(key).or_insert_with(|| {
-                        gpu.buffer(vertices.len() * size_of::<Moves>(), B::VERTEX)
-                    });
-                    gpu.queue
-                        .write_buffer(buffer, 0, bytemuck::cast_slice(&vertices));
-                    moved.insert(key, bounds);
-                }
-            }
-        }
-
+        let middle = self.stage.shot(frame, 0.0);
+        let moved = bend(gpu, &self.stage, &shot, &mut self.moving);
         let (mut calls, mut data) = (vec![], vec![]);
         let mut casting = vec![];
         for thing in &shot.things {
-            self.calls(thing, &moved, &mut calls, &mut data, &mut casting);
+            let still = middle.things.iter().find(|t| t.id == thing.id);
+            let still = still.unwrap_or(thing);
+            let from = (&self.moving, &moved);
+            self.calls(thing, still, from, &mut calls, &mut data, &mut casting);
         }
         gpu.queue
             .write_buffer(&self.draws, 0, bytemuck::cast_slice(&data));
@@ -407,20 +450,16 @@ impl World {
         let clips: Vec<_> = views.iter().map(|v| v.clip).collect();
         gpu.queue
             .write_buffer(&self.shadow_clips, 0, bytemuck::cast_slice(&clips));
-        let mut casts = vec![0f32; views.len() * CAST / 4];
-        for (cast, clip) in casts.chunks_mut(CAST / 4).zip(&clips) {
-            cast[..16].copy_from_slice(clip.as_flattened());
-            cast[16] = see_through;
-        }
+        let casts = casts(clips.iter().map(|c| (*c, see_through)));
         gpu.queue
             .write_buffer(&self.casts, 0, bytemuck::cast_slice(&casts));
-        let data = self.view(&shot, i, lights.len(), see_through);
+        let data = self.view(&shot, i, lights.len(), sky, see_through);
         gpu.queue
             .write_buffer(&self.frame, 0, bytemuck::bytes_of(&data));
 
         let mut encoder = gpu.encoder();
-        for k in 0..views.len() {
-            let mut pass = clear(&mut encoder, None, Some(&self.shadows[k]));
+        for (k, picture) in self.shadows.iter().take(views.len()).enumerate() {
+            let mut pass = clear(&mut encoder, None, Some(picture));
             pass.set_bind_group(0, &self.cast_group, &[(k * CAST) as u32]);
             pass.set_vertex_buffer(2, self.numbers.slice(..));
             draw(
@@ -429,6 +468,13 @@ impl World {
                 &gpu.pipes.shadow,
                 &gpu.pipes.shadow_holes,
             );
+        }
+        // The depth comes first, so that only what is seen gets lit.
+        {
+            let mut pass = clear(&mut encoder, None, Some(&self.depth));
+            pass.set_bind_group(0, &self.frame_group, &[]);
+            pass.set_vertex_buffer(2, self.numbers.slice(..));
+            draw(&mut pass, &calls, &gpu.pipes.first, &gpu.pipes.first_holes);
         }
         {
             let mut pass = clear(&mut encoder, &self.light, Some(&self.depth));
@@ -454,16 +500,95 @@ impl World {
         Ok(())
     }
 
+    /// Draws what the sky cannot reach, from every direction, at the middle of the frame.
+    /// Tells whether there is anything in its way.
+    fn sky_pictures(&mut self, frame: u32) -> Result<bool, String> {
+        if self.rays.is_empty() {
+            return Ok(false);
+        }
+        let gpu = &self.gpu;
+        let shot = self.stage.shot(frame, 0.0);
+        let moved = bend(gpu, &self.stage, &shot, &mut self.still);
+        let (mut calls, mut data, mut casting) = (vec![], vec![], vec![]);
+        for thing in &shot.things {
+            let from = (&self.still, &moved);
+            self.calls(thing, thing, from, &mut calls, &mut data, &mut casting);
+        }
+        if casting.is_empty() {
+            return Ok(false);
+        }
+        let data: &[u8] = bytemuck::cast_slice(&data);
+        let turn = shot.sky_turn.to_bits();
+        let drawn = |(d, t): &(Vec<u8>, u64)| d == data && *t == turn;
+        if moved.is_empty() && self.sky_drawn.as_ref().is_some_and(drawn) {
+            return Ok(true);
+        }
+        gpu.queue.write_buffer(&self.still_draws, 0, data);
+        let ground = shot.things.iter().any(|t| t.shape == Shape::Ground);
+        let (sin, cos) = shot.sky_turn.to_radians().sin_cos();
+        let (mut rays, mut views) = (vec![], vec![]);
+        for (k, r) in self.rays.iter().enumerate() {
+            let [x, y, z] = r.toward;
+            let toward = [cos * x + sin * z, y, cos * z - sin * x];
+            // From below there is only the ground to see.
+            let view = if ground && y <= 0.0 {
+                None
+            } else {
+                sun_view(toward, &casting, SKY_SIDE, pair(k as u32, 5)).pop()
+            };
+            let (clip, pixel) = view.map_or(([[0.0; 4]; 4], 0.0), |v| (v.clip, v.pixel));
+            if pixel > 0.0 {
+                views.push((k, clip));
+            }
+            let [x, y, z] = toward.map(|v| v as f32);
+            rays.push(RayData {
+                clip,
+                toward: [x, y, z, pixel as f32],
+                light: [r.light[0], r.light[1], r.light[2], r.part].map(|v| v as f32),
+            });
+        }
+        gpu.queue
+            .write_buffer(&self.ray_data, 0, bytemuck::cast_slice(&rays));
+        let casts = casts(
+            views
+                .iter()
+                .map(|(k, clip)| (*clip, pair(*k as u32, 6)[0] as f32)),
+        );
+        gpu.queue
+            .write_buffer(&self.sky_casts, 0, bytemuck::cast_slice(&casts));
+        // A few at a time keep every submission short.
+        for (n, some) in views.chunks(16).enumerate() {
+            let mut encoder = gpu.encoder();
+            for (i, (k, _)) in some.iter().enumerate() {
+                let mut pass = clear(&mut encoder, None, Some(&self.sky_shadows[*k]));
+                let at = ((n * 16 + i) * CAST) as u32;
+                pass.set_bind_group(0, &self.sky_cast_group, &[at]);
+                pass.set_vertex_buffer(2, self.numbers.slice(..));
+                draw(
+                    &mut pass,
+                    &calls,
+                    &gpu.pipes.shadow,
+                    &gpu.pipes.shadow_holes,
+                );
+            }
+            gpu.queue.submit([encoder.finish()]);
+            gpu.wait()?;
+        }
+        self.sky_drawn = Some((data.to_vec(), turn));
+        Ok(true)
+    }
+
     /// The triangles of one thing, and the corners of what throws its shadows.
     fn calls<'a>(
         &'a self,
         thing: &Thing,
-        moved: &HashMap<(usize, usize, usize), Bounds>,
+        still: &Thing,
+        (moving, moved): (&'a Buffers, &AllBounds),
         calls: &mut Vec<Call<'a>>,
         data: &mut Vec<DrawData>,
         casting: &mut Vec<V3>,
     ) {
-        let mut add = |matrix: &Matrix, bounds: Bounds, mut surface: Surface| {
+        let mut add = |matrix: &Matrix, still: &Matrix, bounds: Bounds, mut surface: Surface| {
             // A floor throws no shadow on what stands on it, and would waste the shadow picture.
             if thing.shape != Shape::Ground {
                 casting.extend(corners(bounds).map(|c| matrix.point(c)));
@@ -474,6 +599,7 @@ impl World {
             surface.kind[3] = data.len() as f32 % 64.0;
             data.push(DrawData {
                 model: matrix.0.map(|c| c.map(|v| v as f32)),
+                still: still.0.map(|c| c.map(|v| v as f32)),
                 normal: normal.map(|c| {
                     let c = space::unit(mul(c, sign), c).map(|v| v * space::long(c));
                     [c[0] as f32, c[1] as f32, c[2] as f32, 0.0]
@@ -492,10 +618,11 @@ impl World {
             surface.surface[..2].copy_from_slice(&[thing.metal, thing.rough]);
             let holes = thing.color[3] < 1.0;
             surface.kind[0] = if holes { 2.0 } else { 0.0 };
-            add(&thing.matrix, mesh.bounds, surface);
+            add(&thing.matrix, &still.matrix, mesh.bounds, surface);
             calls.push(Call {
                 mesh,
                 moves: &mesh.moves,
+                still: &mesh.moves,
                 paint: &self.plain,
                 holes,
             });
@@ -508,9 +635,11 @@ impl World {
         for (node, n) in model.nodes.iter().enumerate().filter(|(_, n)| n.shown) {
             let Some(mesh) = n.mesh else { continue };
             let own = thing.matrix.times(&pose.nodes[node]);
+            let still_pose = still.pose.as_ref().unwrap_or(pose);
+            let still_own = still.matrix.times(&still_pose.nodes[node]);
             for (k, mesh) in on_gpu.meshes[mesh].iter().enumerate() {
                 let key = (thing.id, node, k);
-                let bent = moved.get(&key).zip(self.moving.get(&key));
+                let bent = moved.get(&key).zip(moving.get(&key));
                 let (moves, bounds) = match bent {
                     Some((bounds, buffer)) => (buffer, *bounds),
                     None => (&mesh.moves, mesh.bounds),
@@ -520,6 +649,7 @@ impl World {
                 let paint = &on_gpu.paints[mesh.material];
                 add(
                     if boned { &thing.matrix } else { &own },
+                    if boned { &still.matrix } else { &still_own },
                     bounds,
                     paint.surface,
                 );
@@ -527,6 +657,11 @@ impl World {
                 calls.push(Call {
                     mesh,
                     moves,
+                    still: self
+                        .still
+                        .get(&key)
+                        .filter(|_| bent.is_some())
+                        .unwrap_or(moves),
                     paint,
                     holes,
                 });
@@ -534,7 +669,7 @@ impl World {
         }
     }
 
-    fn view(&self, shot: &Shot, i: u32, lights: usize, see_through: f32) -> FrameData {
+    fn view(&self, shot: &Shot, i: u32, lights: usize, rays: bool, see_through: f32) -> FrameData {
         let Camera {
             at,
             axes: [right, up, back],
@@ -595,13 +730,70 @@ impl World {
                 0.0,
             ],
             sample: [see_through, w as f32, h as f32, 0.0],
+            ground: shot
+                .things
+                .iter()
+                .find(|t| t.shape == Shape::Ground)
+                .map_or([0.0; 4], |t| {
+                    let [r, g, b, a] = t.color;
+                    let matt = a * (1.0 - t.metal);
+                    [r * matt, g * matt, b * matt, t.matrix.0[3][1] as f32]
+                }),
+            rays: [
+                f32::from(rays),
+                // Every subframe takes the next few directions, and starts again after the last.
+                (i as usize * SKY_RAYS % self.rays.len().max(1)) as f32,
+                f32::from(shot.things.iter().any(|t| t.shape == Shape::Ground)),
+                0.0,
+            ],
         }
     }
+}
+
+/// The vertices that bones and morph shapes move, into buffers of their own.
+fn bend(gpu: &Gpu, stage: &Stage, shot: &Shot, buffers: &mut Buffers) -> AllBounds {
+    let mut moved = AllBounds::new();
+    for thing in &shot.things {
+        let (Shape::Model(name), Some(pose)) = (thing.shape, &thing.pose) else {
+            continue;
+        };
+        let model = &stage.models[name].model;
+        for (node, n) in model.nodes.iter().enumerate().filter(|(_, n)| n.shown) {
+            let Some(mesh) = n.mesh else { continue };
+            let bones = model.bones(pose, node);
+            for (k, part) in model.meshes[mesh].parts.iter().enumerate() {
+                if !moves(part, &bones) {
+                    continue;
+                }
+                let (vertices, bounds) = shaped(part, &bones, &pose.weights[node]);
+                let key = (thing.id, node, k);
+                let buffer = buffers
+                    .entry(key)
+                    .or_insert_with(|| gpu.buffer(vertices.len() * size_of::<Moves>(), B::VERTEX));
+                gpu.queue
+                    .write_buffer(buffer, 0, bytemuck::cast_slice(&vertices));
+                moved.insert(key, bounds);
+            }
+        }
+    }
+    moved
+}
+
+/// Views and their subframe numbers, as the shader reads them.
+fn casts(views: impl Iterator<Item = ([[f32; 4]; 4], f32)>) -> Vec<f32> {
+    let mut all = vec![];
+    for (clip, sample) in views {
+        all.extend_from_slice(clip.as_flattened());
+        all.push(sample);
+        all.resize(all.len().next_multiple_of(CAST / 4), 0.0);
+    }
+    all
 }
 
 /// Each view of a lamp starts at a multiple of this many bytes.
 const CAST: usize = 256;
 
+/// A pass onto empty pictures. With both, the depth stays as an earlier pass left it.
 fn clear<'e>(
     encoder: &'e mut wgpu::CommandEncoder,
     color: impl Into<Option<&'e wgpu::TextureView>>,
@@ -622,7 +814,11 @@ fn clear<'e>(
         depth_stencil_attachment: depth.map(|view| wgpu::RenderPassDepthStencilAttachment {
             view,
             depth_ops: Some(wgpu::Operations {
-                load: wgpu::LoadOp::Clear(0.0),
+                load: if colors[0].is_some() {
+                    wgpu::LoadOp::Load
+                } else {
+                    wgpu::LoadOp::Clear(0.0)
+                },
                 store: wgpu::StoreOp::Store,
             }),
             stencil_ops: None,
@@ -642,6 +838,7 @@ fn draw(
         pass.set_bind_group(1, &call.paint.group, &[]);
         pass.set_vertex_buffer(0, call.moves.slice(..));
         pass.set_vertex_buffer(1, call.mesh.stays.slice(..));
+        pass.set_vertex_buffer(3, call.still.slice(..));
         pass.set_index_buffer(call.mesh.corners.slice(..), wgpu::IndexFormat::Uint32);
         pass.draw_indexed(0..call.mesh.count, 0, i as u32..i as u32 + 1);
     }
@@ -1008,6 +1205,38 @@ fn surface(m: &Material, slots: &[(Option<Texture>, bool); PICTURES]) -> Surface
             }
         }),
     }
+}
+
+/// What all directions of the sky weigh for every normal.
+fn ray_cube(gpu: &Gpu, rays: &[Ray]) -> wgpu::TextureView {
+    let four = |r: &Ray| {
+        let ([x, y, z], [a, b, c]) = (r.toward, r.light);
+        [x, y, z, 0.0, a, b, c, r.part].map(|v| v as f32)
+    };
+    let data: Vec<[f32; 8]> = if rays.is_empty() {
+        vec![[0.0; 8]]
+    } else {
+        rays.iter().map(four).collect()
+    };
+    let subframe = SKY_RAYS as f32 / data.len() as f32;
+    let data = gpu.filled(&data, B::STORAGE);
+    let usage = U::RENDER_ATTACHMENT | U::TEXTURE_BINDING;
+    let t = gpu.texture([32; 2], 6, 1, LIGHT, usage);
+    let mut encoder = gpu.encoder();
+    for face in 0..6 {
+        let job = gpu.filled(&[face as f32, subframe, 0.0, 0.0], B::UNIFORM);
+        gpu.cover(
+            &mut encoder,
+            &gpu.slice(&t, face, 0),
+            &gpu.pipes.gathered,
+            &[(0, job.as_entire_binding()), (4, data.as_entire_binding())],
+        );
+    }
+    gpu.queue.submit([encoder.finish()]);
+    t.create_view(&wgpu::TextureViewDescriptor {
+        dimension: Some(wgpu::TextureViewDimension::Cube),
+        ..Default::default()
+    })
 }
 
 /// The sky for shine, blurred more in every smaller copy, and the sky for matt surfaces.

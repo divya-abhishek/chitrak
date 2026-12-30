@@ -115,6 +115,24 @@ fn blurred(v: V) -> @location(0) vec4f {
     return vec4f(sum / weight, 1.0);
 }
 
+struct Ray {
+    toward: vec4f,
+    light: vec4f,
+}
+@group(0) @binding(4) var<storage, read> rays: array<Ray>;
+
+// The weights that `under_matt` in world.wgsl gives to all directions.
+@fragment
+fn gathered(v: V) -> @location(0) vec4f {
+    let n = direction(v.uv);
+    var sum = vec4f(0.0);
+    for (var i = 0u; i < arrayLength(&rays); i++) {
+        sum += max(dot(n, rays[i].toward.xyz), 0.0) * rays[i].light;
+    }
+    // The sum for as many directions as one subframe has.
+    return sum * job.n.y;
+}
+
 // How much light a surface reflects in all: x and y for shine (times the
 // colour head on, plus), z for cloth. Across: the angle of view, down: roughness.
 @fragment

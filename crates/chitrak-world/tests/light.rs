@@ -216,6 +216,65 @@ fn a_square_light_gives_the_light_of_its_whole_surface() {
     }
 }
 
+/// The part of the sky that a square roof hides from the floor under its middle.
+fn hidden_by_roof(half: f32, height: f32) -> f32 {
+    let x = half / height;
+    let root = (1.0 + x * x).sqrt();
+    4.0 / PI * (x / root) * (x / root).atan()
+}
+
+/// A black roof under a white sky: the floor loses what the roof hides, and no more.
+#[test]
+fn a_roof_keeps_the_light_of_the_sky_out() {
+    let floor = |color: &str, more: &str| {
+        let body = format!(
+            "  camera at 0,0.2,9 look 0,0,0 ortho 0.2 tone none\n  sky \"white.hdr\"\n  ground fill {color} rough 1\n{more}"
+        );
+        at(&frame(&body, 0), 100, 100)[0]
+    };
+    // White less black leaves the matt part, which the formula is for.
+    let matt = |more: &str| floor("#FFFFFF", more) - floor("#000000", more);
+    let open = matt("");
+    let mut worst = 0.0f32;
+    for height in [0.25f32, 0.5, 1.0, 3.0] {
+        let roof =
+            format!("  box size 2x0.02x2 anchor bottom at 0,{height},0 fill #000000 rough 1");
+        let got = matt(&roof) / open;
+        let want = 1.0 - hidden_by_roof(1.0, height);
+        println!("roof {height} m up: {got:.4} of the light, expected {want:.4}");
+        worst = worst.max((got - want).abs());
+    }
+    assert!(worst < 0.03, "{worst} of the light too much or too little");
+}
+
+/// Undersides see the floor, which sends back its own share of the sky.
+#[test]
+fn undersides_are_lit_by_the_floor_and_not_by_the_sky_under_it() {
+    // White less black leaves the matt part.
+    let matt = |ground: &str| {
+        let ball = |color: &str| {
+            let body = format!(
+                "  camera at 0,1,9 look 0,1,0 ortho 1.2 tone none\n  sky \"white.hdr\"\n{ground}  sphere size 1 at 0,1,0 fill {color} rough 1"
+            );
+            frame(&body, 0)
+        };
+        let (white, black) = (ball("#FFFFFF"), ball("#000000"));
+        // Just under the highest point of the ball, and just above the lowest.
+        [22, 177].map(|y| at(&white, 100, y)[0] - at(&black, 100, y)[0])
+    };
+    let (alone, above) = (matt(""), matt("  ground fill #808080 rough 1\n"));
+    // The surface leans 21 degrees there, so 3.5% of what it sees is on the other side.
+    // #808080 sends back 0.216 of the light.
+    let (few, floor) = (0.035, 0.216);
+    near("top", above[0] / alone[0], 1.0 - few + few * floor, 2.0);
+    near(
+        "underside",
+        above[1] / alone[1],
+        few + (1.0 - few) * floor,
+        5.0,
+    );
+}
+
 /// A painted-on bump does not stand out into light that only grazes the surface
 /// (Estevez, Lecocq and Stein 2019, as in Cycles).
 #[test]

@@ -52,6 +52,8 @@ pub(crate) struct Pipes {
     pub frame: wgpu::BindGroupLayout,
     pub cast: wgpu::BindGroupLayout,
     pub material: wgpu::BindGroupLayout,
+    pub first: wgpu::RenderPipeline,
+    pub first_holes: wgpu::RenderPipeline,
     pub world: wgpu::RenderPipeline,
     pub sky: wgpu::RenderPipeline,
     pub shadow: wgpu::RenderPipeline,
@@ -61,6 +63,7 @@ pub(crate) struct Pipes {
     pub half: [wgpu::RenderPipeline; 3],
     pub to_cube: wgpu::RenderPipeline,
     pub blurred: wgpu::RenderPipeline,
+    pub gathered: wgpu::RenderPipeline,
     pub reflected: wgpu::RenderPipeline,
 }
 
@@ -460,6 +463,9 @@ impl Pipes {
             (7, S::FRAGMENT, picture(Dim::Cube, false)),
             (8, S::FRAGMENT, picture(Dim::D2, false)),
             (9, S::FRAGMENT, smooth),
+            (11, S::FRAGMENT, buffer(false, false)),
+            (12, S::FRAGMENT, picture(Dim::D2Array, true)),
+            (13, S::FRAGMENT, picture(Dim::Cube, false)),
         ]);
         let cast = layout(&[
             (1, both, buffer(false, false)),
@@ -501,10 +507,12 @@ impl Pipes {
             })
         };
         use wgpu::VertexStepMode::{Instance, Vertex};
+        let still = [attribute(Float32x3, 0, 6)];
         let vertices = [
             vertices(MOVES, &moves, Vertex),
             vertices(STAYS, &stays, Vertex),
             vertices(4, &number, Instance),
+            vertices(MOVES, &still, Vertex),
         ];
         let depth = wgpu::DepthStencilState {
             format: DEPTH,
@@ -557,6 +565,16 @@ impl Pipes {
         let drawn = [Some(&frame), Some(&material)];
         let casts = [Some(&cast), Some(&material)];
         Pipes {
+            first: pipe(&world, Some(&drawn), "vs", None, true, None, true),
+            first_holes: pipe(
+                &world,
+                Some(&drawn),
+                "vs",
+                Some("fs_first"),
+                true,
+                None,
+                true,
+            ),
             world: pipe(
                 &world,
                 Some(&drawn),
@@ -598,6 +616,7 @@ impl Pipes {
             half: HALVED.map(|f| simple(&prepare, "half_size", f)),
             to_cube: simple(&prepare, "to_cube", LIGHT),
             blurred: simple(&prepare, "blurred", LIGHT),
+            gathered: simple(&prepare, "gathered", LIGHT),
             reflected: simple(&prepare, "reflected", LIGHT),
             frame,
             cast,
