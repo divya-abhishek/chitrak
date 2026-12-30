@@ -78,51 +78,18 @@ pub fn load(
             "Check its spelling and folder",
         )
     })?;
-    let mut bytes = vec![];
-    std::fs::File::open(&path)
-        .and_then(|f| f.take(MAX_FILE + 1).read_to_end(&mut bytes))
-        .map_err(|e| {
-            fail(
-                MISSING_FILE,
-                format!("{shown} cannot be opened: {e}"),
-                "Check that it is a file you may read",
-            )
-        })?;
-    if bytes.len() as u64 > MAX_FILE {
-        return Err(fail(
-            SCENE_ERROR,
-            format!("{shown} is larger than 32 MB"),
-            "Split the scene into smaller ones",
-        ));
-    }
-    let ends = |with: &str| {
-        path.extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case(with))
+    let scene = if is_model(&path) {
+        if !set.is_empty() {
+            return Err(fail(
+                SCENE_ERROR,
+                "--set changes a value in a scene, and there is no scene".into(),
+                "Leave --set out, or put the model in a scene",
+            ));
+        }
+        turntable(&path)?
+    } else {
+        read(&path, file, set)?
     };
-    if ends("glb") || ends("gltf") {
-        return Err(fail(
-            SCENE_ERROR,
-            format!("{shown}: 3D models cannot be rendered yet"),
-            "Use a .scene or .svg file",
-        ));
-    }
-    let svg = is_svg(&path).then(|| around(&path, &bytes)).transpose()?;
-    let text = String::from_utf8(bytes).map_err(|_| {
-        fail(
-            SCENE_ERROR,
-            format!("{shown} is not a text file in UTF-8"),
-            "Save it as UTF-8 in your text editor",
-        )
-    })?;
-    let scene = match svg {
-        Some(scene) => Ok(scene),
-        None if ends("json") => Scene::from_json(&text),
-        None => Scene::parse(&text, set),
-    };
-    let scene = scene.map_err(|errors| Failure {
-        code: SCENE_ERROR,
-        errors,
-    })?;
 
     let home = path.parent().unwrap_or(&path).to_path_buf();
     let mut allowed = vec![home.clone()];
@@ -152,10 +119,79 @@ pub fn load(
     }
 }
 
+/// Reads a scene, or puts one around a drawing.
+fn read(path: &Path, file: &Path, set: &[(String, String)]) -> Result<Scene, Failure> {
+    let shown = file.display();
+    let fail = |code, message: String, fix: &str| Failure {
+        code,
+        errors: vec![Error::new(0, message, fix)],
+    };
+    let mut bytes = vec![];
+    std::fs::File::open(path)
+        .and_then(|f| f.take(MAX_FILE + 1).read_to_end(&mut bytes))
+        .map_err(|e| {
+            fail(
+                MISSING_FILE,
+                format!("{shown} cannot be opened: {e}"),
+                "Check that it is a file you may read",
+            )
+        })?;
+    if bytes.len() as u64 > MAX_FILE {
+        return Err(fail(
+            SCENE_ERROR,
+            format!("{shown} is larger than 32 MB"),
+            "Split the scene into smaller ones",
+        ));
+    }
+    let svg = is_svg(path).then(|| around(path, &bytes)).transpose()?;
+    let text = String::from_utf8(bytes).map_err(|_| {
+        fail(
+            SCENE_ERROR,
+            format!("{shown} is not a text file in UTF-8"),
+            "Save it as UTF-8 in your text editor",
+        )
+    })?;
+    let scene = match svg {
+        Some(scene) => Ok(scene),
+        None if ends(path, "json") => Scene::from_json(&text),
+        None => Scene::parse(&text, set),
+    };
+    scene.map_err(|errors| Failure {
+        code: SCENE_ERROR,
+        errors,
+    })
+}
+
+fn ends(path: &Path, with: &str) -> bool {
+    path.extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(with))
+}
+
+/// Whether the file is a 3D model that is rendered without a scene.
+pub fn is_model(file: &Path) -> bool {
+    ends(file, "glb") || ends(file, "gltf")
+}
+
+/// One slow turn of a model in a studio.
+fn turntable(path: &Path) -> Result<Scene, Failure> {
+    let mut scene =
+        Scene::parse(include_str!("turntable.scene"), &[]).map_err(|errors| Failure {
+            code: SCENE_ERROR,
+            errors,
+        })?;
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    for o in scene.objects.iter_mut().flat_map(|w| &mut w.objects) {
+        o.line = 0;
+        if o.kind == Kind::Model {
+            o.content = name.to_string();
+        }
+    }
+    Ok(scene)
+}
+
 /// Whether the file is a drawing that is rendered without a scene.
 pub fn is_svg(file: &Path) -> bool {
-    file.extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("svg"))
+    ends(file, "svg")
 }
 
 /// A transparent scene of one frame with nothing but this SVG file in it.

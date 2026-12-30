@@ -711,8 +711,8 @@ fn the_other_tones_are_exact() {
 }
 
 #[test]
-fn what_cannot_be_drawn_yet_is_named() {
-    let text = "size 9x9 fps 30 length 1s\nfont \"a.ttf\"\nworld\n  text \"Hi\" size 1 fill #FFFFFF\n  model \"gone.glb\"\n  sky \"broken.hdr\"";
+fn missing_and_broken_files_are_named() {
+    let text = "size 9x9 fps 30 length 1s\nworld\n  image \"gone.png\" size 1x1\n  model \"gone.glb\"\n  sky \"broken.hdr\"";
     let scene = Scene::parse(text, &[]).unwrap();
     let load = |name: &str| {
         if name == "broken.hdr" {
@@ -726,6 +726,6 @@ fn what_cannot_be_drawn_yet_is_named() {
         .unwrap();
     let said = format!("{errors:?}");
     println!("{said}");
-    assert_eq!(errors.iter().map(|e| e.line).collect::<Vec<_>>(), [4, 5, 6]);
-    assert!(said.contains("text") && said.contains("gone.glb") && said.contains("broken.hdr"));
+    assert_eq!(errors.iter().map(|e| e.line).collect::<Vec<_>>(), [3, 4, 5]);
+    assert!(said.contains("gone.png") && said.contains("gone.glb") && said.contains("broken.hdr"));
 }

@@ -403,7 +403,7 @@ fn an_svg_file_renders_without_a_scene() {
     std::fs::write(dir.join("model.glb"), b"glTF\x02\0\0\0").unwrap();
     let (code, said) = run("model.glb", "d.png", &[]);
     assert!(
-        code == Some(2) && said.contains("3D models cannot be rendered yet"),
+        code == Some(2) && said.contains("model.glb") && said.contains("fix:"),
         "{said}"
     );
 }
@@ -463,24 +463,61 @@ fn the_world_moves_in_videos_and_is_see_through_in_folders() {
 }
 
 #[test]
-fn wrong_devices_and_unfinished_words_of_3d_are_explained() {
+fn wrong_devices_are_explained() {
     let dir = project("world-wrong", WORLD);
     let (code, said) = render(&dir, "a.png", &["--device", "no such card"]);
     assert_eq!(code, Some(4), "{said}");
     assert!(said.contains("no device is called no such card"), "{said}");
-    let dir = project(
-        "world-text",
-        "size 9x9 fps 1 length 1s\nfont \"f.ttf\"\nworld\n  text \"Hi\" size 1 fill #FFFFFF",
-    );
-    std::fs::copy(
-        format!("{SUITES}/assets/fonts/Inter.ttf"),
-        dir.join("f.ttf"),
-    )
-    .unwrap();
-    let (code, said) = render(&dir, "a.png", &[]);
-    assert_eq!(code, Some(2), "{said}");
-    assert!(
-        said.contains(":4:") && said.contains("cannot be drawn yet"),
-        "{said}"
-    );
+}
+
+#[test]
+fn a_model_file_becomes_a_turntable_without_a_scene() {
+    let dir = project("turntable", "");
+    // A quote or a space in the name must not matter.
+    let name = "my 'car'.glb";
+    std::fs::copy(format!("{SUITES}/assets/models/ToyCar.glb"), dir.join(name)).unwrap();
+    let run = |file: &str, out: &str, more: &[&str]| {
+        let (file, out) = (dir.join(file), dir.join(out));
+        let (file, out) = (file.to_str().unwrap(), out.to_str().unwrap());
+        let mut args = vec!["render", file, "-o", out, "--quality", "draft"];
+        args.extend(more);
+        let done = chitrak(&args);
+        (done.status.code(), text(&done.stdout) + &text(&done.stderr))
+    };
+    let small = ["--size", "320x180"];
+    let (code, said) = run(name, "spin.mp4", &small);
+    assert_eq!(code, Some(0), "{said}");
+    assert!(said.contains("240 frames, 320x180"), "{said}");
+    assert!(dir.join("spin.mp4").metadata().unwrap().len() > 10_000);
+
+    let still = |n: &str| {
+        let out = format!("{n}.png");
+        let (code, said) = run(name, &out, &[&small[..], &["--frame", n]].concat());
+        assert_eq!(code, Some(0), "{said}");
+        open(dir.join(out))
+    };
+    let (first, half, last) = (still("0"), still("120"), still("239"));
+    let differ = |a: &Picture, b: &Picture| {
+        let far = |(a, b): (&u8, &u8)| f64::from(a.abs_diff(*b));
+        a.data.iter().zip(&b.data).map(far).sum::<f64>() / a.data.len() as f64
+    };
+    let (turn, close) = (differ(&first, &half), differ(&first, &last));
+    println!("half a turn {turn:.2}, last frame to first {close:.2}");
+    // It turns, and starts again without a jump.
+    assert!(turn > 0.5 && close < turn / 2.0, "{turn} {close}");
+    // The car stands in the middle, upright, with room above and below.
+    let at = |x: usize, y: usize| &first.data[(y * 320 + x) * 3..][..3];
+    let wall = at(4, 4);
+    let far = |a: &[u8]| {
+        a.iter()
+            .zip(wall)
+            .map(|(a, b)| a.abs_diff(*b))
+            .max()
+            .unwrap()
+    };
+    assert!(far(at(160, 90)) > 25, "nothing in the middle");
+    assert!((0..320).all(|x| far(at(x, 2)) < 12), "no room above");
+
+    let (code, said) = run(name, "a.png", &["--set", "x=1"]);
+    assert!(code == Some(2) && said.contains("no scene"), "{said}");
 }

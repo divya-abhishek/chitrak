@@ -1,0 +1,10 @@
+size 1920x1080  fps 30  length 8s
+background #C9C3B8
+
+world
+  camera lens 70
+  sky studio power 0.7
+  light area at 1.6,2.2,1.8 look 0,0.4,0 size 1.2 power 70 fill #FFF1E0
+  ground fill #C9C3B8 rough 0.45
+  model "it.glb" fit 1 anchor bottom
+    turn: 0s 0deg, 8s 360deg ease linear

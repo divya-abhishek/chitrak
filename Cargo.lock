@@ -214,6 +214,7 @@ dependencies = [
  "png",
  "resvg",
  "serde_json",
+ "skrifa",
  "usvg",
  "vello_cpu",
  "zune-jpeg",

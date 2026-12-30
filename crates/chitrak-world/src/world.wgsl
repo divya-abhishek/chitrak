@@ -34,7 +34,7 @@ struct Draw {
     still: mat4x4f,
     normal: array<vec4f, 3>,
     color: vec4f,
-    // The light it gives off, and 1 if it is not lit.
+    // The light it gives off, and 1 if it is not lit, 2 if its picture also has the opacity in its light.
     glow: vec4f,
     // Metal, rough, normal scale, shade strength.
     surface: vec4f,
@@ -177,7 +177,10 @@ fn fs_shadow(v: V) {
 
 // Only the depth, so that hidden surfaces are never lit.
 @fragment
-fn fs_first(v: V) {
+fn fs_first(v: V, @builtin(front_facing) front: bool) {
+    // What is not lit must not cover either.
+    let kind = draws[v.draw].kind;
+    if front == (kind.z > 0.5) && kind.y < 0.5 { discard; }
     let alpha = draws[v.draw].color.a * v.color.a * textureSampleBias(t_color, s_color, place(v.draw, 0u, v.uv), frame.n.z).a;
     if hidden(v.draw, alpha, v.clip.xy, frame.sample.x) { discard; }
 }
@@ -331,6 +334,7 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     if !outside && kind.y < 0.5 { discard; }
     if hidden(i, base.a, v.clip.xy, frame.sample.x) { discard; }
     let glow = draws[i].glow;
+    if glow.w > 1.5 { return vec4f(base.rgb * draws[i].color.a / max(base.a, 1e-3), 1.0); }
     if glow.w > 0.5 { return vec4f(base.rgb, 1.0); }
 
     let eye = normalize(select(frame.eye.xyz - v.at, frame.back.xyz, frame.eye.w > 0.5));

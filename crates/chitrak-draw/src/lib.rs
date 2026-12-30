@@ -5,18 +5,21 @@
 #![forbid(unsafe_code)]
 
 mod blur;
+mod cards;
 mod eval;
 mod picture;
+mod solid;
 mod text;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+pub use cards::{Card, Cards, is_solid};
 use chitrak_scene::{Color, Error, Kind, Moment, Object, Paint, Prop, Scene, Stop, Value};
 use eval::Look;
-use parley::PositionedLayoutItem;
 use picture::Picture;
 pub use picture::{pixels, svg_size};
+pub use solid::Solid;
 use text::{Font, Laid, Texts};
 use vello_cpu::color::HueDirection;
 use vello_cpu::kurbo::{
@@ -54,6 +57,11 @@ pub struct Canvas {
 impl Artist {
     /// Loads every font and picture, and checks that the fonts have every letter.
     pub fn new(scene: Scene, load: Load) -> Result<Artist, Vec<Error>> {
+        Artist::with_room(scene, load, &mut ROOM.clone())
+    }
+
+    /// `room` is how many bytes of pixels may still be decoded.
+    fn with_room(scene: Scene, load: Load, room: &mut u64) -> Result<Artist, Vec<Error>> {
         let mut artist = Artist {
             scene,
             fonts: HashMap::new(),
@@ -61,13 +69,7 @@ impl Artist {
         };
         let mut errors = vec![];
         let objects = std::mem::take(&mut artist.scene.objects);
-        artist.prepare(
-            &objects,
-            load,
-            &mut ROOM.clone(),
-            &mut HashSet::new(),
-            &mut errors,
-        );
+        artist.prepare(&objects, load, room, &mut HashSet::new(), &mut errors);
         let mut texts = Texts::new(&artist.fonts);
         artist.letters(&objects, &mut texts, &mut errors);
         artist.scene.objects = objects;
@@ -643,14 +645,7 @@ fn shape(
         return;
     };
     context.set_transform(transform * Affine::translate(area.origin().to_vec2()));
-    for item in laid
-        .layout
-        .lines()
-        .flat_map(|l| l.items().collect::<Vec<_>>())
-    {
-        let PositionedLayoutItem::GlyphRun(glyphs) = item else {
-            continue;
-        };
+    for glyphs in laid.glyph_runs() {
         let run = glyphs.run();
         let places = glyphs.positioned_glyphs().map(|g| Glyph {
             id: g.id,

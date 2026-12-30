@@ -2,6 +2,7 @@
 use std::collections::HashMap;
 
 use bytemuck::{Pod, Zeroable};
+use chitrak_draw::{Card, Solid};
 use chitrak_model::{Cover, Edge, Material, Matrix, Part, Texture};
 use chitrak_scene::{Error, Scene};
 use wgpu::{BindingResource as Res, BufferUsages as B, TextureUsages as U};
@@ -107,6 +108,13 @@ struct OnGpu {
     paints: Vec<Paint>,
 }
 
+/// A text or flat image as it looks in one frame.
+struct Title {
+    key: Vec<u64>,
+    /// Nothing when there is nothing to see, as with a text of size 0.
+    drawn: Option<(Mesh, Paint)>,
+}
+
 /// A stage on a GPU, for pictures of one size.
 pub struct World {
     gpu: Gpu,
@@ -116,6 +124,8 @@ pub struct World {
     shapes: [Mesh; 3],
     plain: Paint,
     models: HashMap<String, OnGpu>,
+    /// Texts and flat images, by object.
+    titles: HashMap<usize, Title>,
     /// Vertices of parts that bones or morph shapes move, by object, node and part.
     moving: Buffers,
     /// The same at the middle of the frame, for the shadows of the sky.
@@ -156,6 +166,8 @@ struct Call<'a> {
     still: &'a wgpu::Buffer,
     paint: &'a Paint,
     holes: bool,
+    /// Mirrored, or seen from both sides: the GPU cannot tell its back.
+    odd: bool,
 }
 
 /// The view of a lamp for one shadow picture.
@@ -366,6 +378,7 @@ impl World {
             shapes,
             plain,
             models,
+            titles: HashMap::new(),
             draws,
             numbers,
             frame,
@@ -406,6 +419,7 @@ impl World {
         let mut encoder = self.gpu.encoder();
         clear(&mut encoder, &self.gpu.slice(&self.sums[0], 0, 0), None);
         self.gpu.queue.submit([encoder.finish()]);
+        self.write_titles(frame)?;
         let sky = self.sky_pictures(frame)?;
         for i in 0..self.samples {
             self.subframe(frame, i, sky)?;
@@ -416,6 +430,31 @@ impl World {
         }
         self.gpu.ok()?;
         Ok(self.samples as usize % 2)
+    }
+
+    /// Makes every text and flat image that looks different from the frame before.
+    fn write_titles(&mut self, frame: u32) -> Result<(), String> {
+        let shot = self.stage.shot(frame, 0.0);
+        for thing in &shot.things {
+            let Some(key) = self.stage.card_key(thing) else {
+                continue;
+            };
+            if self.titles.get(&thing.id).is_some_and(|t| t.key == key) {
+                continue;
+            }
+            let drawn = if thing.shape == Shape::Solid {
+                let body = self.stage.solid(thing);
+                body.map(|body| letters(&self.gpu, body))
+            } else {
+                let most = if self.samples > 4 { 4096 } else { 2048 };
+                let card = self.stage.card(thing, most);
+                card.map(|card| title(&self.gpu, card))
+            };
+            self.titles.insert(thing.id, Title { key, drawn });
+            self.sky_drawn = None;
+            self.gpu.wait()?;
+        }
+        Ok(())
     }
 
     fn subframe(&mut self, frame: u32, i: u32, sky: bool) -> Result<(), String> {
@@ -474,7 +513,15 @@ impl World {
             let mut pass = clear(&mut encoder, None, Some(&self.depth));
             pass.set_bind_group(0, &self.frame_group, &[]);
             pass.set_vertex_buffer(2, self.numbers.slice(..));
-            draw(&mut pass, &calls, &gpu.pipes.first, &gpu.pipes.first_holes);
+            for (i, call) in calls.iter().enumerate() {
+                let careful = call.holes || call.odd;
+                pass.set_pipeline(if careful {
+                    &gpu.pipes.first_holes
+                } else {
+                    &gpu.pipes.first
+                });
+                triangles(&mut pass, i, call);
+            }
         }
         {
             let mut pass = clear(&mut encoder, &self.light, Some(&self.depth));
@@ -597,6 +644,7 @@ impl World {
             let sign = if mirrored { -1.0 } else { 1.0 };
             surface.kind[2] = f32::from(mirrored);
             surface.kind[3] = data.len() as f32 % 64.0;
+            let odd = mirrored || surface.kind[1] > 0.5;
             data.push(DrawData {
                 model: matrix.0.map(|c| c.map(|v| v as f32)),
                 still: still.0.map(|c| c.map(|v| v as f32)),
@@ -606,9 +654,31 @@ impl World {
                 }),
                 surface,
             });
+            odd
         };
+        if thing.shape == Shape::Card {
+            let title = self.titles.get(&thing.id).and_then(|t| t.drawn.as_ref());
+            let Some((mesh, paint)) = title else { return };
+            let mut surface = paint.surface;
+            surface.color = thing.color;
+            let odd = add(&thing.matrix, &still.matrix, mesh.bounds, surface);
+            calls.push(Call {
+                mesh,
+                moves: &mesh.moves,
+                still: &mesh.moves,
+                paint,
+                holes: true,
+                odd,
+            });
+            return;
+        }
         let Shape::Model(name) = thing.shape else {
+            let title = self.titles.get(&thing.id).and_then(|t| t.drawn.as_ref());
             let mesh = match thing.shape {
+                Shape::Solid => match title {
+                    Some((mesh, _)) => mesh,
+                    None => return,
+                },
                 Shape::Box => &self.shapes[0],
                 Shape::Sphere => &self.shapes[1],
                 _ => &self.shapes[2],
@@ -618,13 +688,14 @@ impl World {
             surface.surface[..2].copy_from_slice(&[thing.metal, thing.rough]);
             let holes = thing.color[3] < 1.0;
             surface.kind[0] = if holes { 2.0 } else { 0.0 };
-            add(&thing.matrix, &still.matrix, mesh.bounds, surface);
+            let odd = add(&thing.matrix, &still.matrix, mesh.bounds, surface);
             calls.push(Call {
                 mesh,
                 moves: &mesh.moves,
                 still: &mesh.moves,
                 paint: &self.plain,
                 holes,
+                odd,
             });
             return;
         };
@@ -647,7 +718,7 @@ impl World {
                 // Bones already place the vertices in the model.
                 let boned = bent.is_some() && n.skin.is_some();
                 let paint = &on_gpu.paints[mesh.material];
-                add(
+                let odd = add(
                     if boned { &thing.matrix } else { &own },
                     if boned { &still.matrix } else { &still_own },
                     bounds,
@@ -664,6 +735,7 @@ impl World {
                         .unwrap_or(moves),
                     paint,
                     holes,
+                    odd,
                 });
             }
         }
@@ -835,13 +907,17 @@ fn draw(
 ) {
     for (i, call) in calls.iter().enumerate() {
         pass.set_pipeline(if call.holes { holes } else { solid });
-        pass.set_bind_group(1, &call.paint.group, &[]);
-        pass.set_vertex_buffer(0, call.moves.slice(..));
-        pass.set_vertex_buffer(1, call.mesh.stays.slice(..));
-        pass.set_vertex_buffer(3, call.still.slice(..));
-        pass.set_index_buffer(call.mesh.corners.slice(..), wgpu::IndexFormat::Uint32);
-        pass.draw_indexed(0..call.mesh.count, 0, i as u32..i as u32 + 1);
+        triangles(pass, i, call);
     }
+}
+
+fn triangles(pass: &mut wgpu::RenderPass, i: usize, call: &Call) {
+    pass.set_bind_group(1, &call.paint.group, &[]);
+    pass.set_vertex_buffer(0, call.moves.slice(..));
+    pass.set_vertex_buffer(1, call.mesh.stays.slice(..));
+    pass.set_vertex_buffer(3, call.still.slice(..));
+    pass.set_index_buffer(call.mesh.corners.slice(..), wgpu::IndexFormat::Uint32);
+    pass.draw_indexed(0..call.mesh.count, 0, i as u32..i as u32 + 1);
 }
 
 /// One point on the lamp, and the views that its shadows need.
@@ -1077,6 +1153,49 @@ fn mesh(gpu: &Gpu, part: &Part) -> Mesh {
         count: part.corners.len() as u32,
         material: part.material,
     }
+}
+
+/// Solid letters on the GPU.
+fn letters(gpu: &Gpu, body: Solid) -> (Mesh, Paint) {
+    let part = Part {
+        positions: body.positions,
+        normals: body.normals,
+        corners: body.corners,
+        ..Part::default()
+    };
+    let paint = Pictures::new(gpu, vec![]).paint(gpu, &Material::plain());
+    (mesh(gpu, &part), paint)
+}
+
+/// A card on the GPU: two triangles with its picture.
+fn title(gpu: &Gpu, card: Card) -> (Mesh, Paint) {
+    let [x0, y0, x1, y1] = card.edges.map(|v| v as f32);
+    let part = Part {
+        positions: vec![[x0, y0, 0.0], [x1, y0, 0.0], [x1, y1, 0.0], [x0, y1, 0.0]],
+        normals: vec![[0.0, 0.0, 1.0]; 4],
+        places: [vec![[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], vec![]],
+        corners: vec![0, 1, 2, 0, 2, 3],
+        ..Part::default()
+    };
+    let material = Material {
+        color_picture: Some(Texture {
+            image: 0,
+            set: 0,
+            edges: [Edge::Clamp; 2],
+            pixels: false,
+            offset: [0.0; 2],
+            turn: 0.0,
+            scale: [1.0; 2],
+        }),
+        cover: Cover::Blend,
+        both_sides: true,
+        unlit: true,
+        ..Material::plain()
+    };
+    let mut paint = Pictures::new(gpu, vec![(card.size, card.pixels)]).paint(gpu, &material);
+    // The light in the picture is already multiplied with its opacity.
+    paint.surface.glow[3] = 2.0;
+    (mesh(gpu, &part), paint)
 }
 
 /// The pictures of a model on the GPU, each as colours, as numbers, or both.

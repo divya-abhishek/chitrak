@@ -546,7 +546,11 @@ impl Pipes {
                     compilation_options: Default::default(),
                     buffers: if solid { &vertices } else { &[] },
                 },
-                primitive: Default::default(),
+                primitive: wgpu::PrimitiveState {
+                    // Only the first pass over solid things leaves this to the GPU.
+                    cull_mode: (vertex == "vs" && fragment.is_none()).then_some(wgpu::Face::Back),
+                    ..Default::default()
+                },
                 depth_stencil: with_depth.then(|| depth.clone()),
                 multisample: Default::default(),
                 fragment: fragment.map(|entry| wgpu::FragmentState {

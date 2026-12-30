@@ -111,3 +111,12 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Mean FLIP:** 0.133 from the 6 exact Cycles pictures (before: 0.158; EEVEE: 0.163). Hall 0.307 (0.435), chess set 0.162 (0.195), bottle 0.062 (0.065), car 0.080 (0.085); **chair 0.105 (0.095) and foxes 0.082 (0.070) got a little worse.** From the EEVEE previews 0.204 (0.125): in those, sky light passes through walls too.
 - **The hall is now too dark:** 68 of 255 on average, Cycles 90. What is missing there should be mostly light that bounces off the floor and walls, which chitrak does not do; that share was not measured. Blotches show on its ceiling and walls.
 - **Cost** (machine A, RTX 2060, 20 frames 1080p Final, start to file, middle of 3 runs): bottle 3.4 to 5.1 s, chess set 14.0 to 18.5 s, hall 7.7 to 8.8 s, foxes 3.4 to 5.3 s. Single 1080p Draft pictures on the processor: bottle 11.9 to 12.0 s, chess set 48.0 to 41.6 s (the depth pass saves more than the shadows cost).
+
+## 2026-12-31: Titles in the 3D world, and models without a scene
+
+- **Flat text and images** are drawn by the 2D part into a picture of at most 4096 pixels (Draft 2048) and placed in the world without lighting. They throw shadows.
+- **Solid text** is built from the outlines of the letters, cut into strips by our own code. Overlapping outlines, as in variable fonts, count once. The owner approved using `skrifa` directly for the outlines (it was already in the lock file through `vello_cpu`).
+- **`anchor bottom`** puts the lowest point of the letters on the floor, not the bottom of the line box. So "Higher" stands on its g.
+- A solid text whose font has no outlines is an error.
+- **A model file without a scene** becomes `crates/chitrak/src/turntable.scene`: 1920x1080, 30 fps, one turn in 8 seconds, studio sky, one area light, the whole model in view. A PNG shows the first frame. `--set` is refused, as there is no scene.
+- The depth pass now leaves out the backs of closed things. Before, single samples on the edge between two faces could go missing.

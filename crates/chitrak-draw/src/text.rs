@@ -5,8 +5,8 @@ use std::sync::Arc;
 use chitrak_scene::{Prop, Value};
 use parley::fontique::{Blob, Collection, CollectionOptions, FontInfoOverride, SourceCache};
 use parley::{
-    Alignment, AlignmentOptions, FontContext, FontFamily, FontWeight, Layout, LayoutContext,
-    LineHeight, OverflowWrap, StyleProperty,
+    Alignment, AlignmentOptions, FontContext, FontFamily, FontWeight, GlyphRun, Layout,
+    LayoutContext, LineHeight, OverflowWrap, PositionedLayoutItem, StyleProperty,
 };
 
 use crate::eval::Look;
@@ -119,6 +119,18 @@ impl Texts {
 }
 
 impl Laid {
+    pub fn glyph_runs(&self) -> Vec<GlyphRun<'_, ()>> {
+        let items = self
+            .layout
+            .lines()
+            .flat_map(|l| l.items().collect::<Vec<_>>());
+        let runs = items.filter_map(|i| match i {
+            PositionedLayoutItem::GlyphRun(run) => Some(run),
+            _ => None,
+        });
+        runs.collect()
+    }
+
     /// Letters the font does not have.
     pub fn missing(&self, text: &str) -> String {
         let mut missing = String::new();

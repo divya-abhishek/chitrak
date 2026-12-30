@@ -1,6 +1,8 @@
 //! The world of a scene with its files loaded, and where everything is at a moment.
+use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 
+use chitrak_draw::{Card, Cards, Solid, is_solid};
 use chitrak_model::{Matrix, Model, Pose};
 use chitrak_scene::{Color, Ease, Error, Kind, Moment, Object, Paint, Prop, Scene, Value, ease};
 
@@ -25,6 +27,9 @@ pub struct Stage {
     pub(crate) world: Object,
     pub(crate) models: BTreeMap<String, Loaded>,
     pub(crate) sky: Option<Sky>,
+    /// Flat texts and images, and which of them each object is.
+    cards: RefCell<Cards>,
+    card_of: HashMap<usize, usize>,
     fps: [u32; 2],
     /// Width and height of the picture.
     size: [u32; 2],
@@ -41,6 +46,10 @@ pub enum Shape<'a> {
     Sphere,
     Ground,
     Model(&'a str),
+    /// A flat text or image.
+    Card,
+    /// A text with depth.
+    Solid,
 }
 
 pub struct Thing<'a> {
@@ -50,6 +59,8 @@ pub struct Thing<'a> {
     /// From the model, or from a shape of size 1, to the world.
     pub matrix: Matrix,
     pub pose: Option<Pose>,
+    /// The middle of the frame, counted from the start of the object.
+    pub when: Moment,
     /// Linear colour and opacity, for shapes.
     pub color: [f32; 4],
     pub rough: f32,
@@ -206,10 +217,11 @@ fn direction(m: &Matrix, v: V3) -> V3 {
     sub(m.point(v), m.point([0.0; 3]))
 }
 
-fn all_kinds(objects: &[Object], found: &mut Vec<Kind>) {
+/// Every object, in the order of the lines. Its place in the list is its number.
+fn all<'a>(objects: &'a [Object], found: &mut Vec<&'a Object>) {
     for o in objects {
-        found.push(o.kind);
-        all_kinds(&o.objects, found);
+        found.push(o);
+        all(&o.objects, found);
     }
 }
 
@@ -222,7 +234,20 @@ impl Stage {
         let Some(world) = scene.objects.iter().find(|o| o.kind == Kind::World) else {
             return Ok(None);
         };
+        let mut errors = vec![];
+        let mut room = ROOM;
+        let mut listed = vec![];
+        all(&world.objects, &mut listed);
+        let of_card = |o: &Object| matches!(o.kind, Kind::Text3 | Kind::Image3);
+        let found = listed.iter().enumerate().filter(|(_, o)| of_card(o));
+        let (ids, flat): (Vec<usize>, Vec<&Object>) = found.unzip();
+        let cards = Cards::new(&flat, load, &mut room).or_else(|e| {
+            errors = e;
+            Cards::new(&[], load, &mut room)
+        })?;
         let mut stage = Stage {
+            cards: RefCell::new(cards),
+            card_of: ids.into_iter().enumerate().map(|(i, id)| (id, i)).collect(),
             world: world.clone(),
             models: BTreeMap::new(),
             sky: None,
@@ -232,12 +257,9 @@ impl Stage {
             whole: [[-0.5; 3], [0.5; 3]],
             notes: vec![],
         };
-        let mut errors = vec![];
-        let mut room = ROOM;
         stage.files(&world.objects, load, &mut room, &mut errors);
 
-        let mut kinds = vec![];
-        all_kinds(&world.objects, &mut kinds);
+        let kinds: Vec<Kind> = listed.iter().map(|o| o.kind).collect();
         let light = |k: &&Kind| matches!(k, Kind::Sun | Kind::Area | Kind::Point | Kind::Spot);
         let lights = kinds.iter().filter(light).count();
         if lights > MAX_LIGHTS {
@@ -265,32 +287,38 @@ impl Stage {
 
     /// Every thing with a surface, whenever it is shown.
     pub(crate) fn shapes(&self) -> Vec<Shape<'_>> {
-        fn walk<'a>(objects: &'a [Object], out: &mut Vec<Shape<'a>>) {
-            for o in objects {
-                match o.kind {
-                    Kind::Box3 => out.push(Shape::Box),
-                    Kind::Sphere => out.push(Shape::Sphere),
-                    Kind::Ground => out.push(Shape::Ground),
-                    Kind::Model => out.push(Shape::Model(&o.content)),
-                    _ => walk(&o.objects, out),
-                }
-            }
-        }
-        let mut out = vec![];
-        walk(&self.world.objects, &mut out);
-        out
+        let mut listed = vec![];
+        all(&self.world.objects, &mut listed);
+        listed.into_iter().filter_map(shape).collect()
+    }
+
+    /// Everything about a flat text or image that changes how it is drawn.
+    pub(crate) fn card_key(&self, thing: &Thing) -> Option<Vec<u64>> {
+        let i = *self.card_of.get(&thing.id)?;
+        Some(self.cards.borrow().key(i, thing.when))
+    }
+
+    pub(crate) fn card(&self, thing: &Thing, most: u32) -> Option<Card> {
+        let i = *self.card_of.get(&thing.id)?;
+        self.cards.borrow_mut().draw(i, thing.when, most)
     }
 
     /// The most shadow pictures that one moment can need.
     pub(crate) fn shadows(&self) -> usize {
-        let mut kinds = vec![];
-        all_kinds(&self.world.objects, &mut kinds);
-        let need = kinds.iter().map(|k| match k {
+        let mut listed = vec![];
+        all(&self.world.objects, &mut listed);
+        let need = listed.iter().map(|o| match o.kind {
             Kind::Sun => 1,
             Kind::Area | Kind::Point | Kind::Spot => 6,
             _ => 0,
         });
         need.sum()
+    }
+
+    /// The letters of a solid text, 1 deep.
+    pub(crate) fn solid(&self, thing: &Thing) -> Option<Solid> {
+        let i = *self.card_of.get(&thing.id)?;
+        self.cards.borrow_mut().solid(i, thing.when)
     }
 
     fn files(
@@ -312,14 +340,6 @@ impl Stage {
                 })
             };
             let done: Result<(), Problem> = match o.kind {
-                Kind::Text3 | Kind::Image3 => {
-                    errors.push(Error::new(
-                        o.line,
-                        format!("{} inside a world cannot be drawn yet", o.kind.name()),
-                        "Put it outside the world, where it is drawn flat over the 3D picture",
-                    ));
-                    continue;
-                }
                 Kind::Sky if name == "studio" => {
                     self.sky = Some(Sky::studio());
                     Ok(())
@@ -496,6 +516,25 @@ impl Stage {
                 };
                 (turned(look, [scale; 3]).times(&space::moved(by)), bounds)
             }
+            Kind::Text3 | Kind::Image3 => {
+                let i = *self.card_of.get(&s.id)?;
+                let mut cards = self.cards.borrow_mut();
+                let [x0, y0, x1, y1] = cards.area(i, look.now.frame)?;
+                let up = if bottom {
+                    -cards.bottom(i, look.now.frame)?
+                } else {
+                    0.0
+                };
+                let (deep, half) = if is_solid(look.o) {
+                    (look.number(Prop::Depth, 0.0).max(1e-6), 0.5)
+                } else {
+                    (1.0, 0.0)
+                };
+                let sides = [scale, scale, scale * deep];
+                let bounds = [[x0, y0, -half], [x1, y1, half]];
+                let up = space::moved([0.0, up, 0.0]);
+                (turned(look, sides).times(&up), bounds)
+            }
             _ => return None,
         };
         Some((s.parent.times(&matrix), bounds))
@@ -580,22 +619,19 @@ impl Stage {
         };
         for s in &seen {
             let look = &s.look;
-            let shape = match look.o.kind {
-                Kind::Box3 => Shape::Box,
-                Kind::Sphere => Shape::Sphere,
-                Kind::Ground => Shape::Ground,
-                Kind::Model => Shape::Model(&look.o.content),
+            match look.o.kind {
                 Kind::Sky => {
                     shot.sky_power = look.number(Prop::Power, 1.0);
                     shot.sky_turn = look.number(Prop::Turn, 0.0);
                     shot.sky_seen = look.word(Prop::Show) == Some("yes");
-                    continue;
                 }
                 Kind::Sun | Kind::Area | Kind::Point | Kind::Spot => {
                     shot.lights.push(light(s, target(s, Prop::Look)));
-                    continue;
                 }
-                _ => continue,
+                _ => {}
+            }
+            let Some(shape) = shape(look.o) else {
+                continue;
             };
             let Some((matrix, _)) = self.place(s) else {
                 continue;
@@ -613,7 +649,12 @@ impl Stage {
                 shape,
                 matrix,
                 pose,
-                color: look.fill(0.8),
+                when: look.now.frame,
+                color: if shape == Shape::Card {
+                    [1.0, 1.0, 1.0, look.number(Prop::Opacity, 1.0) as f32]
+                } else {
+                    look.fill(0.8)
+                },
                 rough: look.number(Prop::Rough, 0.6) as f32,
                 metal: look.number(Prop::Metal, 0.0) as f32,
             });
@@ -760,6 +801,19 @@ fn light(s: &Seen, aim: Option<V3>) -> Light {
     };
     out.power = out.power.map(|c| c * strength);
     out
+}
+
+/// What an object is made of, if it has a surface.
+fn shape(o: &Object) -> Option<Shape<'_>> {
+    Some(match o.kind {
+        Kind::Box3 => Shape::Box,
+        Kind::Sphere => Shape::Sphere,
+        Kind::Ground => Shape::Ground,
+        Kind::Model => Shape::Model(&o.content),
+        Kind::Text3 if is_solid(o) => Shape::Solid,
+        Kind::Text3 | Kind::Image3 => Shape::Card,
+        _ => return None,
+    })
 }
 
 fn clip(o: &Object, model: &Model) -> Option<usize> {
