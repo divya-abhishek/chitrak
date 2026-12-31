@@ -193,13 +193,19 @@ fn shine(a: f32, nh: f32, nl: f32, nv: f32) -> f32 {
 }
 
 // A normal from a picture. Without tangents they follow from how the picture lies on the surface.
-fn bent(n: vec3f, tangent: vec4f, dp1: vec3f, dp2: vec3f, uv1: vec2f, uv2: vec2f, t: vec3f, scale: f32) -> vec3f {
+fn bent(n: vec3f, tangent: vec4f, turn: vec4f, dp1: vec3f, dp2: vec3f, uv1: vec2f, uv2: vec2f, t: vec3f, scale: f32) -> vec3f {
     let m = (t * 2.0 - 1.0) * vec3f(scale, scale, 1.0);
     var x = tangent.xyz;
     var y: vec3f;
     if dot(x, x) > 1e-20 {
         x = normalize(x - n * dot(n, x));
         y = cross(n, x) * tangent.w;
+        // Tangents belong to the picture as it lay before it was turned or mirrored.
+        let a = normalize(turn.xz);
+        let b = normalize(turn.yw);
+        let turned = x * a.x - y * b.x;
+        y = y * b.y - x * a.y;
+        x = turned;
     } else {
         let a = cross(dp2, n);
         let b = cross(n, dp1);
@@ -345,11 +351,11 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     let own = normalize(v.normal) * select(-1.0, 1.0, outside);
     var n = own;
     if draws[i].places[2][1].w > 0.5 {
-        n = bent(own, v.tangent, dp1, dp2, normal_1, normal_2, normal_t, draws[i].surface.z);
+        n = bent(own, v.tangent, draws[i].places[2][0], dp1, dp2, normal_1, normal_2, normal_t, draws[i].surface.z);
     }
     var coat_n = own;
     if draws[i].places[7][1].w > 0.5 {
-        coat_n = bent(own, v.tangent, dp1, dp2, coat_1, coat_2, coat_normal_t, draws[i].coat.z);
+        coat_n = bent(own, v.tangent, draws[i].places[7][0], dp1, dp2, coat_1, coat_2, coat_normal_t, draws[i].coat.z);
     }
 
     let color = max(base.rgb, vec3f(0.0));

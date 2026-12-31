@@ -231,4 +231,66 @@ mod tests {
         assert!(pass >= 19 && strict.iter().all(|p| *p < 0.15), "{strict:?}");
         assert!(same.iter().all(|p| *p < 0.1), "{same:?}");
     }
+
+    /// Models of many parts. The places are in no order, so the nearest one counts.
+    #[test]
+    fn models_of_many_parts_move_as_in_blender() {
+        const SUITES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../suites");
+        let file = std::fs::read_to_string(format!("{SUITES}/models/reference_2.json")).unwrap();
+        let reference: Value = serde_json::from_str(&file).unwrap();
+        let mut wrong = vec![];
+        for clip in reference["clips"].as_array().unwrap() {
+            let text = |key: &str| clip[key].as_str().unwrap();
+            let (name, animation) = (text("file"), text("clip"));
+            let data = std::fs::read(format!("{SUITES}/assets/models/{name}.glb")).unwrap();
+            let model = Model::new(&data, &|_| Err("no".into()), &mut (2 << 30)).unwrap();
+            let index = model.clip(animation).unwrap();
+            for pose in clip["poses"].as_array().unwrap() {
+                let seconds = pose["seconds"].as_f64().unwrap();
+                let far = |turning: Turning| {
+                    let moved = model.pose_by(Some(index), seconds, turning);
+                    let [low, high] = model.bounds(&moved).unwrap();
+                    let size = (0..3).map(|i| high[i] - low[i]).fold(0.0, f64::max);
+                    let placed = model.placed(&moved);
+                    // Only what a triangle uses.
+                    let ours: Vec<_> = placed
+                        .iter()
+                        .flat_map(|p| {
+                            let mesh = model.nodes[p.node].mesh.unwrap();
+                            let mut used = model.meshes[mesh].parts[p.part].corners.clone();
+                            used.sort_unstable();
+                            used.dedup();
+                            used.into_iter().map(|i| p.positions[i as usize])
+                        })
+                        .collect();
+                    // Without normals every triangle gets its own corners.
+                    assert!(ours.len() as u64 >= clip["vertices"].as_u64().unwrap());
+                    let theirs = pose["points"].as_array().unwrap().iter();
+                    let theirs: Vec<_> = theirs
+                        .map(|b| [0, 1, 2].map(|i| b[i].as_f64().unwrap()))
+                        .collect();
+                    let farthest = |some: &[[f64; 3]], all: &[[f64; 3]]| {
+                        let near = some.iter().map(|b| {
+                            let to =
+                                |a: &[f64; 3]| (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>();
+                            all.iter().map(to).fold(f64::MAX, f64::min).sqrt()
+                        });
+                        near.fold(0.0, f64::max) / size * 100.0
+                    };
+                    let mut off = farthest(&theirs, &ours);
+                    // When the reference holds every point, it must go both ways.
+                    if theirs.len() as u64 == clip["vertices"].as_u64().unwrap() {
+                        off = farthest(&ours, &theirs).max(off);
+                    }
+                    off
+                };
+                let (a, b) = (far(between), far(like_blender));
+                println!("{name} {animation} at {seconds:.3} s: {a:.4}%, like Blender {b:.4}%");
+                if a >= 0.1 {
+                    wrong.push(format!("{name} {animation} {seconds:.3}"));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
 }

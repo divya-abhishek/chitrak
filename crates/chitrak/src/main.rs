@@ -144,7 +144,7 @@ fn name_value(s: &str) -> Result<(String, String), String> {
 }
 
 fn check(file: &Path, set: &[(String, String)], allow: &[PathBuf], json: bool) -> ExitCode {
-    match check::open(file, set, allow) {
+    match check::open(file, set, allow, None) {
         Ok(_) if json => print_json(&serde_json::json!({ "ok": true, "file": file, "errors": [] })),
         Ok(open) => {
             for note in open.stage.iter().flat_map(|s| s.notes()) {

@@ -235,8 +235,17 @@ pub struct Open {
 }
 
 /// Loads a scene with its fonts, pictures and models.
-pub fn open(file: &Path, set: &[(String, String)], allow: &[PathBuf]) -> Result<Open, Failure> {
-    let (scene, folders) = load(file, set, allow)?;
+pub fn open(
+    file: &Path,
+    set: &[(String, String)],
+    allow: &[PathBuf],
+    size: Option<[u32; 2]>,
+) -> Result<Open, Failure> {
+    let (mut scene, folders) = load(file, set, allow)?;
+    // Without a scene the picture may have any shape.
+    if is_model(file) {
+        scene.size = size.unwrap_or(scene.size);
+    }
     let used = RefCell::new(vec![file.canonicalize().unwrap_or_default()]);
     let read = |name: &str| {
         let path = folders.find(name).map_err(|(_, message, _)| message)?;

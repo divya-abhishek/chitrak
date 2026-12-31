@@ -3,8 +3,9 @@
 Usage: python suites/fetch.py          download what is missing, check every file
        python suites/fetch.py --lock   also record the SHA-256 of new entries
 
-Files go to suites/assets, which is not committed. suites/assets.json records
-where each one comes from, who made it, and its licence.
+Files go to suites/assets, which is not committed. suites/assets.json (for the
+approved scenes) and suites/models.json (for the model test) record where each
+one comes from, who made it, and its licence.
 """
 import hashlib
 import json
@@ -14,7 +15,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).parent
-LIST = HERE / "assets.json"
+LISTS = [HERE / "assets.json", HERE / "models.json"]
 
 
 def fetch(item):
@@ -29,20 +30,25 @@ def fetch(item):
 
 
 def main():
-    items = json.loads(LIST.read_text(encoding="utf-8"))
-    with ThreadPoolExecutor(6) as pool:
-        sums = list(pool.map(fetch, items))
-    wrong = []
-    for item, found in zip(items, sums):
-        if "--lock" in sys.argv and not item.get("sha256"):
-            item["sha256"] = found
-        if item.get("sha256") != found:
-            wrong.append(item["file"])
-    if "--lock" in sys.argv:
-        LIST.write_text(json.dumps(items, indent=1) + "\n", encoding="utf-8", newline="\n")
+    wrong, count = [], 0
+    for path in LISTS:
+        text = path.read_text(encoding="utf-8")
+        items = json.loads(text)
+        with ThreadPoolExecutor(6) as pool:
+            sums = list(pool.map(fetch, items))
+        new = False
+        for item, found in zip(items, sums):
+            if "--lock" in sys.argv and not item.get("sha256"):
+                item["sha256"], new = found, True
+            if item.get("sha256") != found:
+                wrong.append(item["file"])
+        if new:
+            text = json.dumps(items, indent=1, ensure_ascii=False) + "\n"
+            path.write_text(text, encoding="utf-8", newline="\n")
+        count += len(items)
     if wrong:
         sys.exit(f"these files differ from the recorded version, delete them and retry: {wrong}")
-    print(f"{len(items)} files ready in {HERE / 'assets'}")
+    print(f"{count} files ready in {HERE / 'assets'}")
 
 
 if __name__ == "__main__":

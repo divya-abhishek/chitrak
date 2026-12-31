@@ -112,11 +112,12 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
         ));
     }
 
+    let asked = job.size.map(|text| sides(text, [1920, 1080])).transpose()?;
     let check::Open {
         artist,
         stage,
         used,
-    } = check::open(job.file, job.set, job.allow)?;
+    } = check::open(job.file, job.set, job.allow, asked)?;
     if let Ok(full) = job.out.canonicalize()
         && used.contains(&full)
     {
@@ -257,8 +258,8 @@ fn range(job: &Job, kind: &Kind, count: u32) -> Result<Range<u32>, Failure> {
     }
 }
 
-fn size(asked: Option<&str>, [w, h]: [u32; 2]) -> Result<[u32; 2], Failure> {
-    let Some(text) = asked else { return Ok([w, h]) };
+/// Reads `--size`. The size of the scene is only the example in an error.
+fn sides(text: &str, [w, h]: [u32; 2]) -> Result<[u32; 2], Failure> {
     let Some([a, b]) = text
         .split_once('x')
         .and_then(|(a, b)| Some([a.trim().parse::<u32>().ok()?, b.trim().parse::<u32>().ok()?]))
@@ -276,6 +277,12 @@ fn size(asked: Option<&str>, [w, h]: [u32; 2]) -> Result<[u32; 2], Failure> {
             format!("Use sides from 1 to {MAX_SIDE} pixels"),
         ));
     }
+    Ok([a, b])
+}
+
+fn size(asked: Option<&str>, [w, h]: [u32; 2]) -> Result<[u32; 2], Failure> {
+    let Some(text) = asked else { return Ok([w, h]) };
+    let [a, b] = sides(text, [w, h])?;
     let same = (f64::from(a) * f64::from(h) / f64::from(w)).round();
     // Even sides for video may need one pixel more or less.
     if (f64::from(b) - same).abs() > 1.0 {

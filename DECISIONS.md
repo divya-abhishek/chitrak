@@ -120,3 +120,12 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - A solid text whose font has no outlines is an error.
 - **A model file without a scene** becomes `crates/chitrak/src/turntable.scene`: 1920x1080, 30 fps, one turn in 8 seconds, studio sky, one area light, the whole model in view. A PNG shows the first frame. `--set` is refused, as there is no scene.
 - The depth pass now leaves out the backs of closed things. Before, single samples on the edge between two faces could go missing.
+
+## 2026-12-31: The 20 Khronos sample models
+
+- 6 were on hand; the owner approved downloading 14 more (36 MB). `suites/models.json` records source, author, licence and checksum. The files are not committed. Eight of them, and two older ones, are CC BY 4.0: name the author wherever pictures are published.
+- **All 20 are drawn without errors** (machine A, `cargo test -p chitrak-world --test khronos`). Named as not drawn: transmission (chess set, car, TransmissionTest), volume (chess set), variants (chair), XMP notes (TransmissionTest).
+- **Movement:** 65 new moments of 13 animations are within 0.03% of the model's size of the reference, by the brief's strict rule (limit 0.1%). The first 20 moments stay at 19 of 20. The reference is Blender, except in two cases where its importer does not follow the file: it ignores the handles of smooth turns (worked out from the formula of the standard instead), and it starts an animation at its first key even when that comes later than 0 s (times corrected).
+- **Fixed:** when a model turns or mirrors a bump picture and brings its own tangents, the direction of the bumps now turns too. The tiles of TextureTransformMultiTest then match its samples.
+- **Kept:** a one-sided surface seen from behind is invisible but still throws a shadow. Otherwise light would come through the walls of rooms built with one-sided walls.
+- `--size` may have any shape when a model is rendered without a scene.

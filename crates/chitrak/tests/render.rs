@@ -518,6 +518,15 @@ fn a_model_file_becomes_a_turntable_without_a_scene() {
     assert!(far(at(160, 90)) > 25, "nothing in the middle");
     assert!((0..320).all(|x| far(at(x, 2)) < 12), "no room above");
 
+    // Without a scene the picture may have any shape.
+    let (code, said) = run(name, "tall.png", &["--size", "90x160"]);
+    assert_eq!(code, Some(0), "{said}");
+    let tall = open(dir.join("tall.png"));
+    assert_eq!(tall.size, [90, 160]);
+    let edge = &tall.data[(80 * 90 + 1) * 3..][..3];
+    let wall = &tall.data[(4 * 90 + 4) * 3..][..3];
+    assert!(edge.iter().zip(wall).all(|(a, b)| a.abs_diff(*b) < 30));
+
     let (code, said) = run(name, "a.png", &["--set", "x=1"]);
     assert!(code == Some(2) && said.contains("no scene"), "{said}");
 }
