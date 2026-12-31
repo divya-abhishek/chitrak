@@ -1,0 +1,28 @@
+chitrak makes videos on this PC. It needs no account and no internet.
+
+START
+  1. If you see this inside a .zip file, extract the whole folder first.
+  2. Double-click chitrak.exe. A page opens in your browser.
+     Choose a template, fill it in, and press the button to make the video.
+  3. Keep the black window open while you work. Closing it stops chitrak.
+  Your videos and projects are in the folder Videos\chitrak.
+
+IF WINDOWS SHOWS A BLUE WARNING
+  "Windows protected your PC" appears because the program is not signed with a
+  paid certificate. If you got it from the project's own page: choose
+  "More info", then "Run anyway".
+  On some new PCs, Smart App Control blocks every unsigned program. Then
+  chitrak cannot run there.
+
+FOR THE TERMINAL
+  chitrak --help                         all commands
+  chitrak render bottle.glb -o spin.mp4  a 3D model as a video
+  chitrak reference                      the scene language
+
+REMOVE IT
+  Installed with the one-line command: Settings > Apps > chitrak > Uninstall.
+  Only extracted: delete the folder.
+
+LICENCE
+  Free to use, also for work: Apache License 2.0, in LICENSE. Parts by others
+  are listed in THIRD_PARTY.md and LIBRARIES.txt.

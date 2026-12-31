@@ -192,7 +192,7 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
 name = "chitrak"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytemuck",
  "chitrak-draw",
@@ -214,7 +214,7 @@ dependencies = [
 
 [[package]]
 name = "chitrak-draw"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "chitrak-scene",
  "nv-flip",
@@ -231,21 +231,21 @@ dependencies = [
 
 [[package]]
 name = "chitrak-encode"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "windows 0.101.0",
 ]
 
 [[package]]
 name = "chitrak-experimental"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "wgpu",
 ]
 
 [[package]]
 name = "chitrak-model"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "gltf",
  "serde_json",
@@ -253,7 +253,7 @@ dependencies = [
 
 [[package]]
 name = "chitrak-scene"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "chitrak-world"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytemuck",
  "chitrak-draw",
@@ -1795,7 +1795,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "suite-tools"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "nv-flip",
  "png",

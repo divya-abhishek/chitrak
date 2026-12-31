@@ -3,6 +3,7 @@
 use chitrak::{APP, batch, check, doctor, inspect, mcp, render, site, templates};
 use clap::{Parser, Subcommand};
 use std::{
+    io::IsTerminal,
     path::{Path, PathBuf},
     process::ExitCode,
 };
@@ -216,13 +217,19 @@ fn main() -> ExitCode {
         }
         e.exit()
     });
-    let command = cli.command.unwrap_or(Command::Start {
-        folder: None,
-        page: Page {
+    let Some(command) = cli.command else {
+        let page = Page {
             device: "auto".into(),
             no_open: false,
-        },
-    });
+        };
+        let done = start(None, page);
+        if done != ExitCode::SUCCESS && std::io::stdin().is_terminal() {
+            // After a double-click the window would close before anybody has read it.
+            eprintln!("Press Enter to close.");
+            let _ = std::io::stdin().read_line(&mut String::new());
+        }
+        return done;
+    };
     match command {
         Command::Start { folder, page } => start(folder, page),
         Command::Preview {

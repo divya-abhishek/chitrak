@@ -208,3 +208,16 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Libraries:** `rmcp` 3.17.1 (named in the brief) without its web parts, and `tokio`, which it runs on and brings along. The program is now about 25 MB, 12.6 MB zipped (G1 allows 25 compressed).
 - Pictures of a folder render are written under another name first, like videos.
 - Not tested: a real assistant (G8: 20 tasks), Claude Desktop or other clients, long renders beyond a client's own time limit.
+
+## 2027-01-01: the Windows download (M3, version 0.1.0, not published)
+
+- **`python packaging/package.py`** builds `out/release`: a zip (program, short guide, licences, uninstaller), its SHA-256 file and `install.ps1`, then tests them. No packaging tool is needed.
+- **G1 on Windows: 12.6 MB** compressed; the limit is 25.
+- **Two ways in:** extract the zip and double-click `chitrak.exe`, or one PowerShell command. The installer needs no administrator. It adds the program folder, the `chitrak` command, a Start menu entry and an entry under Settings > Apps, each undone by the uninstaller. Videos and projects stay.
+- **The checksum is written into `install.ps1`** and checked before anything is opened. It protects against damaged or swapped downloads, not against somebody who can change both files; build attestations on GitHub are for that.
+- **Personal paths:** the ordinary release build held the name of the Windows account 851 times, in Rust's error messages. The packaged build replaces those paths, and the packager stops if the name is still inside. Never give away `target/release/chitrak.exe`.
+- **Icon and version details** come from a small `build.rs`, which writes the resource file itself.
+- **Licences:** `LIBRARIES.txt` has the licence texts of all 221 libraries. Two came without a text and are used under Apache-2.0.
+- **Tested on A:** install, first video with an empty profile, update while running, uninstall, changed download, folder of other files, one command from a local web address; in a separate folder, menu and registry key. Windows Defender found nothing.
+- **Not tested:** a real new Windows account, another PC, a download from GitHub, the blue SmartScreen warning, Smart App Control.
+- The program is unsigned. A certificate costs money and needs the owner's approval.
