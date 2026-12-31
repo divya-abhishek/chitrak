@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 mod gpu;
+mod halves;
 mod samples;
 mod shapes;
 mod sky;

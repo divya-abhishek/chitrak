@@ -141,3 +141,14 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Mean FLIP from Cycles** over the 6 approved scenes: 0.132 (before 0.133); chess set 0.157 (0.162). From the EEVEE previews 0.206 (0.204).
 - **Cost** (machine A, RTX 2060, 10 frames 1080p Final, start to file, middle of 3 runs): car 2.9 to 3.6 s, chess set 7.9 to 9.6 s, a scene without glass 2.3 and 2.2 s (no change). Single runs: 240 frames 720p with a large glass bottle 51.6 s; chess set on the processor, 1080p Draft, 46.8 s.
 - 1.1 million damaged models in half a minute, no crash.
+
+## 2026-12-31: M2 limits on machine A
+
+- **G6:** 8 parity scenes with 3D on RTX 2060, Intel UHD and the processor: worst FLIP 0.0090 of 24 pairs, limit 0.02 (`python suites/parity/compare.py`). p01 to p06 are flat, use no graphics card and have no scene files yet: not tested.
+- **G2:** first 1080p Final picture on the RTX 2060 with an empty shader cache: bottle 1.86 s, chess set 4.03 s (middle of 5 runs, before the change below). On the processor the bottle takes 91.7 s in Final (1 run) and 12.8 s in Draft (5 runs), limit 30 s. The brief does not name the quality; the owner decides.
+- **G11** (`python bench/limits.py`, 5 runs): flat 5-second clips 0.95 to 2.80 s, limit 60 s. 1080p Draft 3D pictures 10.5 to 15.4 s for five scenes, limit 30 s; **the chess set misses it with 35.1 s** (before: about 47 s). Two rounds of speed-ups are used up; the owner decides what the limit applies to.
+- **Longest graphics job** on the RTX 2060 at 3840x2160 Final: 35 ms, limit 250 ms.
+- **Smaller copies of pictures** are made in Rust on all cores when the software device draws; its driver copies only about 45 MB in a second. For the same reason a **Draft on the software device** uses pictures of at most 1024 pixels a side. Final is not limited. Chess set, Draft, against the RTX 2060: FLIP 0.0188.
+- **Shaders are translated side by side.** Intel UHD, Draft picture of the bottle scene: about 6 to 2.6 s (single runs).
+- The light pass no longer writes depth, which the depth pass already did.
+- Tried without gain and removed: fewer steps for slanted views, and not asking for pictures a material does not have.

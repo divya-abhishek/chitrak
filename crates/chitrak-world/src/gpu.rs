@@ -578,6 +578,10 @@ impl Pipes {
                 },
                 depth_stencil: with_depth.then(|| {
                     let mut depth = depth.clone();
+                    // The depth is known by then. Not writing it lets drivers skip hidden
+                    // surfaces before they are lit, which the software one needs most.
+                    depth.depth_write_enabled =
+                        Some(!matches!(fragment, Some("fs" | "fs_glass" | "fs_sky")));
                     if fragment == Some("fs_glass") {
                         // Each layer is drawn alone, not what is nearer.
                         depth.depth_compare = Some(wgpu::CompareFunction::Equal);
@@ -601,91 +605,130 @@ impl Pipes {
         let drawn = [Some(&frame), Some(&material)];
         let casts = [Some(&cast), Some(&material)];
         let glass = [Some(&frame), Some(&material), Some(&behind)];
-        Pipes {
-            first: pipe(&world, Some(&drawn), "vs", None, true, None, true),
-            first_holes: pipe(
-                &world,
-                Some(&drawn),
-                "vs",
-                Some("fs_first"),
-                true,
-                None,
-                true,
-            ),
-            world: pipe(
-                &world,
-                Some(&drawn),
-                "vs",
-                Some("fs"),
-                true,
-                Some(LIGHT),
-                true,
-            ),
-            glass_first: pipe(
-                &world,
-                Some(&glass),
-                "vs",
-                Some("fs_glass_first"),
-                true,
-                None,
-                true,
-            ),
-            glass: pipe(
-                &world,
-                Some(&glass),
-                "vs",
-                Some("fs_glass"),
-                true,
-                Some(LIGHT),
-                true,
-            ),
-            open: pipe(
-                &world,
-                None,
-                "vs_add",
-                Some("fs_open"),
-                false,
-                Some(LIGHT),
-                false,
-            ),
-            sky: pipe(
-                &world,
-                Some(&drawn[..1]),
-                "vs_sky",
-                Some("fs_sky"),
-                false,
-                Some(LIGHT),
-                true,
-            ),
-            shadow: pipe(&world, Some(&casts), "vs_shadow", None, true, None, true),
-            shadow_holes: pipe(
-                &world,
-                Some(&casts),
-                "vs_shadow",
-                Some("fs_shadow"),
-                true,
-                None,
-                true,
-            ),
-            add: pipe(
-                &world,
-                None,
-                "vs_add",
-                Some("fs_add"),
-                false,
-                Some(SUM),
-                false,
-            ),
-            tone: simple(&tone, "fs", F::Rgba8Unorm),
-            half: HALVED.map(|f| simple(&prepare, "half_size", f)),
-            to_cube: simple(&prepare, "to_cube", LIGHT),
-            blurred: simple(&prepare, "blurred", LIGHT),
-            gathered: simple(&prepare, "gathered", LIGHT),
-            reflected: simple(&prepare, "reflected", LIGHT),
-            frame,
-            cast,
-            material,
-            behind,
+        // Drivers take long to translate shaders, so each has a thread of its own.
+        fn done<T>(job: std::thread::ScopedJoinHandle<'_, T>) -> T {
+            job.join().unwrap_or_else(|e| std::panic::resume_unwind(e))
         }
+        std::thread::scope(|s| {
+            let first_job = s.spawn(|| pipe(&world, Some(&drawn), "vs", None, true, None, true));
+            let first_holes_job = s.spawn(|| {
+                pipe(
+                    &world,
+                    Some(&drawn),
+                    "vs",
+                    Some("fs_first"),
+                    true,
+                    None,
+                    true,
+                )
+            });
+            let world_job = s.spawn(|| {
+                pipe(
+                    &world,
+                    Some(&drawn),
+                    "vs",
+                    Some("fs"),
+                    true,
+                    Some(LIGHT),
+                    true,
+                )
+            });
+            let glass_first_job = s.spawn(|| {
+                pipe(
+                    &world,
+                    Some(&glass),
+                    "vs",
+                    Some("fs_glass_first"),
+                    true,
+                    None,
+                    true,
+                )
+            });
+            let glass_job = s.spawn(|| {
+                pipe(
+                    &world,
+                    Some(&glass),
+                    "vs",
+                    Some("fs_glass"),
+                    true,
+                    Some(LIGHT),
+                    true,
+                )
+            });
+            let open_job = s.spawn(|| {
+                pipe(
+                    &world,
+                    None,
+                    "vs_add",
+                    Some("fs_open"),
+                    false,
+                    Some(LIGHT),
+                    false,
+                )
+            });
+            let sky_job = s.spawn(|| {
+                pipe(
+                    &world,
+                    Some(&drawn[..1]),
+                    "vs_sky",
+                    Some("fs_sky"),
+                    false,
+                    Some(LIGHT),
+                    true,
+                )
+            });
+            let shadow_job =
+                s.spawn(|| pipe(&world, Some(&casts), "vs_shadow", None, true, None, true));
+            let shadow_holes_job = s.spawn(|| {
+                pipe(
+                    &world,
+                    Some(&casts),
+                    "vs_shadow",
+                    Some("fs_shadow"),
+                    true,
+                    None,
+                    true,
+                )
+            });
+            let add_job = s.spawn(|| {
+                pipe(
+                    &world,
+                    None,
+                    "vs_add",
+                    Some("fs_add"),
+                    false,
+                    Some(SUM),
+                    false,
+                )
+            });
+            let tone_job = s.spawn(|| simple(&tone, "fs", F::Rgba8Unorm));
+            let half_job = s.spawn(|| HALVED.map(|f| simple(&prepare, "half_size", f)));
+            let to_cube_job = s.spawn(|| simple(&prepare, "to_cube", LIGHT));
+            let blurred_job = s.spawn(|| simple(&prepare, "blurred", LIGHT));
+            let gathered_job = s.spawn(|| simple(&prepare, "gathered", LIGHT));
+            let reflected_job = s.spawn(|| simple(&prepare, "reflected", LIGHT));
+            Pipes {
+                first: done(first_job),
+                first_holes: done(first_holes_job),
+                world: done(world_job),
+                glass_first: done(glass_first_job),
+                glass: done(glass_job),
+                open: done(open_job),
+                sky: done(sky_job),
+                shadow: done(shadow_job),
+                shadow_holes: done(shadow_holes_job),
+                add: done(add_job),
+                tone: done(tone_job),
+                half: done(half_job),
+                to_cube: done(to_cube_job),
+                blurred: done(blurred_job),
+                gathered: done(gathered_job),
+                reflected: done(reflected_job),
+                frame: frame.clone(),
+                cast: cast.clone(),
+                material: material.clone(),
+                behind: behind.clone(),
+            }
+        })
     }
 }

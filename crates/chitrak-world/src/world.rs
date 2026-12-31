@@ -225,7 +225,13 @@ impl World {
                 size[1]
             ));
         }
-        let white = Pictures::new(gpu, vec![]);
+        // The software driver copies pictures very slowly (about 45 MB in a second on machine A),
+        // so that large ones would take most of the time of a draft.
+        let most = match quality {
+            Quality::Draft if gpu.is_software() => 1024,
+            _ => u32::MAX,
+        };
+        let white = Pictures::new(gpu, vec![], most);
         let shapes = [
             crate::shapes::cube(),
             crate::shapes::sphere(),
@@ -235,7 +241,7 @@ impl World {
         let plain = white.paint(gpu, &Material::plain());
         let mut models = HashMap::new();
         for (name, Loaded { model, images }) in &mut stage.models {
-            let pictures = Pictures::new(gpu, std::mem::take(images));
+            let pictures = Pictures::new(gpu, std::mem::take(images), most);
             model.images.clear();
             let meshes = model.meshes.iter();
             let meshes = meshes.map(|m| m.parts.iter().map(|p| mesh(gpu, p)).collect());
@@ -1349,7 +1355,7 @@ fn letters(gpu: &Gpu, body: Solid) -> (Mesh, Paint) {
         corners: body.corners,
         ..Part::default()
     };
-    let paint = Pictures::new(gpu, vec![]).paint(gpu, &Material::plain());
+    let paint = Pictures::new(gpu, vec![], u32::MAX).paint(gpu, &Material::plain());
     (mesh(gpu, &part), paint)
 }
 
@@ -1378,7 +1384,8 @@ fn title(gpu: &Gpu, card: Card) -> (Mesh, Paint) {
         unlit: true,
         ..Material::plain()
     };
-    let mut paint = Pictures::new(gpu, vec![(card.size, card.pixels)]).paint(gpu, &material);
+    let mut paint =
+        Pictures::new(gpu, vec![(card.size, card.pixels)], u32::MAX).paint(gpu, &material);
     // The light in the picture is already multiplied with its opacity.
     paint.surface.glow[3] = 2.0;
     (mesh(gpu, &part), paint)
@@ -1386,16 +1393,19 @@ fn title(gpu: &Gpu, card: Card) -> (Mesh, Paint) {
 
 /// The pictures of a model on the GPU, each as colours, as numbers, or both.
 struct Pictures {
+    /// The longest side a picture may keep on the software device.
+    most: u32,
     images: Vec<([u32; 2], Vec<u8>)>,
     white: wgpu::TextureView,
 }
 
 impl Pictures {
-    fn new(gpu: &Gpu, images: Vec<([u32; 2], Vec<u8>)>) -> Pictures {
+    fn new(gpu: &Gpu, images: Vec<([u32; 2], Vec<u8>)>, most: u32) -> Pictures {
         let white = gpu.texture([1, 1], 1, 1, HALVED[1], U::TEXTURE_BINDING | U::COPY_DST);
         gpu.upload(&white, 4, &[255; 4]);
         Pictures {
             images,
+            most,
             white: gpu.slice(&white, 0, 0),
         }
     }
@@ -1424,7 +1434,8 @@ impl Pictures {
                         Edge::Mirror => 1,
                         Edge::Clamp => 2,
                     };
-                    t.map_or((0, 0, false), |t| {
+                    // The white picture that stands for a missing one is the same everywhere.
+                    t.map_or((0, 0, true), |t| {
                         (edge(t.edges[0]), edge(t.edges[1]), t.pixels)
                     })
                 };
@@ -1457,9 +1468,13 @@ impl Pictures {
         let Some((size, pixels)) = self.images.get(image) else {
             return self.white.clone();
         };
-        let mips = size[0].max(size[1]).ilog2() + 1;
         let usage = U::TEXTURE_BINDING | U::COPY_DST | U::RENDER_ATTACHMENT;
-        let t = gpu.texture(*size, 1, mips, HALVED[usize::from(!colors)], usage);
+        let format = HALVED[usize::from(!colors)];
+        if gpu.is_software() {
+            return crate::halves::texture(gpu, *size, pixels, self.most, format, usage);
+        }
+        let mips = size[0].max(size[1]).ilog2() + 1;
+        let t = gpu.texture(*size, 1, mips, format, usage);
         gpu.upload(&t, 4, pixels);
         let mut encoder = gpu.encoder();
         gpu.halve(&mut encoder, &t);

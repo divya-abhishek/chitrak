@@ -1,0 +1,173 @@
+{
+ "machine": "A as D: i7-10750H, no graphics card used",
+ "results": [
+  {
+   "scene": "1-product-turntable",
+   "limit_s": 30,
+   "median_s": 11.7,
+   "min_s": 11.14,
+   "max_s": 12.05,
+   "runs": [
+    12.05,
+    11.71,
+    11.14,
+    11.5,
+    11.7
+   ]
+  },
+  {
+   "scene": "2-toy-car",
+   "limit_s": 30,
+   "median_s": 12.94,
+   "min_s": 12.69,
+   "max_s": 13.09,
+   "runs": [
+    13.05,
+    13.09,
+    12.94,
+    12.69,
+    12.82
+   ]
+  },
+  {
+   "scene": "3-fabric-chair",
+   "limit_s": 30,
+   "median_s": 12.42,
+   "min_s": 12.15,
+   "max_s": 12.72,
+   "runs": [
+    12.18,
+    12.15,
+    12.47,
+    12.42,
+    12.72
+   ]
+  },
+  {
+   "scene": "4-chess-set",
+   "limit_s": 30,
+   "median_s": 35.08,
+   "min_s": 34.31,
+   "max_s": 35.28,
+   "runs": [
+    35.13,
+    35.28,
+    34.31,
+    35.08,
+    34.48
+   ]
+  },
+  {
+   "scene": "5-columned-hall",
+   "limit_s": 30,
+   "median_s": 15.4,
+   "min_s": 14.99,
+   "max_s": 15.67,
+   "runs": [
+    15.4,
+    14.99,
+    15.67,
+    15.24,
+    15.42
+   ]
+  },
+  {
+   "scene": "6-animated-character",
+   "limit_s": 30,
+   "median_s": 10.51,
+   "min_s": 10.39,
+   "max_s": 11.16,
+   "runs": [
+    10.47,
+    10.39,
+    10.51,
+    11.16,
+    10.55
+   ]
+  },
+  {
+   "scene": "01-title-card",
+   "limit_s": 60,
+   "median_s": 0.95,
+   "min_s": 0.91,
+   "max_s": 0.97,
+   "runs": [
+    0.95,
+    0.91,
+    0.92,
+    0.96,
+    0.97
+   ]
+  },
+  {
+   "scene": "04-moving-shapes",
+   "limit_s": 60,
+   "median_s": 1.58,
+   "min_s": 1.56,
+   "max_s": 1.61,
+   "runs": [
+    1.59,
+    1.56,
+    1.57,
+    1.58,
+    1.61
+   ]
+  },
+  {
+   "scene": "05-moving-words",
+   "limit_s": 60,
+   "median_s": 1.65,
+   "min_s": 1.64,
+   "max_s": 1.66,
+   "runs": [
+    1.64,
+    1.66,
+    1.65,
+    1.65,
+    1.64
+   ]
+  },
+  {
+   "scene": "07-image-wall",
+   "limit_s": 60,
+   "median_s": 1.42,
+   "min_s": 1.42,
+   "max_s": 1.42,
+   "runs": [
+    1.42,
+    1.42,
+    1.42,
+    1.42,
+    1.42
+   ]
+  },
+  {
+   "scene": "09-shadows-blur",
+   "limit_s": 60,
+   "median_s": 2.8,
+   "min_s": 2.77,
+   "max_s": 2.87,
+   "runs": [
+    2.77,
+    2.78,
+    2.8,
+    2.87,
+    2.87
+   ]
+  },
+  {
+   "scene": "10-two-scripts",
+   "limit_s": 60,
+   "median_s": 0.98,
+   "min_s": 0.98,
+   "max_s": 0.99,
+   "runs": [
+    0.98,
+    0.98,
+    0.99,
+    0.98,
+    0.99
+   ]
+  }
+ ]
+}
