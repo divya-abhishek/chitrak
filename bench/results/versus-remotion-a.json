@@ -1,12 +1,11 @@
 {
- "status": "NOT FINAL: stopped after 11 of 12 clips; clips 03, 04 and 10 had uneven times",
  "tools": [
-  "chitrak b3c4014",
+  "chitrak f8660da",
   "Remotion 4.0.551"
  ],
  "timer": "process start to finished 1080p30 H.264 file, for both. The two take turns, five runs each after one untimed run each, so anything else the computer does affects both. Remotion uses its fastest setting for each clip, found by the sweep in remotion.py, and its project is bundled before timing. Results are saved after every clip, so it can be restarted.",
  "machine": "A",
- "date": "2026-12-27",
+ "date": "2026-12-31",
  "os": "Windows-10-10.0.26300-SP0",
  "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
  "gpu": "NVIDIA GeForce RTX 2060",
@@ -16,378 +15,460 @@
  "clips": {
   "01-title-card": {
    "chitrak": {
-    "median": 1.072,
-    "min": 1.011,
-    "max": 1.103,
+    "median": 0.916,
+    "min": 0.915,
+    "max": 0.926,
     "runs": [
-     1.012,
-     1.011,
-     1.072,
-     1.082,
-     1.103
+     0.925,
+     0.926,
+     0.916,
+     0.915,
+     0.916
     ],
-    "bytes": 273859
+    "bytes": 273859,
+    "psnr_db": 49.5,
+    "flip": 0.0031
    },
    "remotion": {
-    "median": 7.649,
-    "min": 7.51,
-    "max": 8.752,
+    "median": 6.959,
+    "min": 6.838,
+    "max": 7.032,
     "runs": [
-     7.649,
-     7.51,
-     8.645,
-     8.752,
-     7.648
+     7.005,
+     6.838,
+     7.032,
+     6.959,
+     6.903
     ],
     "bytes": 1100137,
     "setting": {
      "gl": "default",
      "workers": 12,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 45.6,
+    "flip": 0.0292
    },
-   "times_faster": 7.14
+   "times_faster": 7.6
   },
   "02-lower-third": {
    "chitrak": {
-    "median": 2.077,
-    "min": 2.026,
-    "max": 2.254,
+    "median": 1.904,
+    "min": 1.89,
+    "max": 2.106,
     "runs": [
-     2.066,
-     2.026,
-     2.229,
-     2.254,
-     2.077
+     2.106,
+     1.945,
+     1.904,
+     1.899,
+     1.89
     ],
-    "bytes": 243148
+    "bytes": 243148,
+    "psnr_db": 42.7,
+    "flip": 0.0475
    },
    "remotion": {
-    "median": 7.697,
-    "min": 7.035,
-    "max": 8.354,
+    "median": 6.676,
+    "min": 6.115,
+    "max": 6.986,
     "runs": [
-     7.173,
-     7.035,
-     7.931,
-     7.697,
-     8.354
+     6.676,
+     6.115,
+     6.986,
+     6.517,
+     6.97
     ],
     "bytes": 4534635,
     "setting": {
      "gl": "angle",
      "workers": 6,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 43.4,
+    "flip": 0.0326
    },
-   "times_faster": 3.71
+   "times_faster": 3.51
   },
   "03-bar-chart": {
    "chitrak": {
-    "median": 0.922,
-    "min": 0.821,
-    "max": 1.922,
+    "median": 0.817,
+    "min": 0.814,
+    "max": 0.832,
     "runs": [
-     0.922,
-     1.181,
-     1.922,
-     0.901,
-     0.821
+     0.817,
+     0.832,
+     0.823,
+     0.815,
+     0.814
     ],
-    "bytes": 119700
+    "bytes": 119700,
+    "psnr_db": 41.4,
+    "flip": 0.046
    },
    "remotion": {
-    "median": 8.316,
-    "min": 6.677,
-    "max": 11.957,
+    "median": 6.652,
+    "min": 6.218,
+    "max": 6.733,
     "runs": [
-     8.316,
-     11.957,
-     9.719,
-     6.677,
-     6.839
+     6.702,
+     6.733,
+     6.218,
+     6.652,
+     6.631
     ],
     "bytes": 359941,
     "setting": {
      "gl": "angle",
      "workers": 12,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 39.2,
+    "flip": 0.0366
    },
-   "times_faster": 9.02
+   "times_faster": 8.14
   },
   "04-moving-shapes": {
    "chitrak": {
-    "median": 2.627,
-    "min": 1.661,
-    "max": 3.917,
+    "median": 1.51,
+    "min": 1.501,
+    "max": 1.576,
     "runs": [
-     3.79,
-     3.917,
-     1.661,
-     2.249,
-     2.627
+     1.576,
+     1.508,
+     1.501,
+     1.51,
+     1.541
     ],
-    "bytes": 6402402
+    "bytes": 6402402,
+    "psnr_db": 38.1,
+    "flip": 0.027
    },
    "remotion": {
-    "median": 10.253,
-    "min": 8.144,
-    "max": 14.13,
+    "median": 7.021,
+    "min": 6.972,
+    "max": 7.07,
     "runs": [
-     11.76,
-     8.144,
-     9.19,
-     14.13,
-     10.253
+     6.972,
+     7.038,
+     6.974,
+     7.021,
+     7.07
     ],
     "bytes": 8428940,
     "setting": {
      "gl": "angle",
      "workers": 12,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 35.2,
+    "flip": 0.0446
    },
-   "times_faster": 3.9
+   "times_faster": 4.65
   },
   "05-moving-words": {
    "chitrak": {
-    "median": 1.888,
-    "min": 1.712,
-    "max": 2.087,
+    "median": 1.643,
+    "min": 1.58,
+    "max": 1.729,
     "runs": [
-     1.9,
-     1.725,
-     1.712,
-     1.888,
-     2.087
+     1.657,
+     1.623,
+     1.58,
+     1.729,
+     1.643
     ],
-    "bytes": 29562964
+    "bytes": 29562964,
+    "psnr_db": 30.6,
+    "flip": 0.0486
    },
    "remotion": {
-    "median": 10.604,
-    "min": 10.158,
-    "max": 11.627,
+    "median": 9.485,
+    "min": 9.304,
+    "max": 10.39,
     "runs": [
-     10.401,
-     10.604,
-     10.158,
-     11.627,
-     10.694
+     10.39,
+     9.304,
+     9.485,
+     10.243,
+     9.451
     ],
     "bytes": 10257914,
     "setting": {
      "gl": "default",
      "workers": 6,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 21.4,
+    "flip": 0.134
    },
-   "times_faster": 5.62
+   "times_faster": 5.77
   },
   "06-logo-reveal": {
    "chitrak": {
-    "median": 0.885,
-    "min": 0.835,
-    "max": 0.947,
+    "median": 0.86,
+    "min": 0.804,
+    "max": 0.892,
     "runs": [
-     0.835,
+     0.876,
      0.86,
-     0.885,
-     0.947,
-     0.93
+     0.815,
+     0.804,
+     0.892
     ],
-    "bytes": 239017
+    "bytes": 239017,
+    "psnr_db": 44.6,
+    "flip": 0.0446
    },
    "remotion": {
-    "median": 7.205,
-    "min": 6.556,
-    "max": 7.768,
+    "median": 6.694,
+    "min": 6.51,
+    "max": 7.136,
     "runs": [
-     6.995,
-     7.768,
-     6.556,
-     7.681,
-     7.205
+     7.136,
+     6.51,
+     6.694,
+     6.666,
+     7.073
     ],
     "bytes": 1169253,
     "setting": {
      "gl": "angle",
      "workers": 6,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 43.3,
+    "flip": 0.0335
    },
-   "times_faster": 8.14
+   "times_faster": 7.78
   },
   "07-image-wall": {
    "chitrak": {
-    "median": 1.419,
-    "min": 1.361,
-    "max": 1.595,
+    "median": 1.398,
+    "min": 1.37,
+    "max": 1.48,
     "runs": [
-     1.595,
-     1.494,
-     1.419,
-     1.361,
-     1.384
+     1.429,
+     1.371,
+     1.398,
+     1.48,
+     1.37
     ],
-    "bytes": 2397930
+    "bytes": 2397930,
+    "psnr_db": 40.1,
+    "flip": 0.0486
    },
    "remotion": {
-    "median": 8.272,
-    "min": 7.82,
-    "max": 8.764,
+    "median": 8.314,
+    "min": 7.997,
+    "max": 8.488,
     "runs": [
-     8.729,
-     8.764,
-     8.272,
-     7.82,
-     7.934
+     8.037,
+     8.314,
+     8.343,
+     8.488,
+     7.997
     ],
-    "bytes": 8644061,
+    "bytes": 8649918,
     "setting": {
      "gl": "angle",
      "workers": 6,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 39.8,
+    "flip": 0.0459
    },
-   "times_faster": 5.83
+   "times_faster": 5.95
   },
   "08-mask-wipe": {
    "chitrak": {
-    "median": 2.223,
-    "min": 2.021,
-    "max": 2.239,
+    "median": 2.09,
+    "min": 2.061,
+    "max": 2.215,
     "runs": [
-     2.223,
-     2.229,
-     2.021,
-     2.239,
-     2.054
+     2.09,
+     2.071,
+     2.165,
+     2.061,
+     2.215
     ],
-    "bytes": 348182
+    "bytes": 348182,
+    "psnr_db": 44.0,
+    "flip": 0.0415
    },
    "remotion": {
-    "median": 6.83,
-    "min": 6.469,
-    "max": 7.7,
+    "median": 6.867,
+    "min": 6.29,
+    "max": 6.97,
     "runs": [
-     7.7,
-     6.83,
-     6.469,
-     7.593,
-     6.525
+     6.867,
+     6.739,
+     6.97,
+     6.29,
+     6.965
     ],
-    "bytes": 3271068,
+    "bytes": 3521463,
     "setting": {
      "gl": "angle",
      "workers": 6,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 43.5,
+    "flip": 0.0358
    },
-   "times_faster": 3.07
+   "times_faster": 3.29
   },
   "09-shadows-blur": {
    "chitrak": {
-    "median": 3.041,
-    "min": 2.711,
-    "max": 3.447,
+    "median": 2.951,
+    "min": 2.737,
+    "max": 2.97,
     "runs": [
-     2.711,
-     2.959,
-     3.256,
-     3.447,
-     3.041
+     2.951,
+     2.816,
+     2.737,
+     2.97,
+     2.957
     ],
-    "bytes": 869402
+    "bytes": 869402,
+    "psnr_db": 43.0,
+    "flip": 0.0342
    },
    "remotion": {
-    "median": 8.568,
-    "min": 7.667,
-    "max": 10.918,
+    "median": 7.654,
+    "min": 7.284,
+    "max": 8.079,
     "runs": [
-     7.682,
-     8.568,
-     10.918,
-     8.585,
-     7.667
+     8.079,
+     7.589,
+     7.284,
+     7.987,
+     7.654
     ],
     "bytes": 2929730,
     "setting": {
      "gl": "angle",
      "workers": 12,
      "encoder": "nvenc"
-    }
+    },
+    "psnr_db": 40.5,
+    "flip": 0.0434
    },
-   "times_faster": 2.82
+   "times_faster": 2.59
   },
   "10-two-scripts": {
    "chitrak": {
-    "median": 1.202,
-    "min": 1.087,
-    "max": 1.969,
+    "median": 0.923,
+    "min": 0.91,
+    "max": 0.938,
     "runs": [
-     1.969,
-     1.519,
-     1.087,
-     1.202,
-     1.18
+     0.938,
+     0.923,
+     0.915,
+     0.927,
+     0.91
     ],
-    "bytes": 435746
+    "bytes": 435746,
+    "psnr_db": 44.5,
+    "flip": 0.0358
    },
    "remotion": {
-    "median": 13.536,
-    "min": 9.625,
-    "max": 14.989,
+    "median": 6.703,
+    "min": 6.677,
+    "max": 6.743,
     "runs": [
-     13.536,
-     11.946,
-     9.625,
-     13.661,
-     14.989
+     6.705,
+     6.702,
+     6.703,
+     6.677,
+     6.743
     ],
     "bytes": 1848163,
     "setting": {
      "gl": "angle",
      "workers": 12,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 42.9,
+    "flip": 0.0202
    },
-   "times_faster": 11.26
+   "times_faster": 7.26
   },
   "11-overlay": {
    "chitrak": {
-    "median": 1.136,
-    "min": 1.055,
-    "max": 1.159,
+    "median": 0.967,
+    "min": 0.934,
+    "max": 1.007,
     "runs": [
-     1.055,
-     1.102,
-     1.159,
-     1.136,
-     1.152
+     0.967,
+     0.934,
+     0.947,
+     1.007,
+     0.997
     ],
-    "bytes": 169453
+    "bytes": 169453,
+    "psnr_db": 48.7,
+    "flip": 0.0023
    },
    "remotion": {
-    "median": 7.713,
-    "min": 7.272,
-    "max": 8.286,
+    "median": 6.579,
+    "min": 6.444,
+    "max": 7.14,
     "runs": [
-     8.286,
-     7.272,
-     8.196,
-     7.413,
-     7.713
+     6.529,
+     6.444,
+     6.66,
+     7.14,
+     6.579
     ],
     "bytes": 631341,
     "setting": {
      "gl": "default",
      "workers": 6,
      "encoder": "x264 ultrafast"
-    }
+    },
+    "psnr_db": 46.3,
+    "flip": 0.0034
    },
-   "times_faster": 6.79
+   "times_faster": 6.8
+  },
+  "12-sixty-seconds": {
+   "chitrak": {
+    "median": 19.721,
+    "min": 19.074,
+    "max": 20.742,
+    "runs": [
+     19.074,
+     19.721,
+     19.843,
+     20.742,
+     19.246
+    ],
+    "bytes": 4873561,
+    "psnr_db": 43.9,
+    "flip": 0.0265
+   },
+   "remotion": {
+    "median": 41.668,
+    "min": 41.375,
+    "max": 42.581,
+    "runs": [
+     41.49,
+     41.668,
+     42.581,
+     41.761,
+     41.375
+    ],
+    "bytes": 85941251,
+    "setting": {
+     "gl": "angle",
+     "workers": 12,
+     "encoder": "nvenc"
+    },
+    "psnr_db": 40.0,
+    "flip": 0.034
+   },
+   "times_faster": 2.11
   }
  },
- "median_times_faster": 5.83
+ "median_times_faster": 5.86
 }

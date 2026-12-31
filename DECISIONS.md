@@ -165,3 +165,10 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Microsoft's C runtime is built into the program** (`.cargo/config.toml`). Before, it needed VCRUNTIME140.dll, which a clean PC may lack. Not yet tried on a clean PC.
 - **`python bench/pack.py`** makes a folder for another Windows PC. `Check this PC.cmd` needs no installation there and runs: first 1080p picture (G2), devices, 20 sample models, two videos, and the 14 parity scenes on every device (G6), compared with all PCs in `results`. The unit tests do not run there, because they need Rust.
 - **Rehearsed on machine A:** all passed in 223 s; a damaged model and an altered picture were both reported as failures.
+
+## 2026-12-31: The speed test against Remotion is finished
+
+- **G3 on machine A: 5.86 times faster** (middle of 12 clips, target 2.0; smallest 2.11, 60-second clip; largest 8.14). All 12 clips were timed again, because chitrak had changed. Five runs each, taking turns, GPU at most 83 C. `bench/results/versus-remotion-a.json` replaces the unfinished results of 2026-12-27.
+- **Quality of the videos** (`bench/quality.py`), against each tool's own picture before compression: PSNR is better for chitrak on 11 of 12 clips, mean FLIP on 6 of 12. Most of the difference is one level of rounding in both. Remotion ran at its fastest setting, which smears small moving text visibly.
+- **File size:** chitrak's files are smaller on 11 of 12 clips; the moving words are larger (29.6 against 10.3 MB).
+- Not measured: Remotion at a slower, better setting.
