@@ -158,3 +158,10 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 
 - **p01 to p06 are written** from the approved `suites/parity/scenes.json`. On machine A they are byte-identical for every device, because the processor always draws flat things. p06: all five eased positions are within 0.01 pixel of the worked-out ones. G6 now covers 14 scenes and 42 pairs, worst FLIP 0.0090.
 - **Longest graphics job on Intel UHD**, Final, 7 scenes: 140 ms at 1920x1080. At 3840x2160 the chess set took 261 ms and the glass bottle 278 ms, over the limit of 250 ms. Solid things and every layer of glass are now separate jobs: 135 and 141 ms, and the worst of all scenes is 164 ms (hall). The chess set at 1080p is byte-identical on both cards, and 10 frames on the RTX 2060 take 7.8 s (before 8.1 s).
+
+## 2026-12-31: Windows only for now, and a check for other Windows PCs
+
+- **The owner decided:** target only Windows for now, leave the other devices, and take the recommended options without asking. So the Mac encoder, Linux and machine C wait, and nothing was downloaded for the Mac. M2 stays open for machines B and C, because the brief asks for them.
+- **Microsoft's C runtime is built into the program** (`.cargo/config.toml`). Before, it needed VCRUNTIME140.dll, which a clean PC may lack. Not yet tried on a clean PC.
+- **`python bench/pack.py`** makes a folder for another Windows PC. `Check this PC.cmd` needs no installation there and runs: first 1080p picture (G2), devices, 20 sample models, two videos, and the 14 parity scenes on every device (G6), compared with all PCs in `results`. The unit tests do not run there, because they need Rust.
+- **Rehearsed on machine A:** all passed in 223 s; a damaged model and an altered picture were both reported as failures.
