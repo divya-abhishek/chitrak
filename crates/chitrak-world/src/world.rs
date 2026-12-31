@@ -579,6 +579,7 @@ impl World {
         }
         if let Some(glass) = &self.glass {
             let numbers = &self.numbers;
+            gpu.send(&mut encoder);
             glass.draw(
                 gpu,
                 &mut encoder,
@@ -975,6 +976,7 @@ impl Glass {
             pass.set_pipeline(&gpu.pipes.glass_first);
             all(&mut pass, group);
         }
+        gpu.send(encoder);
         // From back to front, each over what is behind it.
         for (k, group) in self.groups.iter().enumerate().rev() {
             for (from, to) in [(light, &self.behind_light), (&self.open, &self.behind_open)] {
@@ -1010,6 +1012,8 @@ impl Glass {
             });
             pass.set_pipeline(&gpu.pipes.glass);
             all(&mut pass, group);
+            drop(pass);
+            gpu.send(encoder);
         }
     }
 }

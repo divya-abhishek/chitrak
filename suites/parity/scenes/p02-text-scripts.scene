@@ -1,0 +1,6 @@
+size 960x540  fps 30  length 1s
+background #1B1330
+
+text "ताज़ी कॉफ़ी, हर सुबह" font "../../assets/fonts/NotoSansDevanagari.ttf" size 64 weight 700 fill #F4EFE6 at 480,130 anchor center
+text "প্রতিদিন সকালে তাজা কফি" font "../../assets/fonts/NotoSansBengali.ttf" size 64 weight 700 fill #F4EFE6 at 480,270 anchor center
+text "قهوة طازجة كل صباح" font "../../assets/fonts/NotoSansArabic.ttf" size 64 weight 700 fill #F4EFE6 at 480,410 anchor center

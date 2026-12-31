@@ -153,3 +153,8 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - The light pass no longer writes depth, which the depth pass already did.
 - Tried without gain and removed: fewer steps for slanted views, and not asking for pictures a material does not have.
 - **Owner's decision on both limits:** the first picture without a graphics card (G2 on D) counts in Draft. The Draft 3D picture (G11) has 30 s up to 500,000 triangles and 40 s for the approved chess set (1,499,072 triangles; the other five scenes have at most 108,936). Before, the brief said 30 s without naming quality or scene. Always report the 35.1 s and the 91.7 s in Final too.
+
+## 2026-12-31: The last M2 checks on machine A
+
+- **p01 to p06 are written** from the approved `suites/parity/scenes.json`. On machine A they are byte-identical for every device, because the processor always draws flat things. p06: all five eased positions are within 0.01 pixel of the worked-out ones. G6 now covers 14 scenes and 42 pairs, worst FLIP 0.0090.
+- **Longest graphics job on Intel UHD**, Final, 7 scenes: 140 ms at 1920x1080. At 3840x2160 the chess set took 261 ms and the glass bottle 278 ms, over the limit of 250 ms. Solid things and every layer of glass are now separate jobs: 135 and 141 ms, and the worst of all scenes is 164 ms (hall). The chess set at 1080p is byte-identical on both cards, and 10 frames on the RTX 2060 take 7.8 s (before 8.1 s).

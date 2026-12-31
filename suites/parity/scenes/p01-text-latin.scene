@@ -1,0 +1,8 @@
+size 960x540  fps 30  length 1s
+background #101418
+font "../../assets/fonts/Inter.ttf"
+
+text "Fresh Press" size 96 weight 700 fill #FF5A00 at 480,150 anchor center
+text "Office fjord AVAWAY 0123456789" size 40 weight 400 fill #F4EFE6 at 480,280 anchor center
+text "Tiny text must stay readable at 14 px" size 14 weight 400 fill #F4EFE6 at 480,350 anchor center
+box size 800x60 fill #FF5A00 at 80,420

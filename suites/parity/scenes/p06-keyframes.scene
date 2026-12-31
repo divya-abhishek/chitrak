@@ -1,0 +1,17 @@
+size 960x540  fps 30  length 1s
+background #101418
+
+box size 80x80 fill #1FB5A8 at 80,40
+  x: 0s 80, 1s 800 ease linear
+
+box size 80x80 fill #1FB5A8 at 80,140
+  x: 0s 80, 1s 800 ease in
+
+box size 80x80 fill #1FB5A8 at 80,240
+  x: 0s 80, 1s 800 ease out
+
+box size 80x80 fill #1FB5A8 at 80,340
+  x: 0s 80, 1s 800 ease in-out
+
+box size 80x80 fill #1FB5A8 at 80,440
+  x: 0s 80, 1s 800 ease step

@@ -1,0 +1,8 @@
+size 960x540  fps 30  length 1s
+
+image "../../assets/images/photo-07.jpg" size 960x540
+image "../../assets/images/photo-12.jpg" size 400x225 radius 20 rotate 8 at 520,60
+image "../../assets/images/logo.svg" size 300x300 at 60,120
+group
+  mask box size 960x540 fill linear 90deg #FFFFFF, #FFFFFF00
+  box size 960x140 fill #FF5A00 at 0,400

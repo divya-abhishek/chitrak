@@ -154,6 +154,13 @@ impl Gpu {
         list.first().map_or(Ok(()), |e| Err(e.clone()))
     }
 
+    /// Hands over what is ready, so that no single job keeps a slow device busy for long.
+    /// Windows restarts devices that do not answer.
+    pub(crate) fn send(&self, encoder: &mut wgpu::CommandEncoder) {
+        let ready = std::mem::replace(encoder, self.encoder());
+        self.queue.submit([ready.finish()]);
+    }
+
     pub(crate) fn wait(&self) -> Result<(), String> {
         let waited = self.device.poll(wgpu::PollType::wait_indefinitely());
         self.ok()?;

@@ -1,0 +1,9 @@
+size 960x540  fps 30  length 1s
+background #F4EFE6
+
+box size 260x200 radius 32 fill linear 0%,0% to 100%,100% #FF5A00, #D64570, #5B7DB1 at 40,40
+circle size 200 fill radial #F4EFE6, #1FB5A8 at 480,140
+path "M680 240L800 40L920 240Z" fill #F2C14E stroke #101418 8 join round at 0,0
+path "M60 400C200 260 320 540 460 400S720 260 900 400" stroke #FF5A00 6 dash 24,14 cap round at 0,0
+circle size 160 fill #1FB5A8 opacity 0.5 at 430,430
+circle size 160 fill #D64570 opacity 0.5 at 530,430

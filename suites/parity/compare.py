@@ -2,9 +2,9 @@
 
 python suites/parity/compare.py [DEVICE...]
 
-Draws the 8 scenes with 3D on every device, 960x540, at the quality and moment in
-scenes.json, and prints the mean FLIP difference of every pair. The other 6 scenes are
-flat and never use a graphics card. Pictures go to out/m2/parity.
+Draws all 14 scenes on every device, 960x540, at the quality and moment in
+scenes.json, and prints the mean FLIP difference of every pair. The 6 flat scenes (p01 to
+p06) are drawn by the processor whatever the device. Pictures go to out/m2/parity.
 """
 import itertools
 import json

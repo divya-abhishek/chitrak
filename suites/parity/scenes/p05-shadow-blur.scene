@@ -1,0 +1,6 @@
+size 960x540  fps 30  length 1s
+background #101418
+
+circle size 280 fill #FF5A00 blur 40 at 250,270
+box size 300x280 radius 24 fill #F4EFE6 shadow 0,16 32 #00000080 at 330,130
+image "../../assets/images/photo-03.jpg" size 240x240 blur 6 at 680,150

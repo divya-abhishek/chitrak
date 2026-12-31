@@ -14,20 +14,23 @@ fn same_after_json(scene: &Scene, name: &str) {
 }
 
 #[test]
-fn the_fourteen_3d_scenes_load_and_survive_json() {
-    let mut count = 0;
+fn the_approved_3d_and_parity_scenes_load_and_survive_json() {
+    let (mut solid, mut flat) = (0, 0);
     for dir in ["3d", "parity"] {
         let dir = format!("{}/../../suites/{dir}/scenes", env!("CARGO_MANIFEST_DIR"));
         for file in std::fs::read_dir(dir).unwrap() {
             let path = file.unwrap().path();
             let text = std::fs::read_to_string(&path).unwrap();
             let scene = Scene::parse(&text, &[]).unwrap_or_else(|e| panic!("{path:?}: {e:?}"));
-            assert!(scene.objects.iter().any(|o| o.kind == Kind::World));
+            // Only the first 6 parity scenes have no world.
+            let name = path.file_stem().unwrap().to_str().unwrap();
+            let world = scene.objects.iter().any(|o| o.kind == Kind::World);
+            assert_eq!(world, !(name.starts_with('p') && name < "p07"), "{name}");
             same_after_json(&scene, &path.display().to_string());
-            count += 1;
+            *if world { &mut solid } else { &mut flat } += 1;
         }
     }
-    assert_eq!(count, 14);
+    assert_eq!((solid, flat), (14, 6));
 }
 
 #[test]
