@@ -21,7 +21,7 @@ group
 **Rules**
 - An object starts a line. Its properties follow as `word value`, on that line or on indented lines below. Order does not matter.
 - Later objects are drawn in front.
-- `name = text "Hi"` names an object. `let name = value` makes a value you can change with `--set name=value`.
+- `name = text "Hi"` names an object. `let name = value` makes a value you can change with `--set name=value`, or with a table (`batch`).
 - Units: `px` (may be left out), `%` of the frame, `s`, `deg`. x goes right, y goes down.
 - Colours: `#RRGGBB` or `#RRGGBBAA`.
 - File paths start at the scene's folder. Files elsewhere need `--allow-dir FOLDER`.

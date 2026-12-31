@@ -4,7 +4,7 @@ use std::io::IsTerminal;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Condvar, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Instant;
 
 use chitrak_draw::{Artist, Canvas};
@@ -35,6 +35,8 @@ pub struct Job<'a> {
     pub quality: Quality,
     /// What draws 3D.
     pub device: &'a Choice,
+    /// Keeps the opened graphics card for the next job on the same device.
+    pub gpu: Option<&'a OnceLock<Gpu>>,
     /// Show the progress while working.
     pub show: bool,
     /// Told how many frames are done, and of how many. Answers whether to go on.
@@ -148,26 +150,23 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
     }
     let size = size(job.size, artist.scene().size)?;
     let mut notes = vec![];
-    let world = match stage {
-        Some(stage) if frames.clone().any(|n| artist.shows_world(n)) => {
-            notes.extend_from_slice(stage.notes());
-            let gpu = Gpu::open(job.device).map_err(gpu_failed)?;
-            notes.push(format!("{} drew the 3D part.", gpu.name()));
-            if gpu.is_software() && *job.device == Choice::Auto {
-                notes.push(
-                    "No graphics card was found, so the processor drew it, which is slower.".into(),
-                );
-            }
-            let world = World::from_stage(stage, &gpu, size, job.quality).map_err(gpu_failed)?;
-            Some(Mutex::new(world))
-        }
-        _ => None,
-    };
-    let film = Film {
+    let own = OnceLock::new();
+    let wanted: Vec<u32> = frames.clone().collect();
+    let open = check::Open {
         artist,
-        world,
-        size,
+        stage,
+        used,
     };
+    let gpu = job.gpu.unwrap_or(&own);
+    let film = film(
+        open,
+        size,
+        &wanted,
+        job.quality,
+        job.device,
+        gpu,
+        &mut notes,
+    )?;
     match kind {
         Kind::Picture => {
             let rgba = film.frame(frames.start, &mut film.artist.canvas_at(size))?;
@@ -213,6 +212,45 @@ pub(crate) fn gpu_failed(e: String) -> Failure {
     fail(GPU_ERROR, e, fix)
 }
 
+/// Prepares everything that draws `frames`. Opens a graphics card only for 3D.
+pub(crate) fn film(
+    open: check::Open,
+    size: [u32; 2],
+    frames: &[u32],
+    quality: Quality,
+    device: &Choice,
+    gpu: &OnceLock<Gpu>,
+    notes: &mut Vec<String>,
+) -> Result<Film, Failure> {
+    let check::Open { artist, stage, .. } = open;
+    let world = match stage {
+        Some(stage) if frames.iter().any(|n| artist.shows_world(*n)) => {
+            notes.extend_from_slice(stage.notes());
+            let gpu = match gpu.get() {
+                Some(gpu) => gpu,
+                None => {
+                    let opened = Gpu::open(device).map_err(gpu_failed)?;
+                    gpu.get_or_init(|| opened)
+                }
+            };
+            notes.push(format!("{} drew the 3D part.", gpu.name()));
+            if gpu.is_software() && *device == Choice::Auto {
+                notes.push(
+                    "No graphics card was found, so the processor drew it, which is slower.".into(),
+                );
+            }
+            let world = World::from_stage(stage, gpu, size, quality).map_err(gpu_failed)?;
+            Some(Mutex::new(world))
+        }
+        _ => None,
+    };
+    Ok(Film {
+        artist,
+        world,
+        size,
+    })
+}
+
 /// Everything that draws frames.
 pub(crate) struct Film {
     pub artist: Artist,
@@ -222,13 +260,18 @@ pub(crate) struct Film {
 }
 
 impl Film {
+    /// The 3D part of a frame, if it has one.
+    pub fn world(&self, n: u32) -> Result<Option<Vec<u8>>, Failure> {
+        let world = self.world.as_ref().filter(|_| self.artist.shows_world(n));
+        world
+            .map(|w| w.lock().unwrap_or_else(PoisonError::into_inner).draw(n))
+            .transpose()
+            .map_err(gpu_failed)
+    }
+
     pub fn frame(&self, n: u32, canvas: &mut Canvas) -> Result<Vec<u8>, Failure> {
         guarded(|| {
-            let world = self.world.as_ref().filter(|_| self.artist.shows_world(n));
-            let picture = world
-                .map(|w| w.lock().unwrap_or_else(PoisonError::into_inner).draw(n))
-                .transpose()
-                .map_err(gpu_failed)?;
+            let picture = self.world(n)?;
             Ok(self.artist.draw(n, canvas, picture.as_deref()))
         })
     }
@@ -443,7 +486,10 @@ fn folder(job: &Job, film: &Film, frames: Range<u32>) -> Result<(), Failure> {
     let make = |n, rgba| {
         let path = job.out.join(name(n));
         let data = png(&film.artist, film.size, rgba)?;
-        std::fs::write(&path, data).map_err(|e| disk(&path, e))
+        // Under another name first: a picture is whole or not there.
+        save(&path, |part| {
+            std::fs::write(part, &data).map_err(|e| disk(&path, e))
+        })
     };
     in_order(job, film, frames.clone(), make, |next| {
         frames.clone().try_for_each(|_| next()?)

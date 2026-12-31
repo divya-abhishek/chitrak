@@ -9,6 +9,7 @@ mod cards;
 mod eval;
 mod limits;
 mod picture;
+mod seen;
 mod solid;
 mod text;
 
@@ -19,9 +20,11 @@ pub use cards::{Card, Cards, is_solid};
 use chitrak_scene::{Color, Error, Kind, Moment, Object, Paint, Prop, Scene, Stop, Value};
 use eval::Look;
 use picture::Picture;
-pub use picture::{pixels, svg_size};
+pub use picture::{picture_size, pixels, svg_size};
+pub use seen::Seen;
 pub use solid::Solid;
 use text::{Font, Laid, Texts};
+pub use text::{FontFacts, font_facts};
 use vello_cpu::color::HueDirection;
 use vello_cpu::kurbo::{
     self, Affine, BezPath, Cap, Circle, Join, Point, Rect, RoundedRect, Shape, Stroke, Vec2,
@@ -53,6 +56,7 @@ pub struct Canvas {
     context: RenderContext,
     resources: Resources,
     texts: Texts,
+    watch: seen::Watch,
 }
 
 impl Artist {
@@ -105,7 +109,16 @@ impl Artist {
             context: RenderContext::new(w, h),
             resources: Resources::new(),
             texts: Texts::new(&self.fonts),
+            watch: seen::Watch::default(),
         }
+    }
+
+    /// From the scene to the pixels of a canvas.
+    fn scale(&self, canvas: &Canvas) -> Affine {
+        Affine::scale_non_uniform(
+            f64::from(canvas.context.width()) / f64::from(self.scene.size[0]),
+            f64::from(canvas.context.height()) / f64::from(self.scene.size[1]),
+        )
     }
 
     /// The frame as red, green, blue and opacity, 8 bits each, not premultiplied.
@@ -114,10 +127,7 @@ impl Artist {
     /// premultiplied. Scenes without 3D need none.
     pub fn draw(&self, frame: u32, canvas: &mut Canvas, world: Option<&[u8]>) -> Vec<u8> {
         let [w, h] = [canvas.context.width(), canvas.context.height()];
-        let scale = Affine::scale_non_uniform(
-            f64::from(w) / f64::from(self.scene.size[0]),
-            f64::from(h) / f64::from(self.scene.size[1]),
-        );
+        let scale = self.scale(canvas);
         let c = &mut canvas.context;
         c.reset();
         c.set_paint(Brush::Solid(solid(self.scene.background)));
@@ -258,7 +268,8 @@ impl Artist {
             look.number(Prop::Scale, 1.0),
             look.number(Prop::Blur, 0.0),
         );
-        if opacity <= 0.0 || scale == 0.0 {
+        let hidden = canvas.watch.wordless && o.kind == Kind::Text;
+        if opacity <= 0.0 || scale == 0.0 || hidden {
             return;
         }
 
@@ -301,6 +312,18 @@ impl Artist {
         }
 
         let mask = o.objects.iter().find(|c| c.mask);
+        canvas.watch.add(&look, &form, area, transform, opacity);
+        if canvas.watch.found.is_some() {
+            if matches!(form, Form::Group) {
+                let own = canvas.watch.opacity;
+                canvas.watch.opacity *= opacity;
+                for child in o.objects.iter().filter(|c| !c.mask) {
+                    self.object(canvas, child, time, transform);
+                }
+                canvas.watch.opacity = own;
+            }
+            return;
+        }
         let layer = opacity < 1.0 || mask.is_some();
         if layer {
             canvas
@@ -344,7 +367,9 @@ impl Artist {
                         None,
                         None,
                     );
+                    let wordless = std::mem::take(&mut canvas.watch.wordless);
                     self.object(canvas, mask, time, transform);
+                    canvas.watch.wordless = wordless;
                     canvas.context.pop_layer();
                 }
             }
@@ -401,6 +426,10 @@ impl Canvas {
             context: RenderContext::new(side(source.width()), side(source.height())),
             resources: Resources::new(),
             texts: std::mem::take(&mut self.texts),
+            watch: seen::Watch {
+                wordless: self.watch.wordless,
+                ..Default::default()
+            },
         };
         draw(
             &mut small,

@@ -7,7 +7,7 @@ let product-name = "Little Racer"
 let price = "$24"
 let background-colour = #D8D2C6
 let word-colour = #101418
-let price-colour = #C2410C
+let price-colour = #8A2A06
 // Drop a .ttf or .otf file for other letters or another alphabet
 let letters = "Inter.ttf"
 

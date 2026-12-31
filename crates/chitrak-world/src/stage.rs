@@ -16,6 +16,34 @@ pub const MAX_LIGHTS: usize = 32;
 /// Half the longer side of the film, in millimetres.
 const HALF_FILM: f64 = 18.0;
 
+/// What is in a model file.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ModelFacts {
+    pub name: String,
+    pub triangles: u64,
+    /// Width, height and depth at the start of its animation.
+    pub metres: V3,
+    pub materials: Vec<String>,
+    pub clips: Vec<ClipFacts>,
+    /// Width and height of the pictures inside the file.
+    pub pictures: Vec<[u32; 2]>,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ClipFacts {
+    pub name: String,
+    pub seconds: f64,
+}
+
+pub struct InView {
+    /// The same in every frame.
+    pub id: usize,
+    pub line: usize,
+    pub kind: Kind,
+    pub content: String,
+    pub seen: bool,
+}
+
 pub struct Loaded {
     pub model: Model,
     /// The pictures of the model, unpacked: red, green, blue, opacity.
@@ -289,6 +317,77 @@ impl Stage {
     /// What the files ask for that is not drawn.
     pub fn notes(&self) -> &[String] {
         &self.notes
+    }
+
+    /// The model files with what is in them.
+    pub fn models(&self) -> Vec<ModelFacts> {
+        let mut listed = vec![];
+        all(&self.world.objects, &mut listed);
+        let facts = self.models.iter().map(|(name, loaded)| {
+            let model = &loaded.model;
+            let own = listed
+                .iter()
+                .position(|o| o.kind == Kind::Model && o.content == *name);
+            let bounds = own.and_then(|id| self.boxes.get(&id));
+            // The last material is for parts without their own.
+            let own = model.materials.len().saturating_sub(1);
+            ModelFacts {
+                name: name.clone(),
+                triangles: model.triangles(),
+                metres: bounds.map_or([0.0; 3], |b| sub(b[1], b[0])),
+                materials: model.materials[..own]
+                    .iter()
+                    .map(|m| m.name.clone())
+                    .collect(),
+                clips: model
+                    .clips
+                    .iter()
+                    .map(|c| ClipFacts {
+                        name: c.name.clone(),
+                        seconds: c.seconds,
+                    })
+                    .collect(),
+                pictures: loaded.images.iter().map(|(size, _)| *size).collect(),
+            }
+        });
+        facts.collect()
+    }
+
+    /// Every object with a surface that is shown in a frame, and whether any
+    /// part of the box around it can be in the view of the camera.
+    pub fn in_view(&self, frame: u32) -> Vec<InView> {
+        let camera = self.shot(frame, 0.0).camera;
+        let mut now = Moment::of_frame(frame, self.fps);
+        if let Some(Value::Time(start)) = self.world.set.get(&Prop::Start) {
+            now = now.minus(*start);
+        }
+        let now = Now {
+            frame: now,
+            sub: now,
+        };
+        let mut seen = vec![];
+        self.walk(&self.world.objects, now, Matrix::ONE, &mut 0, &mut seen);
+        let found = seen.iter().filter_map(|s| {
+            let (matrix, bounds) = self.place(s)?;
+            // How far each corner is inside of each border of the view.
+            let mut most = [f64::NEG_INFINITY; 5];
+            for c in corners(bounds) {
+                let p = sub(matrix.point(c), camera.at);
+                let [x, y] = [0, 1].map(|i| space::dot(p, camera.axes[i]));
+                let far = -space::dot(p, camera.axes[2]);
+                let [w, h] = camera.half.map(|h| if camera.flat { h } else { h * far });
+                let inside = [far, w - x, w + x, h - y, h + y];
+                most = std::array::from_fn(|i| most[i].max(inside[i]));
+            }
+            Some(InView {
+                id: s.id,
+                line: s.look.o.line,
+                kind: s.look.o.kind,
+                content: s.look.o.content.clone(),
+                seen: most.iter().all(|m| *m > 0.0),
+            })
+        });
+        found.collect()
     }
 
     /// Every thing with a surface, whenever it is shown.

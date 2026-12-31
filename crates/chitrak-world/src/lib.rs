@@ -16,7 +16,7 @@ mod stage;
 mod world;
 
 pub use gpu::{Choice, Gpu, adapters, avoid_reason};
-pub use stage::Stage;
+pub use stage::{ClipFacts, InView, ModelFacts, Stage};
 pub use world::World;
 
 /// What is wrong and how to fix it. The message continues after the name of the file.

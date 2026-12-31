@@ -179,6 +179,7 @@ impl Cards {
             context: RenderContext::new(w, h),
             resources: Resources::new(),
             texts: std::mem::take(&mut self.texts),
+            watch: Default::default(),
         };
         let place =
             Affine::scale_non_uniform(f64::from(w) / area.width(), f64::from(h) / area.height())

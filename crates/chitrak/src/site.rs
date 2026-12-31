@@ -765,6 +765,7 @@ impl Site {
             allow: &self.options.allow,
             quality,
             device: &self.options.device,
+            gpu: None,
             show: false,
             progress: Some(&progress),
         })

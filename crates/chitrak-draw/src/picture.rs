@@ -33,6 +33,12 @@ pub fn svg_size(data: &[u8]) -> Result<[f64; 2], Problem> {
     Ok([f64::from(size.width()), f64::from(size.height())])
 }
 
+/// The width and height of a PNG, JPEG or SVG file, if it is one.
+pub fn picture_size(data: &[u8]) -> Option<[f64; 2]> {
+    let mut room = 1 << 30;
+    Picture::new(data, &mut room).ok().map(|p| p.size())
+}
+
 fn unusable(what: impl std::fmt::Display) -> Problem {
     (
         format!("cannot be opened: {what}"),

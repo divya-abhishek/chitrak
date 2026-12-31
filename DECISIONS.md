@@ -195,3 +195,16 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Fields:** `image`, `model` and `font` in front of a name make it a file field, not the ending of its text. A change sent from a page that shows another project is refused. In `preview`, a typed value gives way when its own line changes in the file.
 - **Limit, kept:** the start page's letters (Inter) have no Hindi and no emoji. The message says to add a font. Shipping more fonts would make the program larger.
 - **Open:** a very long headline (about 250 letters) runs out of the picture without a warning. MP4 on Windows was refused at 32x32 and above 172 fps on machine A; the message now says what to change.
+
+## 2027-01-01: `batch`, `inspect` and the MCP server (M3, second part, Windows)
+
+- **`chitrak batch FILE --data people.csv`** makes one output per row. The first row names `let` lines. An unknown column is an error, unless the output is named after it; an empty cell keeps the scene's value. Every row is checked before the first output is made, and nothing that the batch reads is overwritten. Tables may use commas, semicolons or tabs, in UTF-8. The table reader is our own (about 120 lines), so no new library.
+- **Speed on machine A, one run each:** 100 name tags as PNG in 1.9 s; five 3D videos (180 frames, 640x360, Draft) in 8.2 s, with the graphics card opened once.
+- **`chitrak mcp --root FOLDER`** has the brief's four tools: `check`, `render`, `inspect`, `reference`. Their definitions are 2,127 bytes; the limit is 1,500 tokens, counted as at least 3 bytes each.
+- **Files:** the server reads and writes only below `--root`, with links resolved. It writes only `.scene`, `.mp4` and `.png`. It never replaces an output that it did not make since it started, and keeps an earlier scene of somebody else as `NAME.before.scene`.
+- **`check` can save a scene** (`text`), because some assistants cannot write files themselves.
+- **The report** compares 24 moments. A text is judged only while it stands still, at its clearest moment, so that fades, slides and masks raise no alarm. Contrast is measured in the picture, with and without the texts; outlines and shadows of letters are not counted. Texts inside a 3D world are only checked for being in view.
+- **Tried on the 6 templates and 18 approved scenes:** one false alarm (a masked title), fixed with a test. It found the price in the product template at 2.9 to 1; the colour is darker now. Approved scenes with low contrast were left alone (08, 11 and 12).
+- **Libraries:** `rmcp` 3.17.1 (named in the brief) without its web parts, and `tokio`, which it runs on and brings along. The program is now about 25 MB, 12.6 MB zipped (G1 allows 25 compressed).
+- Pictures of a folder render are written under another name first, like videos.
+- Not tested: a real assistant (G8: 20 tasks), Claude Desktop or other clients, long renders beyond a client's own time limit.

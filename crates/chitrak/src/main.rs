@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use chitrak::{APP, check, doctor, render, site, templates};
+use chitrak::{APP, batch, check, doctor, inspect, mcp, render, site, templates};
 use clap::{Parser, Subcommand};
 use std::{
     path::{Path, PathBuf},
@@ -57,6 +57,41 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Make one video or picture for every row of a table
+    ///
+    /// The first row of the table names `let` lines of the scene. An empty cell
+    /// keeps the value of the scene. All rows are checked before the first one is made.
+    Batch {
+        file: PathBuf,
+        /// The table, saved as CSV UTF-8
+        #[arg(long)]
+        data: PathBuf,
+        /// The name of each output, with columns in braces: "videos/{name}.mp4".
+        /// {row} is the number of the row. Without it: a folder named after the table
+        #[arg(short, long)]
+        out: Option<String>,
+        /// Only this frame. The first frame is 0
+        #[arg(long)]
+        frame: Option<u32>,
+        /// Make them larger or smaller, such as 1280x720
+        #[arg(long)]
+        size: Option<String>,
+        /// How smooth 3D looks: draft is quick and grainy
+        #[arg(long, value_enum, default_value = "final")]
+        quality: Quality,
+        /// What draws 3D: auto, cpu, or part of a graphics card's name
+        #[arg(long, default_value = "auto")]
+        device: String,
+        /// A value for all rows that have none of their own, as name=value
+        #[arg(long, value_parser = name_value)]
+        set: Vec<(String, String)>,
+        /// Another folder the scene may read files from
+        #[arg(long)]
+        allow_dir: Vec<PathBuf>,
+        /// Print the result as JSON
+        #[arg(long)]
+        json: bool,
+    },
     /// Open the start page: choose a template, fill it in, and make a video
     Start {
         /// Where projects are kept. Without it: a folder chitrak in your videos
@@ -93,6 +128,25 @@ enum Command {
         /// Print the result as JSON
         #[arg(long)]
         json: bool,
+    },
+    /// List what is in a scene, a model or a drawing: sizes, materials, clips, fonts
+    Inspect {
+        file: PathBuf,
+        /// Another folder the scene may read files from
+        #[arg(long)]
+        allow_dir: Vec<PathBuf>,
+        /// Print the result as JSON
+        #[arg(long)]
+        json: bool,
+    },
+    /// Let an AI assistant write and render scenes in one folder (MCP server)
+    Mcp {
+        /// The only folder it may read and write
+        #[arg(long)]
+        root: PathBuf,
+        /// What draws 3D: auto, cpu, or part of a graphics card's name
+        #[arg(long, default_value = "auto")]
+        device: String,
     },
     /// Print the scene language on one page
     Reference,
@@ -137,6 +191,15 @@ fn device(name: &str) -> chitrak_world::Choice {
 enum Quality {
     Draft,
     Final,
+}
+
+impl From<Quality> for chitrak_world::Quality {
+    fn from(q: Quality) -> Self {
+        match q {
+            Quality::Draft => chitrak_world::Quality::Draft,
+            Quality::Final => chitrak_world::Quality::Final,
+        }
+    }
 }
 
 fn main() -> ExitCode {
@@ -198,22 +261,83 @@ fn main() -> ExitCode {
                 size: size.as_deref(),
                 set: &set,
                 allow: &allow_dir,
-                quality: match quality {
-                    Quality::Draft => chitrak_world::Quality::Draft,
-                    Quality::Final => chitrak_world::Quality::Final,
-                },
+                quality: quality.into(),
                 device: &self::device(&device),
+                gpu: None,
                 show: !json,
                 progress: None,
             },
             json,
         ),
+        Command::Batch {
+            file,
+            data,
+            out,
+            frame,
+            size,
+            quality,
+            device,
+            set,
+            allow_dir,
+            json,
+        } => {
+            let device = self::device(&device);
+            let batch = batch::Batch {
+                file: &file,
+                data: &data,
+                out: out.as_deref(),
+                frame,
+                size: size.as_deref(),
+                set: &set,
+                allow: &allow_dir,
+                quality: quality.into(),
+                device: &device,
+                show: !json,
+            };
+            let mut told = std::collections::HashSet::new();
+            let made = batch::run(&batch, &mut |n, of, done| {
+                if json {
+                    return;
+                }
+                for note in &done.notes {
+                    if told.insert(note.clone()) {
+                        println!("note: {note}");
+                    }
+                }
+                let (name, time) = (done.output.display(), done.seconds);
+                println!("{n} of {of}: {name}, made in {time:.1} s");
+            });
+            match made {
+                Ok(all) if json => {
+                    print_json(&serde_json::json!({ "ok": true, "outputs": all }));
+                    ExitCode::SUCCESS
+                }
+                Ok(_) => ExitCode::SUCCESS,
+                Err(f) => failed(&file, &f, json),
+            }
+        }
         Command::Check {
             file,
             set,
             allow_dir,
             json,
         } => check(&file, &set, &allow_dir, json),
+        Command::Inspect {
+            file,
+            allow_dir,
+            json,
+        } => match inspect::run(&file, &allow_dir) {
+            Ok(facts) => {
+                if json {
+                    print_json(&facts);
+                } else {
+                    print!("{facts}");
+                }
+                ExitCode::SUCCESS
+            }
+            Err(f) => failed(&file, &f, json),
+        },
+        Command::Mcp { root, device } => ended(&root, mcp::run(&root, self::device(&device))),
         Command::Reference => {
             print!("{}", include_str!("../../../docs/language.md"));
             print!("\n{}", include_str!("../../../docs/language-3d.md"));

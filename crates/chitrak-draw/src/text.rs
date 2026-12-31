@@ -9,8 +9,9 @@ use parley::{
     LayoutContext, LineHeight, OverflowWrap, PositionedLayoutItem, StyleProperty,
 };
 
-use skrifa::MetadataProvider;
 use skrifa::raw::{FileRef, TableProvider};
+use skrifa::string::StringId;
+use skrifa::{MetadataProvider, Tag};
 
 use crate::eval::Look;
 
@@ -42,6 +43,37 @@ impl Font {
             })
         })
     }
+}
+
+/// What is in a font file.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct FontFacts {
+    pub family: String,
+    /// The lightest and the boldest weight.
+    pub weights: [f32; 2],
+    /// How many different characters it has.
+    pub characters: usize,
+}
+
+/// `None` when the file is not a usable font.
+pub fn font_facts(data: &[u8]) -> Option<FontFacts> {
+    if !complete(data) {
+        return None;
+    }
+    let font = FileRef::new(data).ok()?.fonts().next()?.ok()?;
+    let name = |id| {
+        let mut found = font.localized_strings(id);
+        found.next().map(|s| s.chars().collect::<String>())
+    };
+    let family = name(StringId::TYPOGRAPHIC_FAMILY_NAME).or_else(|| name(StringId::FAMILY_NAME));
+    let axes = font.axes();
+    let weight = axes.iter().find(|a| a.tag() == Tag::new(b"wght"));
+    let own = font.attributes().weight.value();
+    Some(FontFacts {
+        family: family.unwrap_or_default(),
+        weights: weight.map_or([own; 2], |a| [a.min_value(), a.max_value()]),
+        characters: font.charmap().mappings().count(),
+    })
 }
 
 /// Whether every font in the file has what drawing needs. The libraries stop the

@@ -153,7 +153,10 @@ fn read(path: &Path, file: &Path, set: &[(String, String)]) -> Result<Scene, Fai
     })?;
     let scene = match svg {
         Some(scene) => Ok(scene),
-        None if ends(path, "json") => Scene::from_json(&text),
+        None if is_json(path) && !set.is_empty() => {
+            return Err(no_values());
+        }
+        None if is_json(path) => Scene::from_json(&text),
         None => Scene::parse(&text, set),
     };
     scene.map_err(|errors| Failure {
@@ -165,6 +168,19 @@ fn read(path: &Path, file: &Path, set: &[(String, String)]) -> Result<Scene, Fai
 fn ends(path: &Path, with: &str) -> bool {
     path.extension()
         .is_some_and(|e| e.eq_ignore_ascii_case(with))
+}
+
+/// Whether the file is a scene in its JSON form.
+pub(crate) fn is_json(file: &Path) -> bool {
+    ends(file, "json")
+}
+
+pub(crate) fn no_values() -> Failure {
+    crate::render::fail(
+        SCENE_ERROR,
+        "a scene in JSON has no let lines, so its values cannot be set",
+        "Change the JSON itself, or use a .scene file with let lines",
+    )
 }
 
 /// Whether the file is a 3D model that is rendered without a scene.
