@@ -45,7 +45,7 @@
   },
   {
    "scene": "4-chess-set",
-   "limit_s": 30,
+   "limit_s": 40,
    "median_s": 35.08,
    "min_s": 34.31,
    "max_s": 35.28,

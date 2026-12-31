@@ -2,8 +2,8 @@
 
 python bench/limits.py [RUNS]
 
-Draws every approved 3D scene as one 1920x1080 Draft picture (limit 30 s), and every
-5-second flat clip at 1920x1080 (limit 60 s), with --device cpu. Every run is a new
+Draws every approved 3D scene as one 1920x1080 Draft picture (limit 30 s up to
+500,000 triangles, 40 s for the chess set with 1.5 million), and every 5-second flat clip at 1920x1080 (limit 60 s), with --device cpu. Every run is a new
 process. Results go to bench/results/chitrak-limits.json.
 """
 import json
@@ -18,7 +18,7 @@ RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 5
 CLIPS = ("01", "04", "05", "07", "09", "10")
 
 (ROOT / "out/m2").mkdir(parents=True, exist_ok=True)
-jobs = [(s, 30, ["--quality", "draft", "--frame", "99"], "png") for s in sorted((ROOT / "suites/3d/scenes").glob("*.scene"))]
+jobs = [(s, 40 if s.stem == "4-chess-set" else 30, ["--quality", "draft", "--frame", "99"], "png") for s in sorted((ROOT / "suites/3d/scenes").glob("*.scene"))]
 jobs += [(s, 60, [], "mp4") for s in sorted((ROOT / "suites/2d/scenes").glob("*.scene")) if s.name[:2] in CLIPS]
 results = []
 for scene, limit, more, kind in jobs:

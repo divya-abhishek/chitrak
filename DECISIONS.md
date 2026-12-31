@@ -152,3 +152,4 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Shaders are translated side by side.** Intel UHD, Draft picture of the bottle scene: about 6 to 2.6 s (single runs).
 - The light pass no longer writes depth, which the depth pass already did.
 - Tried without gain and removed: fewer steps for slanted views, and not asking for pictures a material does not have.
+- **Owner's decision on both limits:** the first picture without a graphics card (G2 on D) counts in Draft. The Draft 3D picture (G11) has 30 s up to 500,000 triangles and 40 s for the approved chess set (1,499,072 triangles; the other five scenes have at most 108,936). Before, the brief said 30 s without naming quality or scene. Always report the 35.1 s and the 91.7 s in Final too.
