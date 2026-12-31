@@ -37,6 +37,8 @@ pub struct Job<'a> {
     pub device: &'a Choice,
     /// Show the progress while working.
     pub show: bool,
+    /// Told how many frames are done, and of how many. Answers whether to go on.
+    pub progress: Option<&'a (dyn Fn(u32, u32) -> bool + Sync)>,
 }
 
 #[derive(serde::Serialize)]
@@ -49,7 +51,7 @@ pub struct Done {
     pub notes: Vec<String>,
 }
 
-fn fail(code: u8, message: impl Into<String>, fix: impl Into<String>) -> Failure {
+pub(crate) fn fail(code: u8, message: impl Into<String>, fix: impl Into<String>) -> Failure {
     Failure {
         code,
         errors: vec![Error::new(0, message, fix)],
@@ -186,7 +188,7 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
     })
 }
 
-fn gpu_failed(e: String) -> Failure {
+pub(crate) fn gpu_failed(e: String) -> Failure {
     if e.contains("out of memory") {
         let fix = "Try a smaller --size, or --device cpu";
         return fail(MEMORY_ERROR, "the graphics card is out of memory", fix);
@@ -196,15 +198,15 @@ fn gpu_failed(e: String) -> Failure {
 }
 
 /// Everything that draws frames.
-struct Film {
-    artist: Artist,
+pub(crate) struct Film {
+    pub artist: Artist,
     /// One frame at a time: the graphics card is shared.
-    world: Option<Mutex<World>>,
-    size: [u32; 2],
+    pub world: Option<Mutex<World>>,
+    pub size: [u32; 2],
 }
 
 impl Film {
-    fn frame(&self, n: u32, canvas: &mut Canvas) -> Result<Vec<u8>, Failure> {
+    pub fn frame(&self, n: u32, canvas: &mut Canvas) -> Result<Vec<u8>, Failure> {
         let world = self.world.as_ref().filter(|_| self.artist.shows_world(n));
         let picture = world
             .map(|w| w.lock().unwrap_or_else(PoisonError::into_inner).draw(n))
@@ -295,12 +297,12 @@ fn size(asked: Option<&str>, [w, h]: [u32; 2]) -> Result<[u32; 2], Failure> {
     Ok([a, b])
 }
 
-fn see_through(artist: &Artist) -> bool {
+pub(crate) fn see_through(artist: &Artist) -> bool {
     let Color([.., opacity]) = artist.scene().background;
     opacity < 255
 }
 
-fn disk(path: &Path, e: impl std::fmt::Display) -> Failure {
+pub(crate) fn disk(path: &Path, e: impl std::fmt::Display) -> Failure {
     fail(
         DISK_ERROR,
         format!("cannot write {}: {e}", path.display()),
@@ -309,7 +311,10 @@ fn disk(path: &Path, e: impl std::fmt::Display) -> Failure {
 }
 
 /// Writes under another name first, so that a failed render never damages an earlier file.
-fn save(out: &Path, write: impl FnOnce(&Path) -> Result<(), Failure>) -> Result<(), Failure> {
+pub(crate) fn save(
+    out: &Path,
+    write: impl FnOnce(&Path) -> Result<(), Failure>,
+) -> Result<(), Failure> {
     let mut part = out.as_os_str().to_owned();
     part.push(".part");
     let part = PathBuf::from(part);
@@ -321,7 +326,7 @@ fn save(out: &Path, write: impl FnOnce(&Path) -> Result<(), Failure>) -> Result<
     done
 }
 
-fn png(artist: &Artist, [w, h]: [u32; 2], rgba: Vec<u8>) -> Result<Vec<u8>, Failure> {
+pub(crate) fn png(artist: &Artist, [w, h]: [u32; 2], rgba: Vec<u8>) -> Result<Vec<u8>, Failure> {
     let mut out = vec![];
     let clear = see_through(artist);
     let mut write = || -> Result<(), png::EncodingError> {
@@ -528,6 +533,11 @@ fn in_order<T: Send>(
         let mut told = Instant::now();
         let mut next = || {
             let mut state = queue.lock();
+            if let Some(tell) = job.progress
+                && !tell(state.next - frames.start, frames.len() as u32)
+            {
+                return Err(fail(DISK_ERROR, "stopped", "Render it again when you like"));
+            }
             loop {
                 let n = state.next;
                 if let Some(frame) = state.ready.remove(&n) {

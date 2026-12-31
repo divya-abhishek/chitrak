@@ -172,3 +172,14 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Quality of the videos** (`bench/quality.py`), against each tool's own picture before compression: PSNR is better for chitrak on 11 of 12 clips, mean FLIP on 6 of 12. Most of the difference is one level of rounding in both. Remotion ran at its fastest setting, which smears small moving text visibly.
 - **File size:** chitrak's files are smaller on 11 of 12 clips; the moving words are larger (29.6 against 10.3 MB).
 - Not measured: Remotion at a slower, better setting.
+
+## 2026-12-31: Start page, preview and six templates (M3, first part, Windows)
+
+- **No new library.** The local page is served by about 350 lines on Rust's own networking: 127.0.0.1 only, a 128-bit token in the address, any other `Host` or `Origin` refused, limits on size, time and connections. The page may load nothing from elsewhere.
+- **Fields come from `let` lines**, with the comment above as help. The language is unchanged. The start page saves values in the project's scene; `preview` never writes to a scene.
+- **Refused values are remembered** and tried again with the next change. Without this, somebody who types Hindi and then adds a Hindi font would lose the words.
+- **Preview pictures** are at most 960 pixels wide and 3D is in Draft. Played in Edge on machine A: 30 pictures a second in the five templates measured (`node bench/page.mjs`), sometimes less the first time through while other programs used the graphics card. Phone offer was not timed.
+- **Template files:** Inter (OFL), the Khronos toy car (CC0), our own logo and drawings. The program grows from 11.1 to 18.5 MB, 10.6 MB zipped (G1 allows 25).
+- **Fault found and fixed:** `align` had no effect on text since M1, because the text library aligns while it breaks lines. No approved clip used it.
+- Projects are kept in `Videos\chitrak` of the user.
+- Not tested: a real double-click, another PC, people who do not code (G9).

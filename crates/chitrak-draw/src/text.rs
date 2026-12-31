@@ -94,14 +94,15 @@ impl Texts {
         b.push_default(StyleProperty::LetterSpacing(spacing as f32));
         b.push_default(StyleProperty::OverflowWrap(OverflowWrap::Anywhere));
         let mut layout = b.build(&o.content);
-        layout.break_all_lines(wrap.map(|w| w as f32));
         let align = match look.word(Prop::Align) {
             Some("left") => Alignment::Left,
             Some("center") => Alignment::Center,
             Some("right") => Alignment::Right,
             _ => Alignment::Start,
         };
+        // This library aligns the lines while it breaks them.
         layout.set_alignment(align, AlignmentOptions::default());
+        layout.break_all_lines(wrap.map(|w| w as f32));
         let laid = Arc::new(Laid {
             size: [
                 wrap.unwrap_or(f64::from(layout.width())),

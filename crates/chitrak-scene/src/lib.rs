@@ -1,6 +1,7 @@
 //! Reads the scene language described in docs/language.md and docs/language-3d.md.
 #![forbid(unsafe_code)]
 
+mod fields;
 mod json;
 mod lex;
 mod moment;
@@ -10,6 +11,7 @@ mod value;
 
 use std::collections::BTreeMap;
 
+pub use fields::{Field, fields, fill};
 pub use moment::{Moment, ease};
 pub use props::{Kind, Prop, property_names};
 pub use value::{Color, Ease, Key, Length, Paint, Stop, Time, Value};

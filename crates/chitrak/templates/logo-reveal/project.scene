@@ -1,0 +1,22 @@
+// Logo reveal: your logo appears, with a line below it.
+size 1920x1080  fps 30  length 4s
+
+// A PNG or SVG file looks best, because its background can be see-through
+let logo = "logo.svg"
+let line-below = "Fresh Press Coffee"
+let background-colour = #F4EFE6
+let word-colour = #101418
+// Drop a .ttf or .otf file for other letters or another alphabet
+let letters = "Inter.ttf"
+
+background background-colour
+font letters
+
+group
+  opacity: 3.5s 1, 4s 0 ease in-out
+  image logo size 480x480 fit contain at 960,440 anchor center
+    scale: 0s 0.6, 0.9s 1
+    opacity: 0s 0, 0.5s 1
+  text line-below size 64 weight 600 fill word-colour at 960,740 anchor top align center wrap 1680
+    y: 0.7s 780, 1.5s 740
+    opacity: 0.7s 0, 1.5s 1

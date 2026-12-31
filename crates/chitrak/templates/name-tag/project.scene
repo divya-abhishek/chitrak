@@ -1,0 +1,25 @@
+// Name tag: lay the pictures over your video in a video editor.
+size 1920x1080  fps 30  length 5s
+background transparent
+
+let name = "Asha Rao"
+let job = "Head brewer"
+let card-colour = #101418
+let accent-colour = #FF5A00
+let word-colour = #F4EFE6
+// Drop a .ttf or .otf file for other letters or another alphabet
+let letters = "Inter.ttf"
+
+font letters
+
+group at 140,800
+  opacity: 4.4s 1, 4.9s 0 ease in-out
+  group
+    mask box size 1100x190 radius 12
+      width: 0.2s 0, 0.9s 1100 ease in-out
+    box size 1100x190 fill card-colour
+    box size 14x190 fill accent-colour
+    text name size 72 weight 700 fill word-colour at 60,74
+      x: 0.4s 10, 1.2s 60
+    text job size 38 fill word-colour at 60,138 opacity 0.85
+      x: 0.6s 10, 1.4s 60

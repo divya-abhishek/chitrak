@@ -1,0 +1,31 @@
+// Phone offer: an upright video for phones.
+size 1080x1920  fps 30  length 6s
+
+let photo = "photo-2.jpg"
+let headline = "Weekend sale"
+let offer = "30% off"
+let details = "Saturday and Sunday only"
+let background-colour = #101418
+let accent-colour = #FF5A00
+let word-colour = #F4EFE6
+// Drop a .ttf or .otf file for other letters or another alphabet
+let letters = "Inter.ttf"
+
+background background-colour
+font letters
+
+group
+  opacity: 5.5s 1, 6s 0 ease in-out
+  image photo size 1080x1000 fit cover
+    scale: 0s 1.1, 6s 1 ease linear
+  box size 1080x1000 fill background-colour at 0,980
+  box size 1080x10 fill accent-colour at 0,980
+    width: 0.2s 0, 1.1s 1080 ease in-out
+  text headline size 104 weight 700 fill word-colour at 540,1100 anchor top align center wrap 940
+    y: 0.4s 1140, 1.1s 1100
+    opacity: 0.4s 0, 1.1s 1
+  text offer size 210 weight 800 fill accent-colour at 540,1540 anchor center
+    scale: 1s 0.7, 1.6s 1
+    opacity: 1s 0, 1.4s 1
+  text details size 50 fill word-colour at 540,1740 anchor top align center wrap 940
+    opacity: 1.7s 0, 2.4s 1

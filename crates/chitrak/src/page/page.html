@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chitrak</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header>
+  <button id="back" class="quiet" hidden>← All projects</button>
+  <h1 id="title">chitrak</h1>
+</header>
+<p id="gone" class="alert" role="alert" hidden>chitrak has stopped. Start it again, and use the new page that opens.</p>
+<p id="busy" role="status" hidden></p>
+
+<main id="start" hidden>
+  <h2>Choose a template</h2>
+  <p class="soft">You can change the words, colours and files next.</p>
+  <ul id="templates"></ul>
+  <section id="earlier" hidden>
+    <h2>Your projects</h2>
+    <ul id="projects"></ul>
+  </section>
+  <p class="soft">Projects are saved in <span id="where"></span></p>
+</main>
+
+<main id="project" hidden>
+  <section id="stage" aria-label="Preview">
+    <div id="screen"><canvas id="picture" width="960" height="540" role="img" aria-label="Preview of the video"></canvas></div>
+    <div id="controls">
+      <button id="play">Play</button>
+      <input id="time" type="range" min="0" value="0" step="1" aria-label="Moment in the video">
+      <output id="clock"></output>
+    </div>
+    <p id="slow" class="soft" hidden>The first time through is slower than the finished video, because every picture is being drawn.</p>
+    <ul id="errors" class="alert" role="alert" hidden></ul>
+    <div id="make">
+      <div id="qualities" hidden>
+        <label for="quality">Quality</label>
+        <select id="quality">
+          <option value="final">Final: smooth, slower</option>
+          <option value="draft">Draft: quick, a little grainy</option>
+        </select>
+      </div>
+      <button id="render" class="main">Render video</button>
+      <div id="working" hidden>
+        <progress id="progress" aria-label="Rendering"></progress>
+        <div class="row"><span id="count"></span><button id="stop" class="quiet">Stop</button></div>
+      </div>
+      <div id="result" role="status" hidden>
+        <p id="made"></p>
+        <video id="video" controls muted loop playsinline hidden></video>
+        <button id="folder" class="quiet">Open folder</button>
+      </div>
+      <ul id="failed" class="alert" role="alert" hidden></ul>
+    </div>
+    <ul id="notes" class="soft"></ul>
+  </section>
+
+  <section id="side">
+    <form id="fields" autocomplete="off"></form>
+  </section>
+</main>
+<script src="page.js"></script>
+</body>
+</html>

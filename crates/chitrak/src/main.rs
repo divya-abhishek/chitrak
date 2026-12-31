@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use chitrak::{APP, check, doctor, render};
+use chitrak::{APP, check, doctor, render, site, templates};
 use clap::{Parser, Subcommand};
 use std::{
     path::{Path, PathBuf},
@@ -11,7 +11,7 @@ use std::{
 #[command(name = APP, version, about = "Turns scene files into images and video")]
 struct Cli {
     #[command(subcommand)]
-    command: Command,
+    command: Option<Command>,
 }
 
 #[derive(Subcommand)]
@@ -57,6 +57,30 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Open the start page: choose a template, fill it in, and make a video
+    Start {
+        /// Where projects are kept. Without it: a folder chitrak in your videos
+        #[arg(long)]
+        folder: Option<PathBuf>,
+        #[command(flatten)]
+        page: Page,
+    },
+    /// Show a scene on a local page that plays it and follows every change
+    Preview {
+        file: PathBuf,
+        /// Another folder the scene may read files from
+        #[arg(long)]
+        allow_dir: Vec<PathBuf>,
+        #[command(flatten)]
+        page: Page,
+    },
+    /// Copy a starter project into a new folder
+    New {
+        /// title-card, name-tag, logo-reveal, photo-story, product-spin or phone-offer
+        template: String,
+        /// The new folder. Without it: the template's name
+        folder: Option<PathBuf>,
+    },
     /// Find mistakes in a scene without drawing it
     Check {
         file: PathBuf,
@@ -81,6 +105,34 @@ enum Command {
     },
 }
 
+#[derive(clap::Args)]
+struct Page {
+    /// What draws 3D: auto, cpu, or part of a graphics card's name
+    #[arg(long, default_value = "auto")]
+    device: String,
+    /// Print the address and leave the browser closed
+    #[arg(long)]
+    no_open: bool,
+}
+
+impl Page {
+    fn options(self, allow: Vec<PathBuf>) -> site::Options {
+        site::Options {
+            allow,
+            device: device(&self.device),
+            browser: !self.no_open,
+        }
+    }
+}
+
+fn device(name: &str) -> chitrak_world::Choice {
+    match name {
+        "auto" => chitrak_world::Choice::Auto,
+        "cpu" => chitrak_world::Choice::Cpu,
+        _ => chitrak_world::Choice::Named(name.into()),
+    }
+}
+
 #[derive(Clone, Copy, clap::ValueEnum)]
 enum Quality {
     Draft,
@@ -88,7 +140,30 @@ enum Quality {
 }
 
 fn main() -> ExitCode {
-    match Cli::parse().command {
+    let command = Cli::parse().command.unwrap_or(Command::Start {
+        folder: None,
+        page: Page {
+            device: "auto".into(),
+            no_open: false,
+        },
+    });
+    match command {
+        Command::Start { folder, page } => start(folder, page),
+        Command::Preview {
+            file,
+            allow_dir,
+            page,
+        } => ended(&file, site::preview(&file, page.options(allow_dir))),
+        Command::New { template, folder } => {
+            let folder = folder.unwrap_or_else(|| PathBuf::from(&template));
+            let made = templates::find(&template).and_then(|t| t.copy(&folder));
+            if made.is_ok() {
+                let scene = folder.join(templates::SCENE);
+                println!("{} is ready. See it with:", scene.display());
+                println!("{APP} preview \"{}\"", scene.display());
+            }
+            ended(&folder, made)
+        }
         Command::Doctor { out, json } => doctor(&out, json),
         Command::Render {
             file,
@@ -114,12 +189,9 @@ fn main() -> ExitCode {
                     Quality::Draft => chitrak_world::Quality::Draft,
                     Quality::Final => chitrak_world::Quality::Final,
                 },
-                device: &match device.as_str() {
-                    "auto" => chitrak_world::Choice::Auto,
-                    "cpu" => chitrak_world::Choice::Cpu,
-                    _ => chitrak_world::Choice::Named(device),
-                },
+                device: &self::device(&device),
                 show: !json,
+                progress: None,
             },
             json,
         ),
@@ -136,6 +208,23 @@ fn main() -> ExitCode {
         }
         Command::Probe { device, out } => probe(device, &out),
     }
+}
+
+fn ended(file: &Path, result: Result<(), check::Failure>) -> ExitCode {
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(f) => failed(file, &f, false),
+    }
+}
+
+fn start(folder: Option<PathBuf>, page: Page) -> ExitCode {
+    let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" });
+    let videos = home.map(|h| PathBuf::from(h).join("Videos").join(APP));
+    let Some(folder) = folder.or(videos) else {
+        eprintln!("error: your own folder was not found\n    fix: Choose one with --folder");
+        return ExitCode::FAILURE;
+    };
+    ended(&folder, site::start(&folder, page.options(vec![])))
 }
 
 fn name_value(s: &str) -> Result<(String, String), String> {

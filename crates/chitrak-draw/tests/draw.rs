@@ -369,3 +369,18 @@ fn a_frame_is_the_same_every_time_and_in_any_order() {
             && forward[1] == a.draw(90, &mut a.canvas(), None)
     );
 }
+
+#[test]
+fn lines_are_aligned_inside_the_wrap_width() {
+    // The first and last white column of a short word in a line 160 wide.
+    let ends = |align: &str| {
+        let body = format!("text \"HH\" size 20 wrap 160 align {align} fill #FFFFFF at 20,50");
+        let p = frame(&body, 0);
+        let lit = |x: &usize| (0..100).any(|y| p.at(*x, y)[0] > 127);
+        ((0..200).find(lit).unwrap(), (0..200).rfind(lit).unwrap())
+    };
+    let (left, center, right) = (ends("left"), ends("center"), ends("right"));
+    assert!((20..=24).contains(&left.0), "{left:?}");
+    assert!((center.0 + center.1).abs_diff(199) <= 2, "{center:?}");
+    assert!((176..=180).contains(&right.1), "{right:?}");
+}

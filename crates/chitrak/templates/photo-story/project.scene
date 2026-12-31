@@ -1,0 +1,37 @@
+// Photo story: three photos with a caption each.
+size 1920x1080  fps 30  length 11s
+
+let photo-1 = "photo-1.jpg"
+let caption-1 = "We left before sunrise"
+let photo-2 = "photo-2.jpg"
+let caption-2 = "The hills turned purple"
+let photo-3 = "photo-3.jpg"
+let caption-3 = "And we stayed until dark"
+let word-colour = #FFFFFF
+// Drop a .ttf or .otf file for other letters or another alphabet
+let letters = "Inter.ttf"
+
+background #000000
+font letters
+
+group
+  opacity: 10.4s 1, 11s 0 ease in-out
+
+  image photo-1 size 1920x1080 fit cover end 4s
+    scale: 0s 1, 4s 1.08 ease linear
+  image photo-2 size 1920x1080 fit cover start 3.4s end 7.6s
+    scale: 0s 1.08, 4.2s 1 ease linear
+    opacity: 0s 0, 0.6s 1 ease in-out
+  image photo-3 size 1920x1080 fit cover start 7s
+    scale: 0s 1, 4s 1.08 ease linear
+    opacity: 0s 0, 0.6s 1 ease in-out
+
+  // A dark edge keeps the captions readable on bright photos
+  box size 1920x520 fill linear 180deg #00000000, #000000B3 at 0,560
+
+  text caption-1 size 76 weight 700 fill word-colour at 120,980 anchor bottom-left wrap 1680 end 3.6s
+    opacity: 0.4s 0, 1s 1, 3.1s 1, 3.5s 0
+  text caption-2 size 76 weight 700 fill word-colour at 120,980 anchor bottom-left wrap 1680 start 3.8s end 7.2s
+    opacity: 0s 0, 0.6s 1, 2.9s 1, 3.3s 0
+  text caption-3 size 76 weight 700 fill word-colour at 120,980 anchor bottom-left wrap 1680 start 7.4s
+    opacity: 0s 0, 0.6s 1
