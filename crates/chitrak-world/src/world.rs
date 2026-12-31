@@ -14,7 +14,7 @@ use crate::space::{self, Bounds, V3, add, corners, cross, dot, grow, mul, sub};
 use crate::stage::{Camera, Lamp, Light, Loaded, Shape, Shot, Thing};
 use crate::{Gpu, Quality, Stage};
 
-const PICTURES: usize = 10;
+const PICTURES: usize = 12;
 /// Memory for shadows: the size of one is chosen so that all fit.
 const SHADOW_BYTES: u64 = 256 << 20;
 /// Blurred copies of the sky, from a mirror to matt.
@@ -23,6 +23,8 @@ const SKY_LEVELS: u32 = 8;
 const SKY_RAYS: usize = 4;
 /// The side of a shadow picture of the sky. The many directions blur its pixels.
 const SKY_SIDE: u32 = 512;
+/// Layers of glass behind each other that are drawn, Draft and Final.
+const GLASS_LAYERS: [usize; 2] = [2, 4];
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
@@ -49,6 +51,8 @@ struct Surface {
     coat: [f32; 4],
     sheen: [f32; 4],
     kind: [f32; 4],
+    clear: [f32; 4],
+    absorb: [f32; 4],
     places: [[[f32; 4]; 2]; PICTURES],
 }
 
@@ -115,6 +119,19 @@ struct Title {
     drawn: Option<(Mesh, Paint)>,
 }
 
+/// What drawing glass needs besides. Only worlds with glass have it.
+struct Glass {
+    /// The depth of each layer. The first is in front of everything, the last behind.
+    depths: Vec<wgpu::TextureView>,
+    /// For each layer, what lies behind it.
+    groups: Vec<wgpu::BindGroup>,
+    /// How much of the background is still seen, in this subframe.
+    open: wgpu::TextureView,
+    behind_light: wgpu::TextureView,
+    behind_open: wgpu::TextureView,
+    sums: [wgpu::Texture; 2],
+}
+
 /// A stage on a GPU, for pictures of one size.
 pub struct World {
     gpu: Gpu,
@@ -153,6 +170,7 @@ pub struct World {
     light: wgpu::TextureView,
     depth: wgpu::TextureView,
     sums: [wgpu::Texture; 2],
+    glass: Option<Glass>,
 }
 
 type Buffers = HashMap<(usize, usize, usize), wgpu::Buffer>;
@@ -166,6 +184,7 @@ struct Call<'a> {
     still: &'a wgpu::Buffer,
     paint: &'a Paint,
     holes: bool,
+    glass: bool,
     /// Mirrored, or seen from both sides: the GPU cannot tell its back.
     odd: bool,
 }
@@ -353,12 +372,22 @@ impl World {
                 U::RENDER_ATTACHMENT | U::TEXTURE_BINDING | U::COPY_SRC,
             )
         };
+        let light = gpu.slice(&target(LIGHT), 0, 0);
+        let depth = gpu.texture(size, 1, 1, DEPTH, U::RENDER_ATTACHMENT | U::TEXTURE_BINDING);
+        let depth = gpu.slice(&depth, 0, 0);
+        let loaded = stage.models.values();
+        let has_glass = loaded
+            .flat_map(|m| &m.model.materials)
+            .any(|m| m.clear > 0.0);
+        let glasses = GLASS_LAYERS[usize::from(quality == Quality::Final)];
+        let glass = has_glass.then(|| Glass::new(gpu, size, glasses, &depth));
         let world = World {
             shadows: (0..layers as u32)
                 .map(|i| gpu.slice(&shadow, i, 0))
                 .collect(),
-            light: gpu.slice(&target(LIGHT), 0, 0),
-            depth: gpu.slice(&gpu.texture(size, 1, 1, DEPTH, U::RENDER_ATTACHMENT), 0, 0),
+            light,
+            depth,
+            glass,
             sums: [target(SUM), target(SUM)],
             gpu: gpu.clone(),
             samples: quality.samples(),
@@ -397,8 +426,11 @@ impl World {
     pub fn draw(&mut self, frame: u32) -> Result<Vec<u8>, String> {
         let camera = self.stage.shot(frame, 0.0).camera;
         let sum = self.sum(frame)?;
+        let open = self.glass.as_ref();
+        let open = open.map(|g| (&g.sums[sum], self.stage.background));
+        let (exposure, tone) = (camera.exposure, camera.tone);
         self.gpu
-            .finish(&self.sums[sum], self.samples, camera.exposure, camera.tone)
+            .finish(&self.sums[sum], open, self.samples, exposure, tone)
     }
 
     /// The light of the frame before exposure and tone, and the cover, both premultiplied.
@@ -418,6 +450,9 @@ impl World {
     fn sum(&mut self, frame: u32) -> Result<usize, String> {
         let mut encoder = self.gpu.encoder();
         clear(&mut encoder, &self.gpu.slice(&self.sums[0], 0, 0), None);
+        if let Some(glass) = &self.glass {
+            clear(&mut encoder, &self.gpu.slice(&glass.sums[0], 0, 0), None);
+        }
         self.gpu.queue.submit([encoder.finish()]);
         self.write_titles(frame)?;
         let sky = self.sky_pictures(frame)?;
@@ -513,7 +548,7 @@ impl World {
             let mut pass = clear(&mut encoder, None, Some(&self.depth));
             pass.set_bind_group(0, &self.frame_group, &[]);
             pass.set_vertex_buffer(2, self.numbers.slice(..));
-            for (i, call) in calls.iter().enumerate() {
+            for (i, call) in calls.iter().enumerate().filter(|(_, c)| !c.glass) {
                 let careful = call.holes || call.odd;
                 pass.set_pipeline(if careful {
                     &gpu.pipes.first_holes
@@ -527,13 +562,38 @@ impl World {
             let mut pass = clear(&mut encoder, &self.light, Some(&self.depth));
             pass.set_bind_group(0, &self.frame_group, &[]);
             pass.set_vertex_buffer(2, self.numbers.slice(..));
-            draw(&mut pass, &calls, &gpu.pipes.world, &gpu.pipes.world);
+            pass.set_pipeline(&gpu.pipes.world);
+            for (i, call) in calls.iter().enumerate().filter(|(_, c)| !c.glass) {
+                triangles(&mut pass, i, call);
+            }
             if shot.sky_seen {
                 pass.set_pipeline(&gpu.pipes.sky);
                 pass.draw(0..3, 0..1);
             }
         }
+        if let Some(glass) = &self.glass {
+            let numbers = &self.numbers;
+            glass.draw(
+                gpu,
+                &mut encoder,
+                &calls,
+                &self.light,
+                &self.frame_group,
+                numbers,
+            );
+        }
         let [from, to] = [i as usize % 2, (i as usize + 1) % 2];
+        if let Some(Glass { sums, open, .. }) = &self.glass {
+            gpu.cover(
+                &mut encoder,
+                &gpu.slice(&sums[to], 0, 0),
+                &gpu.pipes.add,
+                &[
+                    (0, Res::TextureView(&gpu.slice(&sums[from], 0, 0))),
+                    (1, Res::TextureView(open)),
+                ],
+            );
+        }
         gpu.cover(
             &mut encoder,
             &gpu.slice(&self.sums[to], 0, 0),
@@ -668,6 +728,7 @@ impl World {
                 still: &mesh.moves,
                 paint,
                 holes: true,
+                glass: false,
                 odd,
             });
             return;
@@ -695,6 +756,7 @@ impl World {
                 still: &mesh.moves,
                 paint: &self.plain,
                 holes,
+                glass: false,
                 odd,
             });
             return;
@@ -724,7 +786,8 @@ impl World {
                     bounds,
                     paint.surface,
                 );
-                let holes = paint.surface.kind[0] > 0.0;
+                let glass = paint.surface.clear[0] > 0.0;
+                let holes = paint.surface.kind[0] > 0.0 || glass;
                 calls.push(Call {
                     mesh,
                     moves,
@@ -735,6 +798,7 @@ impl World {
                         .unwrap_or(moves),
                     paint,
                     holes,
+                    glass,
                     odd,
                 });
             }
@@ -793,7 +857,12 @@ impl World {
             right: four(right, if flat { 0.0 } else { half[0] }),
             up: four(up, if flat { 0.0 } else { half[1] }),
             back: four(back, 0.0),
-            sky: [sin as f32, cos as f32, shot.sky_power as f32, 0.0],
+            sky: [
+                sin as f32,
+                cos as f32,
+                shot.sky_power as f32,
+                f32::from(shot.sky_seen),
+            ],
             n: [
                 lights as f32,
                 SKY_LEVELS as f32,
@@ -801,7 +870,7 @@ impl World {
                 if self.samples > 4 { -1.5 } else { -0.5 },
                 0.0,
             ],
-            sample: [see_through, w as f32, h as f32, 0.0],
+            sample: [see_through, w as f32, h as f32, i as f32],
             ground: shot
                 .things
                 .iter()
@@ -818,6 +887,123 @@ impl World {
                 f32::from(shot.things.iter().any(|t| t.shape == Shape::Ground)),
                 0.0,
             ],
+        }
+    }
+}
+
+impl Glass {
+    fn new(gpu: &Gpu, size: [u32; 2], layers: usize, solid: &wgpu::TextureView) -> Glass {
+        let usage = U::RENDER_ATTACHMENT | U::TEXTURE_BINDING;
+        let new = |format, more| gpu.slice(&gpu.texture(size, 1, 1, format, usage | more), 0, 0);
+        let depths: Vec<_> = (0..layers + 2).map(|_| new(DEPTH, U::empty())).collect();
+        let mut encoder = gpu.encoder();
+        for (view, depth) in [(&depths[0], 1.0), (&depths[layers + 1], 0.0)] {
+            encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(depth),
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
+                ..Default::default()
+            });
+        }
+        gpu.queue.submit([encoder.finish()]);
+        let behind_light = new(LIGHT, U::COPY_DST);
+        let behind_open = new(LIGHT, U::COPY_DST);
+        let groups = (1..=layers).map(|k| {
+            gpu.group(
+                &gpu.pipes.behind,
+                &[
+                    (0, Res::TextureView(&behind_light)),
+                    (1, Res::TextureView(&behind_open)),
+                    (2, Res::TextureView(solid)),
+                    (3, Res::TextureView(&depths[k - 1])),
+                    (4, Res::TextureView(&depths[k + 1])),
+                ],
+            )
+        });
+        Glass {
+            groups: groups.collect(),
+            open: new(LIGHT, U::COPY_SRC),
+            behind_light,
+            behind_open,
+            sums: [0, 1].map(|_| gpu.texture(size, 1, 1, SUM, usage)),
+            depths,
+        }
+    }
+
+    /// Draws all glass over the solid things in `light`.
+    fn draw(
+        &self,
+        gpu: &Gpu,
+        encoder: &mut wgpu::CommandEncoder,
+        calls: &[Call],
+        light: &wgpu::TextureView,
+        frame: &wgpu::BindGroup,
+        numbers: &wgpu::Buffer,
+    ) {
+        gpu.cover(
+            encoder,
+            &self.open,
+            &gpu.pipes.open,
+            &[(1, Res::TextureView(light))],
+        );
+        let glass = || calls.iter().enumerate().filter(|(_, c)| c.glass);
+        if glass().next().is_none() {
+            return;
+        }
+        let all = |pass: &mut wgpu::RenderPass, group: &wgpu::BindGroup| {
+            pass.set_bind_group(0, frame, &[]);
+            pass.set_bind_group(2, group, &[]);
+            pass.set_vertex_buffer(2, numbers.slice(..));
+            for (i, call) in glass() {
+                triangles(pass, i, call);
+            }
+        };
+        // From front to back: which glass is the first, the second and so on.
+        for (k, group) in self.groups.iter().enumerate() {
+            let mut pass = clear(encoder, None, Some(&self.depths[k + 1]));
+            pass.set_pipeline(&gpu.pipes.glass_first);
+            all(&mut pass, group);
+        }
+        // From back to front, each over what is behind it.
+        for (k, group) in self.groups.iter().enumerate().rev() {
+            for (from, to) in [(light, &self.behind_light), (&self.open, &self.behind_open)] {
+                let (from, to) = (from.texture(), to.texture());
+                encoder.copy_texture_to_texture(
+                    from.as_image_copy(),
+                    to.as_image_copy(),
+                    from.size(),
+                );
+            }
+            let over = |view| {
+                Some(wgpu::RenderPassColorAttachment {
+                    view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    },
+                })
+            };
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                color_attachments: &[over(light), over(&self.open)],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &self.depths[k + 1],
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Load,
+                        store: wgpu::StoreOp::Store,
+                    }),
+                    stencil_ops: None,
+                }),
+                ..Default::default()
+            });
+            pass.set_pipeline(&gpu.pipes.glass);
+            all(&mut pass, group);
         }
     }
 }
@@ -1257,7 +1443,7 @@ impl Pictures {
                     let view = t.and_then(|t| views.get(&(t.image, *colors)));
                     let view = view.unwrap_or(&self.white);
                     entries.push((i as u32, Res::TextureView(view)));
-                    entries.push((10 + i as u32, Res::Sampler(&samplers[&key(t)])));
+                    entries.push((PICTURES as u32 + i as u32, Res::Sampler(&samplers[&key(t)])));
                 }
                 Paint {
                     surface: surface(m, &slots),
@@ -1295,6 +1481,8 @@ fn slots(m: &Material) -> [(Option<Texture>, bool); PICTURES] {
         (m.coat_normal_picture, false),
         (m.sheen_picture, true),
         (m.sheen_rough_picture, false),
+        (m.clear_picture, false),
+        (m.thick_picture, false),
     ]
 }
 
@@ -1312,6 +1500,13 @@ fn surface(m: &Material, slots: &[(Option<Texture>, bool); PICTURES]) -> Surface
         coat: [m.coat, m.coat_rough, m.coat_normal_scale, cut],
         sheen: three(m.sheen, m.sheen_rough),
         kind: [kind, f32::from(m.both_sides), 0.0, 0.0],
+        clear: [
+            m.clear,
+            m.thick,
+            ((m.bend - 1.0) / (m.bend + 1.0)).powi(2),
+            m.bend,
+        ],
+        absorb: three(m.absorb, 0.0),
         places: slots.map(|(t, _)| match t {
             None => [[1.0, 0.0, 0.0, 1.0], [0.0; 4]],
             Some(t) => {

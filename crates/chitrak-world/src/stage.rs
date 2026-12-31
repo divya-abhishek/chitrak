@@ -30,6 +30,8 @@ pub struct Stage {
     /// Flat texts and images, and which of them each object is.
     cards: RefCell<Cards>,
     card_of: HashMap<usize, usize>,
+    /// The colour behind everything in sRGB, black when there is none.
+    pub(crate) background: [f32; 3],
     fps: [u32; 2],
     /// Width and height of the picture.
     size: [u32; 2],
@@ -251,6 +253,10 @@ impl Stage {
             world: world.clone(),
             models: BTreeMap::new(),
             sky: None,
+            background: {
+                let [r, g, b, a] = scene.background.0.map(|v| f32::from(v) / 255.0);
+                [r * a, g * a, b * a]
+            },
             fps: scene.fps,
             size: scene.size,
             boxes: HashMap::new(),

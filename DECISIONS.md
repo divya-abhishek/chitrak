@@ -129,3 +129,15 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Fixed:** when a model turns or mirrors a bump picture and brings its own tangents, the direction of the bumps now turns too. The tiles of TextureTransformMultiTest then match its samples.
 - **Kept:** a one-sided surface seen from behind is invisible but still throws a shadow. Otherwise light would come through the walls of rooms built with one-sided walls.
 - `--size` may have any shape when a model is rendered without a scene.
+
+## 2026-12-31: See-through glass
+
+- **What is read:** KHR_materials_transmission, KHR_materials_volume and KHR_materials_ior. Only models can be glass; the frozen language has no word for it.
+- **How:** in every subframe solid things are drawn first, then up to 4 layers of glass (Draft: 2), the farthest first, each over what lies behind it. Frosted glass follows 4 rays per pixel and subframe through the picture, spread as the GGX formula says, so near things stay sharp and far ones blur. Thick glass moves what is behind it as a flat plate of that depth would.
+- **The 2D background is seen through glass**, with its exact colour times the tint, also when the sky lights the scene without being shown. Cycles shows the hidden sky there instead. A picture has one opacity for all colours, so the tint is exact over the plain `background`; over other 2D objects behind the world only the average strength is right.
+- **Shadows** of glass are as strong as the light it keeps, but have no colour, and bright patches of focused light are missing.
+- **Tests** (`crates/chitrak-world/tests/glass.rs`, 8 of the first 9 failed before): white in white within 2%; tint through 1, 2 and 3 panes within 0.01; frosted blur within 0.035 of the GGX formula at 8 places; shift by a thick plate 0.329 m, as Snell's law says; depth, shadow, background, lamps behind glass; the processor draws the same.
+- **Known limits:** what the camera does not see cannot be seen through glass either (behind another thing or outside the picture; the nearest known place is used). Solid glass balls, as on the pawns of the chess set, do not turn the view upside down as real ones do. The backs of closed glass bodies are not drawn.
+- **Mean FLIP from Cycles** over the 6 approved scenes: 0.132 (before 0.133); chess set 0.157 (0.162). From the EEVEE previews 0.206 (0.204).
+- **Cost** (machine A, RTX 2060, 10 frames 1080p Final, start to file, middle of 3 runs): car 2.9 to 3.6 s, chess set 7.9 to 9.6 s, a scene without glass 2.3 and 2.2 s (no change). Single runs: 240 frames 720p with a large glass bottle 51.6 s; chess set on the processor, 1080p Draft, 46.8 s.
+- 1.1 million damaged models in half a minute, no crash.

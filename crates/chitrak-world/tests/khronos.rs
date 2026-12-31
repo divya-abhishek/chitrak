@@ -76,12 +76,8 @@ fn moved_pictures_look_like_the_sample_beside_them() {
 /// The 20 models: each can be drawn, shows something, and names what is left out.
 #[test]
 fn twenty_sample_models_are_drawn() {
-    const GLASS: &str = "KHR_materials_transmission";
     let models = [
-        (
-            "ABeautifulGame",
-            "KHR_materials_transmission, KHR_materials_volume",
-        ),
+        ("ABeautifulGame", ""),
         ("AlphaBlendModeTest", ""),
         ("AnimatedMorphCube", ""),
         ("Avocado", ""),
@@ -97,8 +93,8 @@ fn twenty_sample_models_are_drawn() {
         ("SheenChair", "KHR_materials_variants"),
         ("TextureSettingsTest", ""),
         ("TextureTransformMultiTest", ""),
-        ("ToyCar", GLASS),
-        ("TransmissionTest", "KHR_materials_transmission, KHR_xmp"),
+        ("ToyCar", ""),
+        ("TransmissionTest", "KHR_xmp"),
         ("VertexColorTest", ""),
         ("WaterBottle", ""),
     ];

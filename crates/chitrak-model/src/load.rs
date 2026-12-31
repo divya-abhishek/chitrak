@@ -14,11 +14,14 @@ use crate::matrix::unit;
 use crate::*;
 
 /// Extensions that are read completely.
-const KNOWN: [&str; 6] = [
+const KNOWN: [&str; 9] = [
     "KHR_materials_clearcoat",
     "KHR_materials_emissive_strength",
+    "KHR_materials_ior",
     "KHR_materials_sheen",
+    "KHR_materials_transmission",
     "KHR_materials_unlit",
+    "KHR_materials_volume",
     "KHR_mesh_quantization",
     "KHR_texture_transform",
 ];
@@ -562,6 +565,12 @@ impl Material {
             cover: Cover::Opaque,
             both_sides: false,
             unlit: false,
+            clear: 0.0,
+            clear_picture: None,
+            bend: 1.5,
+            thick: 0.0,
+            thick_picture: None,
+            absorb: [0.0; 3],
             coat: 0.0,
             coat_rough: 0.0,
             coat_picture: None,
@@ -587,6 +596,23 @@ fn material(document: &Document, m: &gltf::Material) -> Check<Material> {
         m.extension_value("KHR_materials_clearcoat"),
         m.extension_value("KHR_materials_sheen"),
     );
+    let (clear, volume) = (
+        m.extension_value("KHR_materials_transmission"),
+        m.extension_value("KHR_materials_volume"),
+    );
+    let bend = m
+        .extension_value("KHR_materials_ior")
+        .and_then(|e| e.get("ior")?.as_f64())
+        .map_or(1.5, |n| match n {
+            // The standard: 0 stands for a perfect mirror.
+            0.0 => 1e6,
+            n => n.clamp(1.0, 1e6) as f32,
+        });
+    // The colour that is left after this distance.
+    let reach = volume
+        .and_then(|v| v.get("attenuationDistance")?.as_f64())
+        .filter(|d| *d > 0.0)
+        .map_or(f32::INFINITY, |d| d.clamp(1e-6, 1e30) as f32);
     let inside = |e: Option<&Value>, name: &str| -> Check<Option<Texture>> {
         let Some(info) = e.and_then(|e| e.get(name)) else {
             return Ok(None);
@@ -648,6 +674,15 @@ fn material(document: &Document, m: &gltf::Material) -> Check<Material> {
         },
         both_sides: m.double_sided(),
         unlit: m.extension_value("KHR_materials_unlit").is_some(),
+        clear: factor(clear.and_then(|c| c.get("transmissionFactor")), 0.0, 1.0),
+        clear_picture: inside(clear, "transmissionTexture")?,
+        bend,
+        thick: factor(volume.and_then(|v| v.get("thicknessFactor")), 0.0, 1e6),
+        thick_picture: inside(volume, "thicknessTexture")?,
+        absorb: [0, 1, 2].map(|i| {
+            let left = volume.and_then(|v| v.get("attenuationColor")?.get(i));
+            -factor(left, 1.0, 1.0).max(1e-6).ln() / reach
+        }),
         coat: factor(coat.and_then(|c| c.get("clearcoatFactor")), 0.0, 1.0),
         coat_rough: factor(
             coat.and_then(|c| c.get("clearcoatRoughnessFactor")),

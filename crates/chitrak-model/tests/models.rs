@@ -20,16 +20,11 @@ fn sample(name: &str) -> Model {
 #[test]
 fn the_approved_models_load_and_name_what_is_missing() {
     for (name, meshes, clips, missing) in [
-        (
-            "ABeautifulGame",
-            15,
-            0,
-            &["KHR_materials_transmission", "KHR_materials_volume"][..],
-        ),
+        ("ABeautifulGame", 15, 0, &[][..]),
         ("AnimatedMorphCube", 1, 1, &[]),
         ("Fox", 1, 3, &[]),
         ("SheenChair", 4, 0, &["KHR_materials_variants"]),
-        ("ToyCar", 3, 0, &["KHR_materials_transmission"]),
+        ("ToyCar", 3, 0, &[]),
         ("WaterBottle", 1, 0, &[]),
         ("hall", 9, 0, &[]),
     ] {
@@ -356,4 +351,27 @@ fn varnish_and_cloth_are_read() {
             .iter()
             .any(|m| m.sheen[0] > 0.0 && m.sheen_rough > 0.0 && m.coat == 0.0)
     );
+}
+
+#[test]
+fn glass_is_read() {
+    let read = |more: &str| {
+        let mut json = triangle();
+        json["extensionsRequired"] = serde_json::json!(["KHR_materials_transmission"]);
+        json["materials"] =
+            serde_json::from_str(&format!("[{{\"extensions\":{{{more}}}}}]")).unwrap();
+        json["meshes"][0]["primitives"][0]["material"] = 0.into();
+        let mut model = open(json.to_string().as_bytes()).unwrap();
+        assert!(model.missing.is_empty(), "{:?}", model.missing);
+        model.materials.swap_remove(0)
+    };
+    let m = read(
+        r#""KHR_materials_transmission":{"transmissionFactor":0.5},"KHR_materials_ior":{"ior":1.3},
+        "KHR_materials_volume":{"thicknessFactor":2,"attenuationDistance":0.5,"attenuationColor":[1,0.5,0]}"#,
+    );
+    assert_eq!((m.clear, m.bend, m.thick), (0.5, 1.3, 2.0));
+    assert!(m.absorb[0] == 0.0 && (m.absorb[1] - 2.0 * 2f32.ln()).abs() < 1e-5);
+    assert!(m.absorb[2] > 20.0 && m.absorb[2].is_finite());
+    let m = read(r#""KHR_materials_volume":{"attenuationColor":[0,0,0],"attenuationDistance":-1}"#);
+    assert_eq!((m.clear, m.bend, m.absorb), (0.0, 1.5, [0.0; 3]));
 }

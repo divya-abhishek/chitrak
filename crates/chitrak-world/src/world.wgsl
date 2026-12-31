@@ -44,7 +44,11 @@ struct Draw {
     // 0 solid 1 with holes 2 see-through, both sides, mirrored, a number of its own.
     kind: vec4f,
     // For each picture: how its places are turned, moved, which set, and whether it exists.
-    places: array<array<vec4f, 2>, 10>,
+    // How clear it is, depth, how much it reflects head on, how much it bends light.
+    clear: vec4f,
+    // How fast each colour fades inside, per metre.
+    absorb: vec4f,
+    places: array<array<vec4f, 2>, 12>,
 }
 
 struct Light {
@@ -89,16 +93,29 @@ struct Cast {
 @group(1) @binding(7) var t_coat_normal: texture_2d<f32>;
 @group(1) @binding(8) var t_sheen: texture_2d<f32>;
 @group(1) @binding(9) var t_sheen_rough: texture_2d<f32>;
-@group(1) @binding(10) var s_color: sampler;
-@group(1) @binding(11) var s_metal_rough: sampler;
-@group(1) @binding(12) var s_normal: sampler;
-@group(1) @binding(13) var s_glow: sampler;
-@group(1) @binding(14) var s_shade: sampler;
-@group(1) @binding(15) var s_coat: sampler;
-@group(1) @binding(16) var s_coat_rough: sampler;
-@group(1) @binding(17) var s_coat_normal: sampler;
-@group(1) @binding(18) var s_sheen: sampler;
-@group(1) @binding(19) var s_sheen_rough: sampler;
+@group(1) @binding(10) var t_clear: texture_2d<f32>;
+@group(1) @binding(11) var t_thick: texture_2d<f32>;
+@group(1) @binding(12) var s_color: sampler;
+@group(1) @binding(13) var s_metal_rough: sampler;
+@group(1) @binding(14) var s_normal: sampler;
+@group(1) @binding(15) var s_glow: sampler;
+@group(1) @binding(16) var s_shade: sampler;
+@group(1) @binding(17) var s_coat: sampler;
+@group(1) @binding(18) var s_coat_rough: sampler;
+@group(1) @binding(19) var s_coat_normal: sampler;
+@group(1) @binding(20) var s_sheen: sampler;
+@group(1) @binding(21) var s_sheen_rough: sampler;
+@group(1) @binding(22) var s_clear: sampler;
+@group(1) @binding(23) var s_thick: sampler;
+
+// Glass is drawn in layers, the farthest first. What lies behind a layer: its light, and
+// for each colour how much of the background of the scene is still seen.
+@group(2) @binding(0) var behind_light: texture_2d<f32>;
+@group(2) @binding(1) var behind_open: texture_2d<f32>;
+// The depth of everything solid, of the layer in front, and of the next layer behind.
+@group(2) @binding(2) var solid_depth: texture_depth_2d;
+@group(2) @binding(3) var front_depth: texture_depth_2d;
+@group(2) @binding(4) var next_depth: texture_depth_2d;
 
 const PI = 3.14159265359;
 
@@ -159,20 +176,42 @@ fn place(d: u32, slot: u32, uv: vec4f) -> vec2f {
     return vec2f(turn.x * at.x + turn.y * at.y, turn.z * at.x + turn.w * at.y) + move_.xy;
 }
 
+// Another number for every pixel and subframe, evenly spread over the subframes.
+fn fleck(d: u32, pixel: vec2f, sample: f32) -> f32 {
+    let p = floor(pixel) + draws[d].kind.w * 47.0;
+    return fract(sample + fract(52.9829189 * fract(dot(p, vec2f(0.06711056, 0.00583715)))));
+}
+
 // See-through things cover a pixel in only some of the subframes, so they need no order.
 fn hidden(d: u32, alpha: f32, pixel: vec2f, sample: f32) -> bool {
     let kind = draws[d].kind;
     if kind.x == 1.0 { return alpha < draws[d].coat.w; }
     if kind.x == 0.0 { return false; }
-    let p = floor(pixel) + kind.w * 47.0;
-    let noise = fract(52.9829189 * fract(dot(p, vec2f(0.06711056, 0.00583715))));
-    return alpha <= fract(sample + noise);
+    return alpha <= fleck(d, pixel, sample);
+}
+
+// How much larger a thing is than its model.
+fn size_of(d: u32) -> f32 {
+    let m = draws[d].model;
+    return (length(m[0].xyz) + length(m[1].xyz) + length(m[2].xyz)) / 3.0;
 }
 
 @fragment
 fn fs_shadow(v: V) {
     let alpha = draws[v.draw].color.a * v.color.a * textureSample(t_color, s_color, place(v.draw, 0u, v.uv)).a;
+    let clear_t = textureSample(t_clear, s_clear, place(v.draw, 10u, v.uv)).r;
+    let metal_t = textureSample(t_metal_rough, s_metal_rough, place(v.draw, 1u, v.uv)).b;
+    let thick_t = textureSample(t_thick, s_thick, place(v.draw, 11u, v.uv)).g;
+    let color_t = textureSample(t_color, s_color, place(v.draw, 0u, v.uv)).rgb;
     if hidden(v.draw, alpha, v.clip.xy, cast_.sample.x) { discard; }
+    let clear_ = draws[v.draw].clear;
+    if clear_.x > 0.0 {
+        // Glass throws a shadow as strong as the light it keeps, but without its colour.
+        let color = color_t * draws[v.draw].color.rgb * v.color.rgb * exp(-draws[v.draw].absorb.rgb * thick_t * clear_.y * size_of(v.draw));
+        let part = clear_.x * clear_t * (1.0 - clamp(draws[v.draw].surface.x * metal_t, 0.0, 1.0));
+        let through = part * (1.0 - clear_.z) * dot(color, vec3f(1.0 / 3.0));
+        if 1.0 - through <= fleck(v.draw, v.clip.xy + 17.0, cast_.sample.x) { discard; }
+    }
 }
 
 // Only the depth, so that hidden surfaces are never lit.
@@ -183,6 +222,17 @@ fn fs_first(v: V, @builtin(front_facing) front: bool) {
     if front == (kind.z > 0.5) && kind.y < 0.5 { discard; }
     let alpha = draws[v.draw].color.a * v.color.a * textureSampleBias(t_color, s_color, place(v.draw, 0u, v.uv), frame.n.z).a;
     if hidden(v.draw, alpha, v.clip.xy, frame.sample.x) { discard; }
+}
+
+// The depth of one layer of glass: the nearest behind the layer before it.
+@fragment
+fn fs_glass_first(v: V, @builtin(front_facing) front: bool) {
+    let kind = draws[v.draw].kind;
+    if front == (kind.z > 0.5) && kind.y < 0.5 { discard; }
+    let alpha = draws[v.draw].color.a * v.color.a * textureSampleBias(t_color, s_color, place(v.draw, 0u, v.uv), frame.n.z).a;
+    if hidden(v.draw, alpha, v.clip.xy, frame.sample.x) { discard; }
+    let p = vec2i(v.clip.xy);
+    if v.clip.z >= textureLoad(front_depth, p, 0) || v.clip.z < textureLoad(solid_depth, p, 0) { discard; }
 }
 
 fn shine(a: f32, nh: f32, nl: f32, nv: f32) -> f32 {
@@ -312,8 +362,19 @@ fn floor_part(eye: vec3f, n: vec3f, rough: f32) -> f32 {
     return clamp(2.0 - 2.0 * n.y, 0.0, 1.0) / (1.0 + exp(mix(9.0, 3.0, rough) * reflect(-eye, n).y));
 }
 
-@fragment
-fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
+struct Look {
+    // The light it sends to the eye.
+    light: vec3f,
+    // The part of the light behind it that it lets through.
+    clear: vec3f,
+    normal: vec3f,
+    own: vec3f,
+    eye: vec3f,
+    rough: f32,
+}
+
+// `glass` is how much of the matt part is clear instead.
+fn look(v: V, front: bool, glass: f32) -> Look {
     let i = v.draw;
     let sharp = frame.n.z;
     var base = textureSampleBias(t_color, s_color, place(i, 0u, v.uv), sharp) * draws[i].color * v.color;
@@ -340,8 +401,8 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     if !outside && kind.y < 0.5 { discard; }
     if hidden(i, base.a, v.clip.xy, frame.sample.x) { discard; }
     let glow = draws[i].glow;
-    if glow.w > 1.5 { return vec4f(base.rgb * draws[i].color.a / max(base.a, 1e-3), 1.0); }
-    if glow.w > 0.5 { return vec4f(base.rgb, 1.0); }
+    if glow.w > 1.5 { return Look(base.rgb * draws[i].color.a / max(base.a, 1e-3), vec3f(0.0), vec3f(0.0), vec3f(0.0), vec3f(0.0), 0.0); }
+    if glow.w > 0.5 { return Look(base.rgb, vec3f(0.0), vec3f(0.0), vec3f(0.0), vec3f(0.0), 0.0); }
 
     let eye = normalize(select(frame.eye.xyz - v.at, frame.back.xyz, frame.eye.w > 0.5));
     var face = cross(dp1, dp2);
@@ -361,7 +422,7 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     let color = max(base.rgb, vec3f(0.0));
     let metal = clamp(draws[i].surface.x * mr.b, 0.0, 1.0);
     let rough = clamp(draws[i].surface.y * mr.g, 0.0, 1.0);
-    let head_on = mix(vec3f(0.04), color, metal);
+    let head_on = mix(vec3f(draws[i].clear.z), color, metal);
     let nv = clamp(dot(n, eye), 0.001, 1.0);
     let table = textureSampleLevel(reflected, smooth_sampler, vec2f(nv, rough), 0.0).rg;
     // Light that bounces between the tiny facets is not lost (Fdez-Aguera 2019).
@@ -369,7 +430,8 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     let all = table.x + table.y;
     let average = head_on + (1.0 - head_on) / 21.0;
     let again = (1.0 - all) * once * average / (1.0 - average * (1.0 - all));
-    let matt = color * (1.0 - metal) * (1.0 - once - again);
+    let enters = color * (1.0 - metal) * (1.0 - once - again);
+    let matt = enters * (1.0 - glass);
 
     let coat = clamp(draws[i].coat.x * coat_t, 0.0, 1.0);
     let coat_rough = clamp(draws[i].coat.y * coat_rough_t, 0.0, 1.0);
@@ -444,6 +506,16 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
             }
         }
         let nl = dot(n, l);
+        if glass > 0.0 && nl < 0.0 && dot(own, l) < 0.0 {
+            // A lamp behind the glass: as if it shone from the front, but through.
+            let toward = l - 2.0 * nl * n;
+            let h = normalize(toward + eye);
+            let f = head_on + (1.0 - head_on) * pow(1.0 - max(dot(eye, h), 0.0), 5.0);
+            let a = min(sqrt(a0 * a0 + wide * wide + 1e-6), 1.0);
+            let part = color * (1.0 - metal) * glass * (1.0 - f) * shine(a, max(dot(n, h), 0.0), -nl, nv);
+            sum += part * -nl * under_sheen * under_coat * power * lit(k, v.at, face, l);
+            continue;
+        }
         let coat_nl = dot(coat_n, l);
         if (nl <= 0.0 && (coat == 0.0 || coat_nl <= 0.0)) || dot(own, l) <= 0.0 || max(power.r, max(power.g, power.b)) <= 0.0 { continue; }
         let reaches = lit(k, v.at, face, l);
@@ -468,7 +540,178 @@ fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
     }
     sum += glow.rgb * glow_t * under_coat;
     // One subframe may take away more than it has, the sum of all does not.
-    return vec4f(clamp(sum, vec3f(-60000.0), vec3f(60000.0)), 1.0);
+    sum = clamp(sum, vec3f(-60000.0), vec3f(60000.0));
+    return Look(sum, enters * glass * under_sheen * under_coat, n, own, eye, rough);
+}
+
+@fragment
+fn fs(v: V, @builtin(front_facing) front: bool) -> @location(0) vec4f {
+    return vec4f(look(v, front, 0.0).light, 1.0);
+}
+
+struct Behind {
+    light: vec3f,
+    // For each colour, how much of the background is seen.
+    open: vec3f,
+}
+
+fn seen(place: vec2f) -> Behind {
+    let uv = place * vec2f(0.5, -0.5) + 0.5;
+    return Behind(textureSampleLevel(behind_light, smooth_sampler, uv, 0.0).rgb,
+        textureSampleLevel(behind_open, smooth_sampler, uv, 0.0).rgb);
+}
+
+const STEPS = 16;
+
+// What a ray meets that leaves the glass at `at` towards `l`: steps along its line in the
+// picture until something lies in front of it.
+fn meets(at: vec3f, l: vec3f, glass: f32, jitter: f32, rough: f32) -> Behind {
+    let start = frame.clip * vec4f(at, 1.0);
+    let way = frame.clip * vec4f(l, 0.0);
+    let a = start.xyz / start.w;
+    // Where it is infinitely far away.
+    var end = way;
+    if frame.eye.w > 0.5 {
+        if way.z >= 0.0 { return seen(a.xy); }
+        end = start - way * (start.z / way.z);
+    } else if way.w <= 1e-6 { return seen(a.xy); }
+    let b = end.xyz / end.w;
+    let line = b - a;
+    let size = frame.sample.yz;
+    if length(line.xy * size) < 1.0 { return seen(a.xy); }
+    // It cannot be followed beyond the sides of the picture.
+    var last = 1.0;
+    for (var k = 0; k < 2; k++) {
+        if b[k] > 1.0 { last = min(last, (1.0 - a[k]) / line[k]); }
+        if b[k] < -1.0 { last = min(last, (-1.0 - a[k]) / line[k]); }
+    }
+    let inside = last >= 1.0;
+    last = clamp(last, 0.0, 1.0);
+    let step = last / f32(STEPS);
+    var before = 0.0;
+    var was_under = false;
+    var free = 0.0;
+    var depth = depth_at(a.xy);
+    let near_enough = abs(line.z) * step * 0.25;
+    for (var i = 0; i <= STEPS; i++) {
+        let t = min((f32(i) + jitter) * step, last);
+        // Where it would meet the surface that was seen at the last step, if that goes on.
+        if !was_under && depth > 0.0 && depth < glass && line.z < 0.0 {
+            let there = (depth - a.z) / line.z;
+            if there >= before && there < t && abs(depth_at(a.xy + line.xy * there) - depth) <= near_enough * 0.1 {
+                return seen(a.xy + line.xy * there);
+            }
+        }
+        let old = depth;
+        depth = depth_at(a.xy + line.xy * t);
+        let under = depth > 0.0 && depth < glass && depth >= a.z + line.z * t;
+        // It went into this surface while something nearer hid that place.
+        if under && was_under && old - depth > near_enough { return seen(a.xy + line.xy * t); }
+        if under && !was_under {
+            var low = before;
+            var high = t;
+            for (var k = 0; k < 5; k++) {
+                let middle = (low + high) * 0.5;
+                if gap(a + line * middle, glass) >= 0.0 { high = middle; } else { low = middle; }
+            }
+            // Far under a surface, the ray went past its edge and behind it instead.
+            if gap(a + line * high, glass) <= near_enough { return seen(a.xy + line.xy * high); }
+        }
+        if !under { free = t; }
+        was_under = under;
+        before = t;
+    }
+    // It went behind something and never came out again. What it meets there is not in the
+    // picture, but most likely goes on from where it was last seen.
+    if was_under { return seen(a.xy + line.xy * free); }
+    if !inside {
+        let side = a + line * last;
+        // What hides the place there is nearer than the glass, so it cannot be behind it.
+        if depth_at(side.xy) >= glass { return seen(a.xy); }
+        return seen(side.xy);
+    }
+    if frame.sky.w > 0.5 {
+        let level = rough * (frame.n.y - 1.0) * 0.5;
+        return Behind(textureSampleLevel(sky_shine, smooth_sampler, turned(l), level).rgb * frame.sky.z, vec3f(0.0));
+    }
+    return Behind(vec3f(0.0), vec3f(1.0));
+}
+
+fn depth_at(place: vec2f) -> f32 {
+    let size = frame.sample.yz;
+    let pixel = clamp(vec2i((place * vec2f(0.5, -0.5) + 0.5) * size), vec2i(0), vec2i(size) - 1);
+    return max(textureLoad(solid_depth, pixel, 0), textureLoad(next_depth, pixel, 0));
+}
+
+// How far a point is under the surface that is seen there, or -1 in front of it.
+fn gap(p: vec3f, glass: f32) -> f32 {
+    let depth = depth_at(p.xy);
+    // Things nearer than the glass are not behind it.
+    if depth <= 0.0 || depth >= glass || depth < p.z { return -1.0; }
+    return depth - p.z;
+}
+
+struct Glass {
+    @location(0) light: vec4f,
+    @location(1) open: vec4f,
+}
+
+@fragment
+fn fs_glass(v: V, @builtin(front_facing) front: bool) -> Glass {
+    let i = v.draw;
+    let clear_ = draws[i].clear;
+    let part = clear_.x * textureSampleBias(t_clear, s_clear, place(i, 10u, v.uv), frame.n.z).r;
+    let depth = clear_.y * textureSampleBias(t_thick, s_thick, place(i, 11u, v.uv), frame.n.z).g * size_of(i);
+    let own = look(v, front, part);
+    if max(own.clear.r, max(own.clear.g, own.clear.b)) <= 0.0 { return Glass(vec4f(own.light, 1.0), vec4f(0.0)); }
+    let n = own.normal;
+    let a = own.rough * own.rough;
+    let s = select(-1.0, 1.0, n.z >= 0.0);
+    let q = -1.0 / (s + n.z);
+    let x = vec3f(1.0 + s * n.x * n.x * q, s * n.x * n.y * q, -s * n.x);
+    let y = vec3f(n.x * n.y * q, s + n.y * n.y * q, -n.y);
+    let taps = select(1u, 4u, own.rough > 0.02);
+    let noise = vec3f(fleck(i, v.clip.xy, 0.0), fleck(i, v.clip.yx + 31.0, 0.0), fleck(i, v.clip.xy + 89.0, 0.0));
+    var light = vec3f(0.0);
+    var open = vec3f(0.0);
+    for (var k = 0u; k < taps; k++) {
+        // Evenly spread over all taps of all subframes (Roberts 2018).
+        let number = frame.sample.w * f32(taps) + f32(k);
+        let u = fract(noise + number * vec3f(0.8191725134, 0.6710436067, 0.5497004779));
+        var h = n;
+        if taps > 1u {
+            // A tiny facet of the rough surface.
+            let z = sqrt((1.0 - u.x) / (1.0 + (a * a - 1.0) * u.x));
+            let r = sqrt(max(1.0 - z * z, 0.0));
+            h = normalize(x * (r * cos(2.0 * PI * u.y)) + y * (r * sin(2.0 * PI * u.y)) + n * z);
+        }
+        // It leaves on the other side as a mirror image of the reflection.
+        var out = reflect(-own.eye, h);
+        let up = dot(out, n);
+        out = normalize(out - n * (up + abs(up)));
+        var at = v.at;
+        var fades = vec3f(1.0);
+        if depth > 0.0 {
+            // On the way through a plate as thick as this place.
+            let in_ = refract(-own.eye, n, 1.0 / clear_.w);
+            let long = depth / max(-dot(in_, own.own), 0.2);
+            at += in_ * long;
+            fades = exp(-draws[i].absorb.rgb * long);
+        }
+        let there = meets(at, out, v.clip.z, u.z, own.rough);
+        light += there.light * fades;
+        // The background has display colours, which a tint changes by about this power.
+        open += there.open * pow(fades, vec3f(1.0 / 2.2));
+    }
+    light = own.light + own.clear * light / f32(taps);
+    open *= pow(own.clear, vec3f(1.0 / 2.2)) / f32(taps);
+    return Glass(vec4f(min(light, vec3f(60000.0)), 1.0), vec4f(open, 1.0));
+}
+
+// Where nothing solid is, the background is seen.
+@fragment
+fn fs_open(@builtin(position) at: vec4f) -> @location(0) vec4f {
+    return vec4f(vec3f(1.0 - textureLoad(now, vec2i(at.xy), 0).a), 1.0);
 }
 
 struct Far {

@@ -52,9 +52,13 @@ pub(crate) struct Pipes {
     pub frame: wgpu::BindGroupLayout,
     pub cast: wgpu::BindGroupLayout,
     pub material: wgpu::BindGroupLayout,
+    pub behind: wgpu::BindGroupLayout,
     pub first: wgpu::RenderPipeline,
     pub first_holes: wgpu::RenderPipeline,
     pub world: wgpu::RenderPipeline,
+    pub glass_first: wgpu::RenderPipeline,
+    pub glass: wgpu::RenderPipeline,
+    pub open: wgpu::RenderPipeline,
     pub sky: wgpu::RenderPipeline,
     pub shadow: wgpu::RenderPipeline,
     pub shadow_holes: wgpu::RenderPipeline,
@@ -354,10 +358,12 @@ impl Gpu {
         Ok(rows.flat_map(|r| &r[..row as usize]).copied().collect())
     }
 
-    /// Turns summed light into sRGB, premultiplied with the opacity.
+    /// Turns summed light into sRGB, premultiplied with the opacity. With glass, `open` is how
+    /// much of the background is seen through it, and the colour of that background.
     pub(crate) fn finish(
         &self,
         light: &wgpu::Texture,
+        open: Option<(&wgpu::Texture, [f32; 3])>,
         samples: u32,
         exposure: f64,
         tone: Tone,
@@ -367,7 +373,9 @@ impl Gpu {
             Tone::Neutral => 1.0,
             Tone::None => 2.0,
         };
-        let numbers = [samples as f32, exposure as f32, which, 0.0];
+        let [r, g, b] = open.map_or([0.0; 3], |o| o.1);
+        let glass = f32::from(open.is_some());
+        let numbers = [samples as f32, exposure as f32, which, 0.0, r, g, b, glass];
         let numbers = self.filled(&numbers, wgpu::BufferUsages::UNIFORM);
         let size = [light.width(), light.height()];
         let out = self.texture(
@@ -385,6 +393,10 @@ impl Gpu {
             &[
                 (0, numbers.as_entire_binding()),
                 (1, Res::TextureView(&self.slice(light, 0, 0))),
+                (
+                    2,
+                    Res::TextureView(&self.slice(open.map_or(light, |o| o.0), 0, 0)),
+                ),
             ],
         );
         self.queue.submit([encoder.finish()]);
@@ -401,7 +413,7 @@ impl Gpu {
     ) -> Result<Vec<u8>, String> {
         let t = self.texture(size, 1, 1, SUM, U::TEXTURE_BINDING | U::COPY_DST);
         self.upload(&t, 16, bytemuck::cast_slice(light));
-        self.finish(&t, 1, exposure, tone)
+        self.finish(&t, None, 1, exposure, tone)
     }
 }
 
@@ -471,9 +483,9 @@ impl Pipes {
             (1, both, buffer(false, false)),
             (10, both, buffer(true, true)),
         ]);
-        let entries: Vec<_> = (0..20)
+        let entries: Vec<_> = (0..24)
             .map(|i| {
-                let ty = if i < 10 {
+                let ty = if i < 12 {
                     picture(Dim::D2, false)
                 } else {
                     smooth
@@ -482,6 +494,13 @@ impl Pipes {
             })
             .collect();
         let material = layout(&entries);
+        let behind = layout(&[
+            (0, S::FRAGMENT, picture(Dim::D2, false)),
+            (1, S::FRAGMENT, picture(Dim::D2, false)),
+            (2, S::FRAGMENT, picture(Dim::D2, true)),
+            (3, S::FRAGMENT, picture(Dim::D2, true)),
+            (4, S::FRAGMENT, picture(Dim::D2, true)),
+        ]);
 
         let world = d.create_shader_module(wgpu::include_wgsl!("world.wgsl"));
         let tone = d.create_shader_module(wgpu::include_wgsl!("tone.wgsl"));
@@ -536,7 +555,13 @@ impl Pipes {
                     immediate_size: 0,
                 })
             });
-            let targets = [target.map(wgpu::ColorTargetState::from)];
+            let targets = [target, target].map(|t| t.map(wgpu::ColorTargetState::from));
+            // Glass also draws how much of the background it lets through.
+            let targets = if fragment == Some("fs_glass") {
+                &targets[..]
+            } else {
+                &targets[..usize::from(target.is_some())]
+            };
             d.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: fragment.or(Some(vertex)),
                 layout: layout.as_ref(),
@@ -551,13 +576,20 @@ impl Pipes {
                     cull_mode: (vertex == "vs" && fragment.is_none()).then_some(wgpu::Face::Back),
                     ..Default::default()
                 },
-                depth_stencil: with_depth.then(|| depth.clone()),
+                depth_stencil: with_depth.then(|| {
+                    let mut depth = depth.clone();
+                    if fragment == Some("fs_glass") {
+                        // Each layer is drawn alone, not what is nearer.
+                        depth.depth_compare = Some(wgpu::CompareFunction::Equal);
+                    }
+                    depth
+                }),
                 multisample: Default::default(),
                 fragment: fragment.map(|entry| wgpu::FragmentState {
                     module,
                     entry_point: Some(entry),
                     compilation_options: Default::default(),
-                    targets: if target.is_some() { &targets } else { &[] },
+                    targets,
                 }),
                 multiview_mask: None,
                 cache: None,
@@ -568,6 +600,7 @@ impl Pipes {
         };
         let drawn = [Some(&frame), Some(&material)];
         let casts = [Some(&cast), Some(&material)];
+        let glass = [Some(&frame), Some(&material), Some(&behind)];
         Pipes {
             first: pipe(&world, Some(&drawn), "vs", None, true, None, true),
             first_holes: pipe(
@@ -587,6 +620,33 @@ impl Pipes {
                 true,
                 Some(LIGHT),
                 true,
+            ),
+            glass_first: pipe(
+                &world,
+                Some(&glass),
+                "vs",
+                Some("fs_glass_first"),
+                true,
+                None,
+                true,
+            ),
+            glass: pipe(
+                &world,
+                Some(&glass),
+                "vs",
+                Some("fs_glass"),
+                true,
+                Some(LIGHT),
+                true,
+            ),
+            open: pipe(
+                &world,
+                None,
+                "vs_add",
+                Some("fs_open"),
+                false,
+                Some(LIGHT),
+                false,
             ),
             sky: pipe(
                 &world,
@@ -625,6 +685,7 @@ impl Pipes {
             frame,
             cast,
             material,
+            behind,
         }
     }
 }

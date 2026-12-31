@@ -2,9 +2,13 @@
 struct Tone {
     // How many subframes were summed, exposure, 0 AgX 1 Neutral 2 none.
     n: vec4f,
+    // The background of the scene in sRGB, and 1 if there is glass in front of it.
+    back: vec4f,
 }
 @group(0) @binding(0) var<uniform> tone: Tone;
 @group(0) @binding(1) var light: texture_2d<f32>;
+// How much of the background each colour lets through.
+@group(0) @binding(2) var open: texture_2d<f32>;
 
 @vertex
 fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
@@ -60,6 +64,14 @@ fn neutral(color: vec3f) -> vec3f {
     return mix(c, vec3f(new_peak), g);
 }
 
+fn encoded(c: vec3f) -> vec3f {
+    return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308));
+}
+
+fn decoded(c: vec3f) -> vec3f {
+    return select(pow((c + 0.055) / 1.055, vec3f(2.4)), c / 12.92, c <= vec3f(0.04045));
+}
+
 @fragment
 fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
     let sum = textureLoad(light, vec2i(at.xy), 0) / tone.n.x;
@@ -69,6 +81,20 @@ fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
     if tone.n.z == 0.0 { c = agx(color); }
     if tone.n.z == 1.0 { c = neutral(color); }
     c = clamp(c, vec3f(0.0), vec3f(1.0));
-    let srgb = select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308));
-    return vec4f(srgb, 1.0) * min(sum.a, 1.0);
+    let cover = min(sum.a, 1.0);
+    if tone.back.w < 0.5 { return vec4f(encoded(c), 1.0) * cover; }
+    // A picture has one opacity for all colours, but glass has a tint, and its reflections
+    // are brighter than it is opaque. So this finds the opacity and colour that give the
+    // right result over this background.
+    let through = clamp(textureLoad(open, vec2i(at.xy), 0).rgb / tone.n.x, vec3f(0.0), vec3f(1.0));
+    let b = tone.back.rgb;
+    // Light adds up as light: the background seen through glass, and what the glass reflects.
+    let glass = max(through - (1.0 - cover), vec3f(0.0)) / cover;
+    let both = encoded(clamp(c + decoded(glass * b), vec3f(0.0), vec3f(1.0)));
+    let want = both * cover + (1.0 - cover) * b;
+    let up = (want - b) / max(1.0 - b, vec3f(1e-4));
+    let down = (b - want) / max(b, vec3f(1e-4));
+    let least = max(max(up.r, max(up.g, up.b)), max(down.r, max(down.g, down.b)));
+    let a = clamp(max(1.0 - dot(through, vec3f(1.0 / 3.0)), least), 0.0, 1.0);
+    return vec4f(clamp(want - (1.0 - a) * b, vec3f(0.0), vec3f(a)), a);
 }

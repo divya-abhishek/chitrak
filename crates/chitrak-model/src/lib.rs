@@ -120,6 +120,16 @@ pub struct Material {
     pub both_sides: bool,
     pub unlit: bool,
     /// A clear varnish over the material.
+    /// How much light goes through it, as through glass.
+    pub clear: f32,
+    pub clear_picture: Option<Texture>,
+    /// How much it bends light, 1.5 for glass.
+    pub bend: f32,
+    /// Its depth in the units of the mesh, or 0 for something as thin as a window.
+    pub thick: f32,
+    pub thick_picture: Option<Texture>,
+    /// How fast each colour fades in it, per metre.
+    pub absorb: [f32; 3],
     pub coat: f32,
     pub coat_rough: f32,
     pub coat_picture: Option<Texture>,
