@@ -221,3 +221,12 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Tested on A:** install, first video with an empty profile, update while running, uninstall, changed download, folder of other files, one command from a local web address; in a separate folder, menu and registry key. Windows Defender found nothing.
 - **Not tested:** a real new Windows account, another PC, a download from GitHub, the blue SmartScreen warning, Smart App Control.
 - The program is unsigned. A certificate costs money and needs the owner's approval.
+
+## 2027-01-01: README and guide (M3, not published)
+
+- **README and seven pages** in `docs`: first video, scenes, 3D, tables, assistants, help and limits, speed. The language pages are unchanged.
+- **`python docs/build.py`** follows the pages as a reader does: it runs their commands with the packaged program in an empty folder, compares messages, pictures and numbers, and checks links between pages. `--write` renews pictures and numbers. Blocks it cannot run carry the reason in a comment.
+- **Benchmark numbers come from `bench/results/versus-remotion-a.json`** (brief 7.2.6), with the lost result (file size of the moving words) in the same table. The check is not in CI, which is started by hand.
+- **The README says what is not tested:** AMD, other PCs, Windows 10, a real assistant.
+- The start page pictures are made by `node bench/page.mjs guide`. `speed-clips.jpg` and `speed-close-up.jpg` were cut from the pictures of the M1 comparison.
+- The install line and the releases page work only once the repository is public and has a release.

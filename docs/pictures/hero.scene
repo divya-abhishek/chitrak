@@ -1,0 +1,9 @@
+// The picture at the top of the README: five templates of chitrak, drawn by chitrak.
+size 1337x588  fps 1  length 1s
+background #E9E4DA
+
+image "../../crates/chitrak/templates/title-card/picture.png" size 480x270 radius 10 at 16,16
+image "../../crates/chitrak/templates/product-spin/picture.png" size 480x270 radius 10 at 512,16
+image "../../crates/chitrak/templates/photo-story/picture.png" size 480x270 radius 10 at 16,302
+image "../../crates/chitrak/templates/logo-reveal/picture.png" size 480x270 radius 10 at 512,302
+image "../../crates/chitrak/templates/phone-offer/picture.png" size 313x556 radius 10 at 1008,16

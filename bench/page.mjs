@@ -45,6 +45,22 @@ try {
   for (const m of ["Runtime.enable", "Page.enable", "DOM.enable", "Log.enable"]) await send(m);
   await send("Page.navigate", { url: address });
   await until(`document.querySelectorAll("#templates button").length === 6`);
+  if (process.argv[2] === "guide") {
+    // The two pictures of the start page in docs/pictures, without the names of folders.
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+    const save = async (name, height) => writeFileSync(`docs/pictures/${name}.png`, Buffer.from((await send("Page.captureScreenshot",
+      { clip: { x: 0, y: 0, width: await run("return document.documentElement.clientWidth"), height, scale: 1 } })).result.data, "base64"));
+    await sleep(500);
+    await save("start-page", await run(`return Math.round($("templates").getBoundingClientRect().bottom + 16)`));
+    await open(4);
+    await until(`state?.project && player.project && player.ready(player.frame)`);
+    await run(`$("time").value = 50; $("time").oninput()`);
+    await until(`player.ready(50)`);
+    await sleep(500);
+    await save("project-page", 800);
+    ending = true; await send("Browser.close"); app.kill(); await sleep(1500); rmSync(temp, { recursive: true, force: true });
+    process.exit(0);
+  }
   const names = ["Title card", "Name tag", "Logo reveal", "Photo story", "Product spin", "Phone offer"];
   const chosen = process.argv.slice(2).map(Number);
   for (const i of chosen.length ? chosen : [0, 1, 2, 3, 4, 5]) {
