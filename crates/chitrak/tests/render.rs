@@ -530,3 +530,97 @@ fn a_model_file_becomes_a_turntable_without_a_scene() {
     let (code, said) = run(name, "a.png", &["--set", "x=1"]);
     assert!(code == Some(2) && said.contains("no scene"), "{said}");
 }
+
+const SMALL: &str = "size 64x64 fps 10 length 1s\nbackground #102030\n";
+
+fn red(path: &Path) {
+    let mut png = png::Encoder::new(std::fs::File::create(path).unwrap(), 64, 64);
+    png.set_color(png::ColorType::Rgb);
+    let red = [255, 0, 0].repeat(64 * 64);
+    png.write_header().unwrap().write_image_data(&red).unwrap();
+}
+
+#[test]
+fn a_folder_never_replaces_a_picture_of_the_scene() {
+    let dir = project(
+        "own-frames",
+        &format!("{SMALL}image \"fr/Frame-00003.png\""),
+    );
+    std::fs::create_dir(dir.join("fr")).unwrap();
+    let own = dir.join("fr/Frame-00003.png");
+    red(&own);
+    let before = std::fs::read(&own).unwrap();
+    let (code, said) = render(&dir, "fr", &[]);
+    assert_eq!(code, Some(2), "{said}");
+    assert!(said.contains("overwritten"), "{said}");
+    assert_eq!(std::fs::read(&own).unwrap(), before);
+    assert_eq!(names(&dir.join("fr")), ["Frame-00003.png"]);
+    // Frames that leave it alone are fine, but then it would become part of the film.
+    let (code, said) = render(&dir, "fr", &["--frames", "0-2"]);
+    assert_eq!(code, Some(2), "{said}");
+    assert_eq!(std::fs::read(&own).unwrap(), before);
+}
+
+#[test]
+fn files_beside_the_output_are_left_alone() {
+    let dir = project("part", &format!("{SMALL}image \"o.png.part\""));
+    red(&dir.join("o.png.part"));
+    let before = std::fs::read(dir.join("o.png.part")).unwrap();
+    ok(&dir, "o.png", &[]);
+    ok(&dir, "o.mp4", &[]);
+    assert_eq!(std::fs::read(dir.join("o.png.part")).unwrap(), before);
+    assert_eq!(names(&dir), ["o.mp4", "o.png", "o.png.part", "shot.scene"]);
+}
+
+#[test]
+fn two_renders_to_one_file_leave_one_whole_video() {
+    let body = "\nbox size 50x50 fill #FF0000\n  x: 0s 0, 2s 500\n";
+    let a = project("race", &format!("size 640x360 fps 30 length 2s{body}"));
+    let b = "size 640x360 fps 30 length 1s\nbackground #403020\n";
+    std::fs::write(a.join("b.scene"), b).unwrap();
+    let start = |scene: &str, out: &str| {
+        Command::new(env!("CARGO_BIN_EXE_chitrak"))
+            .args(["render", scene, "-o", out])
+            .current_dir(&a)
+            .spawn()
+            .unwrap()
+    };
+    let mut alone = vec![];
+    for (scene, out) in [("shot.scene", "a.mp4"), ("b.scene", "b.mp4")] {
+        assert!(start(scene, out).wait().unwrap().success());
+        alone.push(std::fs::read(a.join(out)).unwrap());
+    }
+    for _ in 0..6 {
+        let mut both = [start("shot.scene", "v.mp4"), start("b.scene", "v.mp4")];
+        for p in &mut both {
+            assert!(p.wait().unwrap().success());
+        }
+        let made = std::fs::read(a.join("v.mp4")).unwrap();
+        assert!(alone.contains(&made), "neither video");
+    }
+    assert_eq!(
+        names(&a),
+        ["a.mp4", "b.mp4", "b.scene", "shot.scene", "v.mp4"]
+    );
+}
+
+#[test]
+fn the_suggested_size_can_become_a_video() {
+    let dir = project("suggest", "size 1920x1080 fps 10 length 1s");
+    let (_, said) = render(&dir, "o.mp4", &["--size", "1000x1000"]);
+    let size = said.split("--size ").nth(1).unwrap();
+    let size = size.split(',').next().unwrap();
+    ok(&dir, "o.mp4", &["--size", size]);
+}
+
+#[test]
+fn what_the_video_encoder_refuses_gets_a_useful_fix() {
+    for (name, scene, fix) in [
+        ("fast", "size 64x64 fps 240 length 0.1s", "fps"),
+        ("tiny", "size 32x32 fps 30 length 0.1s", "64x64"),
+    ] {
+        let (code, said) = render(&project(name, scene), "o.mp4", &[]);
+        assert_eq!(code, Some(6), "{said}");
+        assert!(said.split("fix:").nth(1).unwrap().contains(fix), "{said}");
+    }
+}

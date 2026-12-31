@@ -183,3 +183,15 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Fault found and fixed:** `align` had no effect on text since M1, because the text library aligns while it breaks lines. No approved clip used it.
 - Projects are kept in `Videos\chitrak` of the user.
 - Not tested: a real double-click, another PC, people who do not code (G9).
+
+## 2026-12-31: Faults found by independent testing, fixed
+
+- **Own files are safe:** a folder of frames never replaces a picture that the scene uses, and every render writes to a new temporary file of its own. Two renders to one name leave one whole video.
+- **New limits, in `check` and `render`:** path numbers up to 1,000,000 (as elsewhere in a scene), 100,000 dashes on a line, and in SVG files 64 levels and 1,000,000 parts, counting every reference. For text, the number of dashes is estimated. No flag raises these yet.
+- **Shapes wider than 200,000 pixels on the screen** are drawn with less exact curves, so that they cannot fill the memory.
+- **Damaged files are refused:** JPEGs without an end, and fonts that lack a table needed for drawing.
+- **A crash inside a drawing library is an error, not the end of the program.** For this, release builds unwind instead of aborting. A stack overflow or full memory still ends it; the limits above are there for those.
+- **`fit contain`** leaves the space beside a photo empty. Before, it was filled with the photo's edge pixels.
+- **Fields:** `image`, `model` and `font` in front of a name make it a file field, not the ending of its text. A change sent from a page that shows another project is refused. In `preview`, a typed value gives way when its own line changes in the file.
+- **Limit, kept:** the start page's letters (Inter) have no Hindi and no emoji. The message says to add a font. Shipping more fonts would make the program larger.
+- **Open:** a very long headline (about 250 letters) runs out of the picture without a warning. MP4 on Windows was refused at 32x32 and above 172 fps on machine A; the message now says what to change.

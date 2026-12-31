@@ -108,6 +108,8 @@ impl Template {
             return Err(fail(MISSING_FILE, message, fix));
         }
         std::fs::create_dir(folder).map_err(|e| disk(folder, e))?;
+        // Windows leaves out a space at the end of the name.
+        let folder = &folder.canonicalize().map_err(|e| disk(folder, e))?;
         for (name, data) in self.files {
             let file = folder.join(name);
             std::fs::write(&file, data).map_err(|e| disk(&file, e))?;

@@ -15,7 +15,6 @@ wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl"
 lto = "thin"
 codegen-units = 4
 strip = true
-panic = "abort"
 
 # Image comparison and PNG coding are slow without optimisation
 [profile.dev.package."*"]
@@ -28,7 +27,6 @@ inherits = "release"
 lto = false
 overflow-checks = true
 debug-assertions = true
-panic = "unwind"
 
 # Drawing full frames in the tests takes minutes without this.
 [profile.dev.package.chitrak-draw]

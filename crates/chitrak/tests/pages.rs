@@ -597,3 +597,80 @@ fn refused_words_are_kept_until_they_fit() {
     );
     assert_eq!(site.state()["project"]["refused"], json!([]));
 }
+
+#[test]
+fn a_change_from_another_project_is_refused() {
+    let dir = folder("tabs");
+    let site = starter(&dir);
+    site.post("new", &json!({ "template": "title-card" }));
+    site.post("new", &json!({ "template": "logo-reveal" }));
+    // A page that still shows the first project sends what was typed there.
+    let blue = json!({ "background-colour": "#0000FF" });
+    let scene = |name: &str| std::fs::read(dir.join(name).join("project.scene")).unwrap();
+    let before = (scene("Title card 1"), scene("Logo reveal 1"));
+    for path in [
+        "set?project=Title%20card%201",
+        "render?project=Title%20card%201",
+    ] {
+        let late = site.post(path, &blue);
+        assert_eq!(late.status, 400, "{path}");
+        let e = late.json()["errors"][0]["message"].to_string();
+        assert!(e.contains("Logo reveal 1"), "{e}");
+    }
+    let font = std::fs::read(FONT).unwrap();
+    let late = "file?project=Title%20card%201&field=letters&name=b.ttf";
+    assert_eq!(site.send("POST", late, "", &font).status, 400);
+    assert!(before == (scene("Title card 1"), scene("Logo reveal 1")));
+    assert_eq!(
+        site.post("set?project=Logo%20reveal%201", &blue).status,
+        200
+    );
+}
+
+#[test]
+fn an_empty_field_is_explained_without_code() {
+    let dir = folder("empty");
+    let site = starter(&dir);
+    site.post("new", &json!({ "template": "title-card" }));
+    let no = site.post("set", &json!({ "subtitle": " " }));
+    let e = no.json()["errors"][0].clone();
+    assert_eq!(no.status, 400);
+    assert!(!e["fix"].as_str().unwrap().contains("fill"), "{e}");
+}
+
+#[test]
+fn a_value_typed_in_preview_gives_way_to_the_file() {
+    let text = "size 200x100 fps 30 length 1s\nlet paint = #FF5A00\nlet back = #000000\nbackground back\nbox size 200x100 fill paint\n";
+    let file = scene("gives-way", text);
+    let site = preview(&file);
+    let paint = |s: &Value| s["project"]["fields"][0]["value"].clone();
+    assert_eq!(site.post("set", &json!({ "paint": "#0000FF" })).status, 200);
+    let version = |s: &Value| s["project"]["version"].clone();
+    let first = version(&site.state());
+    // Another line changed: what was typed stays.
+    std::fs::write(&file, text.replace("back = #000000", "back = #111111")).unwrap();
+    let state = site.until("changed", |s| version(s) != first);
+    assert_eq!(paint(&state), "#0000FF");
+    // Its own line changed: the file counts.
+    std::fs::write(&file, text.replace("#FF5A00", "#00FF00")).unwrap();
+    let second = version(&state);
+    let state = site.until("changed", |s| version(s) != second);
+    assert_eq!(paint(&state), "#00FF00");
+}
+
+#[test]
+fn a_name_with_a_space_at_its_end_works() {
+    let dir = folder("space");
+    let to = dir.join("trail ");
+    let done = Command::new(env!("CARGO_BIN_EXE_chitrak"))
+        .args(["new", "title-card"])
+        .arg(&to)
+        .output()
+        .unwrap();
+    assert!(
+        done.status.success(),
+        "{}",
+        String::from_utf8_lossy(&done.stderr)
+    );
+    assert!(dir.join("trail/project.scene").is_file());
+}

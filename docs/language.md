@@ -21,10 +21,10 @@ group
 **Rules**
 - An object starts a line. Its properties follow as `word value`, on that line or on indented lines below. Order does not matter.
 - Later objects are drawn in front.
-- `name = text "Hi"` names an object. `let name = value` makes a value you can change with `--set name=value` or a CSV file.
+- `name = text "Hi"` names an object. `let name = value` makes a value you can change with `--set name=value`.
 - Units: `px` (may be left out), `%` of the frame, `s`, `deg`. x goes right, y goes down.
 - Colours: `#RRGGBB` or `#RRGGBBAA`.
-- File paths start at the scene's folder.
+- File paths start at the scene's folder. Files elsewhere need `--allow-dir FOLDER`.
 
 **Scene settings:** `size`, `fps` (also `30000/1001`), `length`, `background` colour or `transparent` (default `#000000`), `font` (default for all text)
 
@@ -32,8 +32,8 @@ group
 | Object | Own properties |
 |---|---|
 | `text "words"` | `font` `size` `weight` `wrap` (line width) `align` left/center/right `line` (line height, 1.2) `spacing` |
-| `box` | `size` 480x80 `radius` |
-| `circle` | `size` (diameter) |
+| `box` | `size` 480x80 (required) `radius` |
+| `circle` | `size` (diameter, required) |
 | `path "M0 0L9 9"` | SVG path data; its 0,0 sits at `at` |
 | `image "file"` | PNG, JPEG or SVG. `size` `radius` `fit` cover/contain/stretch |
 | `group` | holds the indented objects below it; their positions start at the group's `at` |

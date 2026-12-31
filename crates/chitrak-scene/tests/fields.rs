@@ -13,8 +13,14 @@ let wait = 1.5s
 let photo = "a/b.JPG"
 let thing = "it.glb"
 let letters = "a.ttf"
+let site = "Visit bakery.png"
 
 text head-line size big fill paint
+image photo
+  start wait
+world
+  model thing fit 1
+text site font letters size 9 fill paint
 "##;
 
 #[test]
@@ -34,6 +40,8 @@ fn let_lines_become_fields() {
             ("photo", "Photo", "image", "a/b.JPG"),
             ("thing", "Thing", "model", "it.glb"),
             ("letters", "Letters", "font", "a.ttf"),
+            // It looks like a file, but it is used as words.
+            ("site", "Site", "text", "Visit bakery.png"),
         ]
     );
     assert_eq!(all[0].help, "Shown in large letters");

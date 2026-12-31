@@ -9,6 +9,9 @@ use parley::{
     LayoutContext, LineHeight, OverflowWrap, PositionedLayoutItem, StyleProperty,
 };
 
+use skrifa::MetadataProvider;
+use skrifa::raw::{FileRef, TableProvider};
+
 use crate::eval::Look;
 
 /// Every font file has a collection of its own under this name, so a text can
@@ -20,6 +23,9 @@ pub struct Font(FontContext);
 
 impl Font {
     pub fn new(data: Vec<u8>) -> Option<Font> {
+        if !complete(&data) {
+            return None;
+        }
         let mut collection = Collection::new(CollectionOptions {
             shared: false,
             system_fonts: false,
@@ -36,6 +42,24 @@ impl Font {
             })
         })
     }
+}
+
+/// Whether every font in the file has what drawing needs. The libraries stop the
+/// program without some of these tables, and draw nothing without the others.
+fn complete(data: &[u8]) -> bool {
+    let Ok(file) = FileRef::new(data) else {
+        return false;
+    };
+    file.fonts().all(|font| {
+        font.is_ok_and(|f| {
+            let letters = f.outline_glyphs().format().is_some() || !f.bitmap_strikes().is_empty();
+            f.head().is_ok_and(|h| h.units_per_em() > 0)
+                && f.maxp().is_ok()
+                && f.hhea().is_ok()
+                && f.hmtx().is_ok()
+                && letters
+        })
+    })
 }
 
 pub struct Laid {

@@ -103,6 +103,13 @@ impl Picture {
                     h / f64::from(photo.height()),
                 );
                 c.set_transform(to_screen);
+                // Beyond its own area the photo would repeat its last pixels.
+                let inner = area.inflate(1e-6, 1e-6);
+                let bounds = edge.bounding_box();
+                let cut = inner.union(bounds) != inner;
+                if cut {
+                    c.push_clip_layer(&area.to_path(0.1));
+                }
                 c.set_paint_transform(place * step);
                 let sampler = ImageSampler::new()
                     .with_extend(Extend::Pad)
@@ -113,6 +120,9 @@ impl Picture {
                 }));
                 c.fill_path(edge);
                 c.reset_paint_transform();
+                if cut {
+                    c.pop_layer();
+                }
             }
             Picture::Drawing(tree) => {
                 c.set_transform(to_screen);
@@ -154,6 +164,12 @@ fn jpeg(data: &[u8], room: &mut u64) -> Result<Pixmap, Problem> {
     let info = decoder.info().ok_or_else(|| unusable("it has no size"))?;
     let (w, h) = (info.width, info.height);
     reserve(w.into(), h.into(), room)?;
+    // The decoder paints what is missing grey. A complete file has an end after its last part.
+    let last = data.windows(2).rposition(|w| w == [0xFF, 0xDA]);
+    let rest = &data[last.unwrap_or(0)..];
+    if !rest.windows(2).any(|w| w == [0xFF, 0xD9]) {
+        return Err(unusable("it is incomplete"));
+    }
     let pixels = decoder.decode().map_err(unusable)?;
     let mut photo = Pixmap::new(w, h);
     if pixels.len() != photo.data_as_u8_slice().len() {
@@ -217,6 +233,7 @@ fn drawing(data: &[u8]) -> Result<usvg::Tree, Problem> {
             ));
         }
     }
+    crate::limits::drawing(&document)?;
     let options = usvg::Options {
         resources_dir: None,
         ..Default::default()
@@ -233,7 +250,30 @@ fn drawing(data: &[u8]) -> Result<usvg::Tree, Problem> {
             "Remove color-interpolation from the mask".into(),
         ));
     }
+    dashes(tree.root())?;
     Ok(tree)
+}
+
+fn dashes(g: &usvg::Group) -> Result<(), Problem> {
+    for node in g.children() {
+        if let usvg::Node::Group(g) = node {
+            dashes(g)?;
+        }
+        if let usvg::Node::Path(p) = node
+            && let Some(dash) = p.stroke().and_then(|s| s.dasharray())
+        {
+            let dash: Vec<f64> = dash.iter().map(|d| f64::from(*d)).collect();
+            crate::limits::dashes(&outline(p), &dash)?;
+        }
+        let mut found = Ok(());
+        node.subroots(|g| {
+            if found.is_ok() {
+                found = dashes(g);
+            }
+        });
+        found?;
+    }
+    Ok(())
 }
 
 fn affine(t: usvg::Transform) -> Affine {

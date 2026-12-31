@@ -7,6 +7,7 @@
 mod blur;
 mod cards;
 mod eval;
+mod limits;
 mod picture;
 mod solid;
 mod text;
@@ -72,6 +73,7 @@ impl Artist {
         artist.prepare(&objects, load, room, &mut HashSet::new(), &mut errors);
         let mut texts = Texts::new(&artist.fonts);
         artist.letters(&objects, &mut texts, &mut errors);
+        artist.limits(&objects, &mut errors);
         artist.scene.objects = objects;
         errors.sort_by_key(|e| e.line);
         if errors.is_empty() {
@@ -293,6 +295,10 @@ impl Artist {
             * Affine::translate(pivot.to_vec2())
             * turn
             * Affine::translate(-pivot.to_vec2());
+        // Scales inside scales can grow beyond every number.
+        if !transform.is_finite() {
+            return;
+        }
 
         let mask = o.objects.iter().find(|c| c.mask);
         let layer = opacity < 1.0 || mask.is_some();
@@ -599,15 +605,18 @@ fn painted(canvas: &mut Canvas, look: &Look, form: &Form, area: Rect, transform:
 /// pixels. The drawing library alone allows 0.25, which shows on circles.
 const CURVE_ERROR: f64 = 0.02;
 
-fn curve_error(t: Affine) -> f64 {
+fn curve_error(path: &BezPath, t: Affine) -> f64 {
     let [a, b, c, d, ..] = t.as_coeffs();
-    CURVE_ERROR / a.hypot(b).max(c.hypot(d)).max(1e-6)
+    let fine = CURVE_ERROR / a.hypot(b).max(c.hypot(d)).max(1e-6);
+    // Shapes wider than 200,000 pixels on the screen get less, so that no curve
+    // needs more than about a thousand lines.
+    fine.max(limits::extent(path) * 1e-7)
 }
 
 /// The path as short lines, fine enough for where `t` places it.
 fn smooth(path: &BezPath, t: Affine) -> BezPath {
     let mut out = BezPath::new();
-    kurbo::flatten(path, curve_error(t), |e| out.push(e));
+    kurbo::flatten(path, curve_error(path, t), |e| out.push(e));
     out
 }
 
@@ -617,7 +626,7 @@ fn line(path: &BezPath, style: &Stroke, t: Affine) -> BezPath {
         path.iter(),
         style,
         &kurbo::StrokeOpts::default(),
-        curve_error(t),
+        curve_error(path, t),
     );
     smooth(&edge, t)
 }

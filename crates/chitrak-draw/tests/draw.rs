@@ -15,8 +15,50 @@ fn load(name: &str) -> Result<Vec<u8>, String> {
             Ok(data)
         }
         "half.svg" => Ok(br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0H5V10H0Z" fill="#1FB5A8"/></svg>"##.to_vec()),
-        _ => std::fs::read(format!("{SUITES}/assets/{name}")).map_err(|e| e.to_string()),
+        "wide.png" => {
+            let mut data = vec![];
+            let mut png = png::Encoder::new(&mut data, 40, 20);
+            png.set_color(png::ColorType::Rgb);
+            let red = [255, 0, 0].repeat(40 * 20);
+            png.write_header().unwrap().write_image_data(&red).unwrap();
+            Ok(data)
+        }
+        "deep.svg" => svg(&("<g>".repeat(1000) + SQUARE + &"</g>".repeat(1000))),
+        // Every level uses the one before ten times: 10^12 squares.
+        "many.svg" => {
+            let level = |n: usize| {
+                let uses = format!("<use href=\"#u{}\"/>", n - 1).repeat(10);
+                format!("<g id=\"u{n}\">{uses}</g>")
+            };
+            let levels: String = (1..=12).map(level).collect();
+            svg(&format!("<defs><g id=\"u0\">{SQUARE}</g>{levels}</defs><use href=\"#u12\"/>"))
+        }
+        "dashes.svg" => svg("<path d=\"M0 0H9\" stroke=\"#fff\" stroke-dasharray=\"0.000001\"/>"),
+        "half.jpg" => file("images/photo-03.jpg").map(|d| d[..d.len() / 2].to_vec()),
+        "no-head.ttf" => file("fonts/Inter.ttf").map(|d| without(d, b"head")),
+        "no-glyf.ttf" => file("fonts/Inter.ttf").map(|d| without(d, b"glyf")),
+        _ => file(name),
     }
+}
+
+const SQUARE: &str = "<path d=\"M0 0H9V9H0Z\"/>";
+
+fn svg(inside: &str) -> Result<Vec<u8>, String> {
+    Ok(
+        format!("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 9\">{inside}</svg>")
+            .into_bytes(),
+    )
+}
+
+/// The font with another name in its list for one of its tables.
+fn without(mut font: Vec<u8>, table: &[u8; 4]) -> Vec<u8> {
+    let i = (12..).step_by(16).find(|i| font[*i..*i + 4] == *table);
+    font[i.unwrap()..][..4].copy_from_slice(b"ZZZZ");
+    font
+}
+
+fn file(name: &str) -> Result<Vec<u8>, String> {
+    std::fs::read(format!("{SUITES}/assets/{name}")).map_err(|e| e.to_string())
 }
 
 fn artist(body: &str) -> Result<Artist, Vec<Error>> {
@@ -383,4 +425,99 @@ fn lines_are_aligned_inside_the_wrap_width() {
     assert!((20..=24).contains(&left.0), "{left:?}");
     assert!((center.0 + center.1).abs_diff(199) <= 2, "{center:?}");
     assert!((176..=180).contains(&right.1), "{right:?}");
+}
+
+#[test]
+fn what_would_fill_the_memory_or_crash_is_refused() {
+    for (body, words) in [
+        (
+            "path \"M0 0L1000000000 0\" stroke #FF0000 2 dash 5,5",
+            "1000000",
+        ),
+        ("path \"M0 0C1e15 0 0 1e15 5 5Z\" fill #FF0000", "1000000"),
+        ("path \"M0 0C1e300 0 0 1e300 5 5Z\" fill #FF0000", "1000000"),
+        (
+            "box size 100x100 stroke #FFFFFF 2 dash 0.000001,0.000001",
+            "dashes",
+        ),
+        (
+            "circle size 100 stroke #FFFFFF 2 dash 0.000001,0.000001",
+            "dashes",
+        ),
+        (
+            "path \"M0 0H900000\" stroke #FFFFFF 2 dash 0.5,0.5",
+            "dashes",
+        ),
+        (
+            "box size 1x1 stroke #FFFFFF 2 dash 0.01,0.01\n  width: 0s 1, 1s 900000",
+            "dashes",
+        ),
+        (
+            "text \"Hello\" size 100 stroke #FFFFFF 2 dash 0.000001,0.000001",
+            "dashes",
+        ),
+        ("image \"dashes.svg\"", "dashes"),
+        ("image \"many.svg\"", "parts"),
+        ("image \"half.jpg\"", "incomplete"),
+        (
+            "text \"Hi\" font \"no-head.ttf\" size 40 fill #FFFFFF",
+            "no-head.ttf",
+        ),
+        (
+            "text \"Hi\" font \"no-glyf.ttf\" size 40 fill #FFFFFF",
+            "no-glyf.ttf",
+        ),
+    ] {
+        match artist(body) {
+            Ok(_) => panic!("{body} was accepted"),
+            Err(e) => assert!(e[0].message.contains(words) && e[0].line == 4, "{e:?}"),
+        }
+    }
+    // Ordinary dashes and large shapes stay possible.
+    for body in [
+        "box size 100x100 stroke #FFFFFF 2 dash 1,1",
+        "path \"M0 0H900000\" stroke #FFFFFF 2 dash 24,14",
+        "path \"M-1000000 0H1000000\" stroke #FFFFFF 2",
+    ] {
+        frame(body, 0);
+    }
+}
+
+#[test]
+fn deeply_nested_drawings_are_refused() {
+    let e = artist("image \"deep.svg\"").err().unwrap();
+    assert!(e[0].message.contains("64"), "{e:?}");
+}
+
+#[test]
+fn enormous_scales_need_no_enormous_memory() {
+    // 16 million times a million pixels wide, and then beyond every number.
+    for levels in [4, 60] {
+        let mut body = String::new();
+        for i in 0..levels {
+            let space = " ".repeat(i);
+            body += &format!("{space}group scale 1000\n");
+        }
+        let space = " ".repeat(levels);
+        body += &format!("{space}circle size 16384 fill #FF5A00 stroke #FFFFFF 1 dash 1,1\n");
+        body += &format!("{space}text \"Hi\" size 1000 fill #FF5A00\n");
+        let p = frame(&body, 0);
+        if levels == 4 {
+            assert_eq!(p.at(10, 10), ORANGE);
+        }
+    }
+}
+
+#[test]
+fn contained_photos_leave_the_rest_empty() {
+    let rows = |more: &str| {
+        let p = frame(
+            &format!("image \"wide.png\" size 100x100 fit contain{more}"),
+            0,
+        );
+        (0..100)
+            .filter(|y| p.at(50, *y) == [255, 0, 0, 255])
+            .count()
+    };
+    assert_eq!((rows(""), rows(" radius 10")), (50, 50));
 }

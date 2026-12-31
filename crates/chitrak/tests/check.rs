@@ -175,3 +175,31 @@ fn a_world_names_its_missing_files_and_what_cannot_be_drawn_yet() {
         "{said}"
     );
 }
+
+#[test]
+fn wrong_arguments_are_json_too() {
+    let out = chitrak(&["check", "a.scene", "--json", "--bogus"]);
+    assert_eq!(out.status.code(), Some(2));
+    let said: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(said["ok"], false);
+    assert!(
+        said["errors"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("--bogus")
+    );
+}
+
+#[test]
+fn a_word_in_a_let_line_is_explained() {
+    let scene = project(
+        "let-word",
+        "let bg = transparent\nbox size 9x9 fill #FFFFFF",
+    );
+    let out = chitrak(&["check", scene.to_str().unwrap()]);
+    let said = text(&out.stderr);
+    assert!(
+        said.contains("transparent") && said.contains("Write the word"),
+        "{said}"
+    );
+}

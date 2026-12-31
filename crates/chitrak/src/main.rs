@@ -140,7 +140,20 @@ enum Quality {
 }
 
 fn main() -> ExitCode {
-    let command = Cli::parse().command.unwrap_or(Command::Start {
+    let cli = Cli::try_parse().unwrap_or_else(|e| {
+        // Programs that asked for JSON get it for wrong arguments too.
+        if e.use_stderr() && std::env::args().any(|a| a == "--json") {
+            let said = e.to_string();
+            let mut lines = said.lines().map(str::trim).filter(|l| !l.is_empty());
+            let first = lines.next().unwrap_or("").trim_start_matches("error: ");
+            let fix = format!("Run {APP} --help to see how it is used");
+            let errors = [chitrak_scene::Error::new(0, first, fix)];
+            print_json(&serde_json::json!({ "ok": false, "errors": errors }));
+            std::process::exit(e.exit_code());
+        }
+        e.exit()
+    });
+    let command = cli.command.unwrap_or(Command::Start {
         folder: None,
         page: Page {
             device: "auto".into(),

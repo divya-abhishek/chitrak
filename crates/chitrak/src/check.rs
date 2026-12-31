@@ -256,9 +256,11 @@ pub fn open(
         used.borrow_mut().push(path.clone());
         std::fs::read(path).map_err(|e| e.to_string())
     };
-    let stage = Stage::load(&scene, &read);
-    let artist = Artist::new(scene, &read);
-    match (artist, stage) {
+    let loaded = crate::render::guarded(|| {
+        let stage = Stage::load(&scene, &read);
+        Ok((Artist::new(scene, &read), stage))
+    })?;
+    match loaded {
         (Ok(artist), Ok(stage)) => Ok(Open {
             artist,
             stage,

@@ -130,6 +130,22 @@ pub fn run(job: &Job) -> Result<Done, Failure> {
         ));
     }
     let frames = range(job, &kind, artist.frames())?;
+    if kind == Kind::Folder
+        && let Ok(folder) = job.out.canonicalize()
+        && let Some(own) = used.iter().find(|f| {
+            let name = f.file_name().unwrap_or_default().to_string_lossy();
+            f.parent() == Some(&folder) && frame_number(&name).is_some_and(|n| frames.contains(&n))
+        })
+    {
+        return Err(fail(
+            SCENE_ERROR,
+            format!(
+                "{} in {shown} is used by the scene and would be overwritten",
+                own.file_name().unwrap_or_default().to_string_lossy()
+            ),
+            "Choose another folder",
+        ));
+    }
     let size = size(job.size, artist.scene().size)?;
     let mut notes = vec![];
     let world = match stage {
@@ -207,12 +223,14 @@ pub(crate) struct Film {
 
 impl Film {
     pub fn frame(&self, n: u32, canvas: &mut Canvas) -> Result<Vec<u8>, Failure> {
-        let world = self.world.as_ref().filter(|_| self.artist.shows_world(n));
-        let picture = world
-            .map(|w| w.lock().unwrap_or_else(PoisonError::into_inner).draw(n))
-            .transpose()
-            .map_err(gpu_failed)?;
-        Ok(self.artist.draw(n, canvas, picture.as_deref()))
+        guarded(|| {
+            let world = self.world.as_ref().filter(|_| self.artist.shows_world(n));
+            let picture = world
+                .map(|w| w.lock().unwrap_or_else(PoisonError::into_inner).draw(n))
+                .transpose()
+                .map_err(gpu_failed)?;
+            Ok(self.artist.draw(n, canvas, picture.as_deref()))
+        })
     }
 }
 
@@ -288,6 +306,9 @@ fn size(asked: Option<&str>, [w, h]: [u32; 2]) -> Result<[u32; 2], Failure> {
     let same = (f64::from(a) * f64::from(h) / f64::from(w)).round();
     // Even sides for video may need one pixel more or less.
     if (f64::from(b) - same).abs() > 1.0 {
+        // Video needs even sides, so suggest one that works for everything.
+        let even = (same / 2.0).round().max(1.0) * 2.0;
+        let same = if a % 2 == 0 { even } else { same };
         return Err(fail(
             SCENE_ERROR,
             format!("{a}x{b} has another shape than the scene, which is {w}x{h}"),
@@ -315,15 +336,46 @@ pub(crate) fn save(
     out: &Path,
     write: impl FnOnce(&Path) -> Result<(), Failure>,
 ) -> Result<(), Failure> {
-    let mut part = out.as_os_str().to_owned();
-    part.push(".part");
-    let part = PathBuf::from(part);
+    let part = reserve(out).map_err(|e| disk(out, e))?;
     let done = write(&part).and_then(|()| std::fs::rename(&part, out).map_err(|e| disk(out, e)));
     if done.is_err() {
-        // Nothing to remove is fine: writing may have failed before the file existed.
+        // Nothing to remove is fine: the error is told anyway.
         let _ = std::fs::remove_file(&part);
     }
     done
+}
+
+/// A new, empty file next to `out`. Its name was free, so it belongs to this render alone.
+fn reserve(out: &Path) -> std::io::Result<PathBuf> {
+    for n in 0.. {
+        let mut part = out.as_os_str().to_owned();
+        part.push(format!(".{}-{n}.part", std::process::id()));
+        let part = PathBuf::from(part);
+        match std::fs::File::create_new(&part) {
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e),
+            Ok(_) => return Ok(part),
+        }
+    }
+    unreachable!("one of the names is free")
+}
+
+/// The number in a name such as frame-00012.png. Windows takes FRAME-00012.PNG for the same file.
+fn frame_number(name: &str) -> Option<u32> {
+    let name = name.to_lowercase();
+    let digits = name.strip_prefix("frame-")?.strip_suffix(".png")?;
+    digits.parse().ok()
+}
+
+/// Runs code of the drawing libraries. If a damaged file makes it panic, that is an error like others.
+pub(crate) fn guarded<T>(work: impl FnOnce() -> Result<T, Failure>) -> Result<T, Failure> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)).unwrap_or_else(|_| {
+        Err(fail(
+            SCENE_ERROR,
+            "this scene cannot be drawn: one of its files may be damaged",
+            "Leave out one font, picture or model after another to find it. Please report it as a bug",
+        ))
+    })
 }
 
 pub(crate) fn png(artist: &Artist, [w, h]: [u32; 2], rgba: Vec<u8>) -> Result<Vec<u8>, Failure> {
@@ -372,15 +424,9 @@ fn folder(job: &Job, film: &Film, frames: Range<u32>) -> Result<(), Failure> {
             .collect();
         old.sort();
         // Frames of an earlier, longer render would become part of this film.
-        let number = |f: &String| {
-            f.strip_prefix("frame-")?
-                .strip_suffix(".png")?
-                .parse::<u32>()
-                .ok()
-        };
         if let Some(extra) = old
             .iter()
-            .find(|f| number(f).is_some_and(|n| !frames.contains(&n)))
+            .find(|f| frame_number(f).is_some_and(|n| !frames.contains(&n)))
         {
             return Err(fail(
                 SCENE_ERROR,
@@ -438,11 +484,15 @@ fn video(job: &Job, path: &Path, film: &Film, frames: Range<u32>) -> Result<(), 
             return Err(why);
         }
         done.map_err(|e| {
-            fail(
-                ENCODER_ERROR,
-                e,
-                "Try another --size, or make PNG pictures by giving a folder name",
-            )
+            let other = "make PNG pictures by giving a folder name";
+            let fix = if width.min(height) < 64 {
+                format!("Use a size of at least 64x64, or {other}")
+            } else if f64::from(fps_num) / f64::from(fps_den) > 120.0 {
+                format!("Use a lower fps, such as 60, or {other}")
+            } else {
+                format!("Try another --size, or {other}")
+            };
+            fail(ENCODER_ERROR, e, fix)
         })
     })
 }

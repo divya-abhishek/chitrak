@@ -18,6 +18,8 @@ async function ask(path, body) {
   }
   return reply;
 }
+/** The address for something that belongs to one project, so that a second page cannot mix them up. */
+const of = (path, project) => `${path}${path.includes("?") ? "&" : "?"}project=${encodeURIComponent(project)}`;
 const lost = [{ line: 0, message: "chitrak does not answer", fix: "Check that its window is still open" }];
 
 function listErrors(list, errors) {
@@ -83,6 +85,7 @@ function show() {
     const other = p.name !== shownProject;
     shownProject = p.name;
     shownVersion = p.version;
+    refusedRender = false;
     showFields(p.fields, other);
     listErrors($("errors"), p.errors);
     $("notes").replaceChildren(...p.notes.map((n) => make("li", { textContent: n })));
@@ -200,7 +203,7 @@ function editor(f) {
       now.textContent = `Reading ${file.name}…`;
       reading += 1;
       try {
-        await ask(`file?field=${encodeURIComponent(f.name)}&name=${encodeURIComponent(file.name)}`, file);
+        await ask(of(`file?field=${encodeURIComponent(f.name)}&name=${encodeURIComponent(file.name)}`, shownProject), file);
       } catch (e) {
         say(e.errors || lost);
         unread += 1;
@@ -245,7 +248,7 @@ let sending = false;
 let timer = 0;
 
 function change(name, value, say) {
-  pending.set(name, { value, say });
+  pending.set(name, { value, say, project: shownProject });
   clearTimeout(timer);
   timer = setTimeout(sendAll, 350);
 }
@@ -255,9 +258,9 @@ async function sendAll() {
   if (sending) return;
   sending = true;
   while (pending.size > 0) {
-    const [name, { value, say }] = pending.entries().next().value;
+    const [name, { value, say, project }] = pending.entries().next().value;
     try {
-      await ask("set", { [name]: value });
+      await ask(of("set", project), { [name]: value });
       say([]);
     } catch (e) {
       say(e.errors || lost);
@@ -431,7 +434,7 @@ const player = {
 
 $("play").onclick = () => player.toggle();
 $("time").oninput = () => { player.stop(); player.go(Number($("time").value)); };
-$("back").onclick = () => wait("Closing…", async () => { await flush(); await ask("close", {}); });
+$("back").onclick = () => wait("Closing…", async () => { await flush(); await ask(of("close", shownProject), {}); });
 $("fields").onsubmit = (e) => e.preventDefault();
 $("folder").onclick = () => ask("folder", {}).catch((e) => listErrors($("failed"), e.errors || lost));
 $("stop").onclick = () => ask("stop", {}).catch(() => {});
@@ -444,7 +447,7 @@ $("render").onclick = async () => {
   try {
     // Never make a video with the old file when the new one could not be read.
     if (unread !== before) throw { errors: [{ line: 0, message: "a file could not be used", fix: "See the message at its field, then render again" }] };
-    await ask("render", { quality: $("quality").value });
+    await ask(of("render", shownProject), { quality: $("quality").value });
   } catch (e) {
     await refresh();
     listErrors($("failed"), e.errors || lost);

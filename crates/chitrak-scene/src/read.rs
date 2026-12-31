@@ -1255,6 +1255,16 @@ impl Reader<'_> {
                 format!("Write it like this: {EXAMPLE}"),
             );
         }
+        if let Some(word) = c.word()
+            && !c.lets.contains_key(word)
+        {
+            return problem(
+                format!("let {name} needs a value, but {word} is a word"),
+                format!(
+                    "Write the word {word} where it is used. A let line holds a text, number, time, size or colour: {EXAMPLE}"
+                ),
+            );
+        }
         let is_value = |t: &Token| {
             if matches!(t, Token::Word(_) | Token::Mark(_)) {
                 None

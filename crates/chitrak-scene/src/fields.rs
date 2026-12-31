@@ -1,4 +1,6 @@
 //! The `let` lines of a scene as fields, for people who fill in a form instead of editing text.
+use std::collections::HashMap;
+
 use crate::lex::{Token, lex};
 use crate::{Error, value::quoted};
 
@@ -28,17 +30,25 @@ fn read(line: &str) -> Option<(String, Token)> {
     }
 }
 
-fn kind(value: &Token) -> &'static str {
-    match value {
-        Token::Text(t) => {
-            let end = t.rsplit_once('.').map_or("", |(_, e)| e).to_lowercase();
-            match end.as_str() {
-                "png" | "jpg" | "jpeg" | "svg" => "image",
-                "glb" | "gltf" => "model",
-                "ttf" | "otf" => "font",
-                _ => "text",
+/// Which kind of file the name stands for, by the word before it: `image photo`.
+fn files(text: &str) -> HashMap<String, &'static str> {
+    let mut found = HashMap::new();
+    for line in text.lines() {
+        let tokens = lex(line).unwrap_or_default();
+        for pair in tokens.windows(2) {
+            if let [Token::Word(before), Token::Word(name)] = pair
+                && let Some(kind) = ["image", "model", "font"].into_iter().find(|k| k == before)
+            {
+                found.insert(name.clone(), kind);
             }
         }
+    }
+    found
+}
+
+fn kind(value: &Token, file: Option<&&'static str>) -> &'static str {
+    match value {
+        Token::Text(_) => file.unwrap_or(&"text"),
         Token::Color(_) => "color",
         _ => "value",
     }
@@ -47,6 +57,7 @@ fn kind(value: &Token) -> &'static str {
 /// The fields of a scene, in the order of its lines.
 pub fn fields(text: &str) -> Vec<Field> {
     let (mut all, mut above) = (vec![], "");
+    let files = files(text);
     for line in text.trim_start_matches('\u{feff}').lines() {
         if let Some((name, value)) = read(line) {
             let words = name.replace(['-', '_'], " ");
@@ -55,7 +66,7 @@ pub fn fields(text: &str) -> Vec<Field> {
             all.push(Field {
                 label: first.chain(letters.clone()).collect(),
                 help: above.strip_prefix("//").unwrap_or("").trim().into(),
-                kind: kind(&value),
+                kind: kind(&value, files.get(&name)),
                 value: match value {
                     Token::Text(t) => t,
                     other => other.to_string(),

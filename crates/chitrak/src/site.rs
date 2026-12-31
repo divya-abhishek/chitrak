@@ -51,6 +51,8 @@ struct Project {
     set: Values,
     shown: Option<Arc<Shown>>,
     fields: Vec<Field>,
+    /// The fields as the file has them, without `set`.
+    saved: Vec<Field>,
     errors: Vec<Error>,
     /// The files on the disk when they were read.
     stamps: Stamps,
@@ -236,7 +238,7 @@ impl Site {
     /// Reads the scene again after somebody saved it.
     fn watch(&self) {
         let _busy = lock(&self.busy);
-        let (file, name, set, changed) = {
+        let (file, name, set, saved, changed) = {
             let state = lock(&self.state);
             let Some(p) = &state.project else { return };
             let files: Vec<_> = p.stamps.iter().map(|(f, _)| f.clone()).collect();
@@ -244,23 +246,16 @@ impl Site {
             if !changed && (p.errors.is_empty() || p.read.elapsed() < RETRY) {
                 return;
             }
-            (p.file.clone(), p.name.clone(), p.set.clone(), changed)
+            let (name, set, saved) = (p.name.clone(), p.set.clone(), p.saved.clone());
+            (p.file.clone(), name, set, saved, changed)
         };
-        let set = self.keep(&file, set);
+        let set = keep(&file, set, &saved);
         let loaded = self.load(&file, &set);
         if changed || loaded.is_ok() {
             self.put(name, file, set, loaded);
         } else if let Some(p) = &mut lock(&self.state).project {
             p.read = Instant::now();
         }
-    }
-
-    /// The new values that still fit the scene.
-    fn keep(&self, file: &Path, set: Values) -> Values {
-        let text = std::fs::read_to_string(file).unwrap_or_default();
-        set.into_iter()
-            .filter(|one| fill(&text, std::slice::from_ref(one)).is_ok())
-            .collect()
     }
 
     /// Loads everything a scene needs and gets it ready to be drawn in the size of the page.
@@ -318,6 +313,7 @@ impl Site {
             Some(e) if e == "scene" => std::fs::read_to_string(&file).unwrap_or_default(),
             _ => String::new(),
         };
+        let saved = fields(&text);
         let fields = fields(&fill(&text, &set).unwrap_or(text));
         let mut state = lock(&self.state);
         let old = state.project.take();
@@ -338,9 +334,31 @@ impl Site {
             set,
             shown,
             fields,
+            saved,
             errors,
             read: Instant::now(),
         });
+    }
+
+    /// Refuses a change that was made on a page showing another project.
+    fn same(&self, r: &Request) -> Result<(), Failure> {
+        let state = lock(&self.state);
+        let now = state.project.as_ref().map_or("", |p| &p.name);
+        match r.query("project") {
+            Some(name) if name != now => {
+                let now = if now.is_empty() {
+                    "the list of projects"
+                } else {
+                    now
+                };
+                Err(fail(
+                    SCENE_ERROR,
+                    format!("another page of chitrak has opened {now}"),
+                    format!("Open {name} again. Use one page at a time"),
+                ))
+            }
+            _ => Ok(()),
+        }
     }
 
     fn answer(self: &Arc<Site>, r: &Request) -> Result<Reply, Failure> {
@@ -380,6 +398,7 @@ impl Site {
         match r.path.as_str() {
             "set" => {
                 let _busy = lock(&self.busy);
+                self.same(r)?;
                 let sent = sent.as_object().ok_or_else(|| bad("no values were sent"))?;
                 let text = |(k, v): (&String, &Value)| Some((k.clone(), v.as_str()?.to_string()));
                 let set = sent.iter().map(text).collect::<Option<Values>>();
@@ -399,9 +418,11 @@ impl Site {
             "close" => {
                 self.starts()?;
                 let _busy = lock(&self.busy);
+                self.same(r)?;
                 lock(&self.state).project = None;
             }
             "render" => {
+                self.same(r)?;
                 let quality = match word("quality").as_str() {
                     "draft" => Quality::Draft,
                     _ => Quality::Final,
@@ -547,8 +568,21 @@ impl Site {
         } else if !others.is_empty() {
             shown = self.load(&file, &set);
         }
-        if shown.is_err() && remember {
-            others.extend(new);
+        if shown.is_err() {
+            let empty = {
+                let state = lock(&self.state);
+                let fields = state.project.iter().flat_map(|p| &p.fields);
+                let texts: Vec<_> = fields.filter(|f| f.kind == "text").collect();
+                new.iter()
+                    .any(|(n, v)| v.trim().is_empty() && texts.iter().any(|f| f.name == *n))
+            };
+            if empty {
+                let fix = "Type at least one letter";
+                shown = Err(fail(SCENE_ERROR, "this field is empty", fix));
+            }
+            if remember {
+                others.extend(new);
+            }
         }
         lock(&self.state).refused = others;
         let shown = shown?;
@@ -584,6 +618,7 @@ impl Site {
     fn upload(&self, r: &Request) -> Result<(), Failure> {
         self.starts()?;
         let _busy = lock(&self.busy);
+        self.same(r)?;
         let bad = |message: String, fix: &str| fail(SCENE_ERROR, message, fix);
         let (field, name) = (r.query("field"), r.query("name"));
         let (kind, home) = {
@@ -753,6 +788,20 @@ impl Site {
             body: Body::File(file),
         })
     }
+}
+
+/// The new values that still fit the scene, and whose lines nobody changed since.
+fn keep(file: &Path, set: Values, saved: &[Field]) -> Values {
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    let now = fields(&text);
+    let value = |all: &[Field], name: &str| {
+        let found = all.iter().find(|f| f.name == name);
+        found.map(|f| f.value.clone())
+    };
+    set.into_iter()
+        .filter(|one| value(&now, &one.0) == value(saved, &one.0))
+        .filter(|one| fill(&text, std::slice::from_ref(one)).is_ok())
+        .collect()
 }
 
 /// What a scene becomes. MP4 cannot be transparent.

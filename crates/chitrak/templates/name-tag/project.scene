@@ -20,6 +20,6 @@ group at 140,800
     box size 1100x190 fill card-colour
     box size 14x190 fill accent-colour
     text name size 72 weight 700 fill word-colour at 60,74
-      x: 0.4s 10, 1.2s 60
+      x: 0.4s 30, 1.2s 60
     text job size 38 fill word-colour at 60,138 opacity 0.85
-      x: 0.6s 10, 1.4s 60
+      x: 0.6s 30, 1.4s 60
