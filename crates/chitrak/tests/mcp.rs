@@ -353,3 +353,27 @@ fn the_report_looks_into_the_world() {
         "{all:?}"
     );
 }
+
+#[test]
+fn a_broken_scene_can_be_read_and_is_kept() {
+    let root = folder("repair");
+    let broken = "size 64x64 fps 10 length 1s\nbox sise 9x9 fill #FF5A00\n";
+    std::fs::write(root.join("own.scene"), broken).unwrap();
+    let mut s = Server::new(&root);
+    // To repair a scene, an assistant needs its text as well as its mistakes.
+    let (ok, said, _) = s.call("inspect", json!({ "file": "own.scene" }));
+    assert!(!ok && said["errors"][0]["line"] == 2, "{said}");
+    assert_eq!(said["text"], broken, "{said}");
+    // Whoever replaces a file has to hear where the old one is, also when the new one is wrong.
+    let worse = "size 64x64 fps 10 length 1s\nbox\n";
+    let (ok, said, _) = s.call("check", json!({ "file": "own.scene", "text": worse }));
+    assert!(!ok && said["kept"] == "own.before.scene", "{said}");
+    // The second time it replaces its own file.
+    let good = broken.replace("sise", "size");
+    let (ok, said, _) = s.call("check", json!({ "file": "own.scene", "text": good }));
+    assert!(ok && said.get("kept").is_none(), "{said}");
+    assert_eq!(
+        std::fs::read_to_string(root.join("own.before.scene")).unwrap(),
+        broken
+    );
+}

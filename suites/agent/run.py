@@ -174,11 +174,12 @@ def main():
     p.add_argument("tasks", nargs="*")
     p.add_argument("--samples", action="store_true")
     p.add_argument("--model", default="claude-sonnet-5-6")
+    p.add_argument("--out", help="another name for the results, such as after-a-fix")
     p.add_argument("--at-once", type=int, default=4)
     a = p.parse_args()
     if a.samples:
         samples()
-    home = ROOT / "out/g8" / a.model
+    home = ROOT / "out/g8" / (a.out or a.model)
     todo = [n for n in a.tasks or TASKS if not (home / n / "result.json").exists()]
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool:
         for job in concurrent.futures.as_completed([pool.submit(ask, n, a.model, home) for n in todo]):

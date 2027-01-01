@@ -100,7 +100,7 @@ fn tools() -> Vec<Tool> {
     vec![
         tool(
             "check",
-            "Find mistakes in a scene file. With text, saves it as the file first. Each mistake has a line and a fix. Read reference before writing a scene.",
+            "Find mistakes in a scene file. With text, saves it as the file first (kept: where the version from before is). Each mistake has a line and a fix. Read reference before writing a scene.",
             json!(["file"]),
             json!({
                 "file": { "type": "string", "description": "Path in the working folder, ending in .scene (without text also .json, .glb, .gltf, .svg)" },
@@ -124,7 +124,7 @@ fn tools() -> Vec<Tool> {
         ),
         tool(
             "inspect",
-            "List what a scene, model or picture file contains: sizes, let values, materials, animation clips, fonts, and the scene's text. Without file: the files in the working folder.",
+            "List what a scene, model or picture file contains: sizes, let values, materials, animation clips, fonts, and the scene's text, also when it has mistakes. Without file: the files in the working folder.",
             json!([]),
             json!({ "file": { "type": "string" } }),
             reads.clone(),
@@ -170,11 +170,8 @@ impl ServerHandler for Server {
         let done = done.await;
         let done = done.map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
         Ok(match done {
-            Ok(content) => CallToolResult::success(content),
-            Err(f) => {
-                let said = json!({ "ok": false, "errors": f.errors });
-                CallToolResult::error(vec![ContentBlock::text(said.to_string())])
-            }
+            Ok(said) => said,
+            Err(f) => refused(&f, Value::Null),
         }
         .into())
     }
@@ -218,7 +215,20 @@ fn args<T: serde::de::DeserializeOwned>(from: Value) -> Result<T, Failure> {
     })
 }
 
-type Answer = Result<Vec<ContentBlock>, Failure>;
+type Answer = Result<CallToolResult, Failure>;
+
+/// What is wrong, and what else helps to correct it.
+fn refused(failure: &Failure, more: Value) -> CallToolResult {
+    let mut said = json!({ "ok": false, "errors": failure.errors });
+    if let (Some(said), Value::Object(more)) = (said.as_object_mut(), more) {
+        said.extend(more);
+    }
+    CallToolResult::error(vec![text(&said)])
+}
+
+fn done(content: ContentBlock) -> Answer {
+    Ok(CallToolResult::success(vec![content]))
+}
 
 fn text(v: &impl serde::Serialize) -> ContentBlock {
     ContentBlock::text(serde_json::to_string(v).unwrap_or_default())
@@ -241,7 +251,7 @@ impl Work {
                         return Err(fail(SCENE_ERROR, what, "Use 2d or 3d"));
                     }
                 };
-                Ok(vec![ContentBlock::text(page)])
+                done(ContentBlock::text(page))
             }
             _ => Err(fail(
                 SCENE_ERROR,
@@ -252,15 +262,22 @@ impl Work {
     }
 
     fn check(&self, a: CheckArgs) -> Answer {
-        let file = match a.text {
+        let (file, kept) = match a.text {
             Some(text) => self.write(&a.file, &text)?,
-            None => self.find(&a.file)?,
+            None => (self.find(&a.file)?, None),
         };
-        let open = check::open(&file, &[], self.allowed(), None)?;
+        // The version from before this server, where there was one.
+        let more = kept.map_or(json!({}), |k| json!({ "kept": self.short(&k) }));
+        let open = match check::open(&file, &[], self.allowed(), None) {
+            Ok(open) => open,
+            Err(f) => return Ok(refused(&f, more)),
+        };
         let notes = open.stage.as_ref().map_or(&[][..], |s| s.notes());
-        Ok(vec![text(
-            &json!({ "ok": true, "file": self.short(&file), "notes": notes }),
-        )])
+        let mut said = json!({ "ok": true, "file": self.short(&file), "notes": notes });
+        if let (Some(said), Value::Object(more)) = (said.as_object_mut(), more) {
+            said.extend(more);
+        }
+        done(text(&said))
     }
 
     fn render(&self, a: RenderArgs, go_on: &(dyn Fn() -> bool + Sync)) -> Answer {
@@ -332,10 +349,10 @@ impl Work {
             size = smaller;
             png = compact(size, &pixels)?;
         }
-        Ok(vec![
+        Ok(CallToolResult::success(vec![
             text(&said),
             ContentBlock::image(base64(&png), "image/png"),
-        ])
+        ]))
     }
 
     fn inspect(&self, a: InspectArgs) -> Answer {
@@ -345,30 +362,36 @@ impl Work {
             files.sort();
             let more = files.len() > LISTED;
             files.truncate(LISTED);
-            return Ok(vec![text(
-                &json!({ "ok": true, "files": files, "more": more }),
-            )]);
+            return done(text(&json!({ "ok": true, "files": files, "more": more })));
         };
         let file = self.find(&name)?;
         if let Some(data) = std::fs::read(&file).ok().filter(|_| !is_scene(&file)) {
             // Files that are used by a scene rather than drawn by themselves.
             if let Some(font) = chitrak_draw::font_facts(&data) {
-                return Ok(vec![text(&json!({ "ok": true, "font": font }))]);
+                return done(text(&json!({ "ok": true, "font": font })));
             }
             if !check::is_svg(&file)
                 && let Some(size) = chitrak_draw::picture_size(&data)
             {
-                return Ok(vec![text(&json!({ "ok": true, "picture_size": size }))]);
+                return done(text(&json!({ "ok": true, "picture_size": size })));
             }
         }
-        let mut facts = json!(inspect::run(&file, self.allowed())?);
-        if is_scene(&file)
-            && let Ok(all) = std::fs::read_to_string(&file)
-            && all.len() <= LONG
-        {
-            facts["text"] = json!(all);
+        let written = std::fs::read_to_string(&file).ok();
+        let written = written.filter(|t| is_scene(&file) && t.len() <= LONG);
+        let mut facts = match inspect::run(&file, self.allowed()) {
+            Ok(facts) => json!(facts),
+            // Without its text, nobody could repair it.
+            Err(f) => {
+                return Ok(refused(
+                    &f,
+                    written.map_or(Value::Null, |t| json!({ "text": t })),
+                ));
+            }
+        };
+        if let Some(t) = written {
+            facts["text"] = json!(t);
         }
-        Ok(vec![text(&facts)])
+        done(text(&facts))
     }
 
     fn list(&self, folder: &Path, depth: usize, files: &mut Vec<String>) {
@@ -504,8 +527,9 @@ impl Work {
         Ok(out)
     }
 
-    /// Saves a scene. A scene that somebody else wrote is kept next to it.
-    fn write(&self, name: &str, text: &str) -> Result<PathBuf, Failure> {
+    /// Saves a scene. A scene that somebody else wrote is kept next to it, in the second file.
+    fn write(&self, name: &str, text: &str) -> Result<(PathBuf, Option<PathBuf>), Failure> {
+        let mut before = None;
         let file = self.place(name)?;
         if !is_scene(&file) {
             let what = format!("{name} is not the name of a scene");
@@ -525,13 +549,14 @@ impl Work {
                 let kept = file.with_extension(format!("before{number}.scene"));
                 if !kept.exists() {
                     render::save(&kept, |p| std::fs::write(p, &old).map_err(|e| disk(p, e)))?;
+                    before = Some(kept);
                     break;
                 }
             }
         }
         render::save(&file, |p| std::fs::write(p, text).map_err(|e| disk(p, e)))?;
         self.made().insert(file.clone());
-        Ok(file)
+        Ok((file, before))
     }
 }
 

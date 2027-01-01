@@ -238,3 +238,12 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Claude gets chitrak's four tools and nothing else**, through Claude Code without the owner's settings. It never sees the assertions.
 - **An attempt** is one scene saved with `check`. "By attempt 3" judges the third scene, or the last if there were fewer. Each task runs once.
 - If the judge turns out to be wrong about a scene, the correction and the result before it are both reported.
+
+## 2027-01-01: Claude did the 20 tasks (G8 met on machine A)
+
+- **Claude Sonnet 5.6** (`claude-sonnet-5-6`) in Claude Code 2.1.358, chitrak's four tools only. **First run: 19 of 20 (95%) valid on attempt 1, and 19 of 20 (95%) by attempt 3.** Targets: 85% and 95%. Raw results: `bench/results/agents-a.json`.
+- **The miss was chitrak's fault:** `inspect` gave the mistakes of a broken scene but not its text, so Claude had to write the scene again and chose another orange. Now the text comes with the mistakes. `check` also names the backup it made (`kept`); before, Claude told the user that there was none. Both have a test.
+- **Second run with the corrected program: 20 of 20.** Tasks and judge were not changed between the runs.
+- All 40 results were also looked at; the judge agreed with the eye each time.
+- Tool definitions: 2,195 bytes, below 1,500 tokens.
+- **Limits of this test:** one model, one run per state, tasks written by us, short descriptions. With 20 tasks, one task is 5%. Weaker models, Claude Desktop and other assistants are not tested. The connect commands in `docs/assistants.md` were not run; the test gave Claude Code the same settings in a file.

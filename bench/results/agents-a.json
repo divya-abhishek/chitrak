@@ -1,0 +1,1208 @@
+{
+ "goal": "G8",
+ "date": "2027-01-01",
+ "machine": "A",
+ "model": "claude-sonnet-5-6",
+ "client": "Claude Code 2.1.358",
+ "command": "python suites/agent/run.py",
+ "attempt": "one scene saved with check; feedback only from chitrak",
+ "runs": [
+  {
+   "chitrak": "662806b",
+   "valid_on_attempt_1": 19,
+   "valid_by_attempt_3": 19,
+   "of": 20,
+   "tasks": [
+    {
+     "task": "title",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 8,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 3692,
+      "cache_read_input_tokens": 16699,
+      "output_tokens": 571
+     },
+     "worth_usd": 0.0221599,
+     "finished": true
+    },
+    {
+     "task": "name-tag",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render"
+     ],
+     "seconds": 17,
+     "turns": 8,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 5887,
+      "cache_read_input_tokens": 24927,
+      "output_tokens": 1807
+     },
+     "worth_usd": 0.0441267,
+     "finished": true
+    },
+    {
+     "task": "countdown",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 17,
+     "turns": 9,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 8433,
+      "cache_read_input_tokens": 25341,
+      "output_tokens": 1485
+     },
+     "worth_usd": 0.0511321,
+     "finished": true
+    },
+    {
+     "task": "bar-chart",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 14,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 8806,
+      "cache_read_input_tokens": 12586,
+      "output_tokens": 1476
+     },
+     "worth_usd": 0.0512546,
+     "finished": true
+    },
+    {
+     "task": "photo-story",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "inspect",
+      "inspect",
+      "inspect"
+     ],
+     "seconds": 22,
+     "turns": 8,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 4310,
+      "cache_read_input_tokens": 16806,
+      "output_tokens": 1027
+     },
+     "worth_usd": 0.029202600000000002,
+     "finished": true
+    },
+    {
+     "task": "logo",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 11,
+     "turns": 7,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 5268,
+      "cache_read_input_tokens": 24920,
+      "output_tokens": 953
+     },
+     "worth_usd": 0.03311,
+     "finished": true
+    },
+    {
+     "task": "phone-offer",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render"
+     ],
+     "seconds": 19,
+     "turns": 7,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 4902,
+      "cache_read_input_tokens": 32345,
+      "output_tokens": 1387
+     },
+     "worth_usd": 0.0367325,
+     "finished": true
+    },
+    {
+     "task": "hindi",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 9,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 3690,
+      "cache_read_input_tokens": 24037,
+      "output_tokens": 556
+     },
+     "worth_usd": 0.0227397,
+     "finished": true
+    },
+    {
+     "task": "circle-reveal",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 13,
+     "turns": 8,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 5305,
+      "cache_read_input_tokens": 33250,
+      "output_tokens": 1002
+     },
+     "worth_usd": 0.034585000000000005,
+     "finished": true
+    },
+    {
+     "task": "moving-ball",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 12,
+     "turns": 6,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 4975,
+      "cache_read_input_tokens": 31689,
+      "output_tokens": 937
+     },
+     "worth_usd": 0.0324589,
+     "finished": true
+    },
+    {
+     "task": "turntable",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 39,
+     "turns": 13,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 9592,
+      "cache_read_input_tokens": 39704,
+      "output_tokens": 2063
+     },
+     "worth_usd": 0.0629884,
+     "finished": true
+    },
+    {
+     "task": "product",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render"
+     ],
+     "seconds": 28,
+     "turns": 10,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 7980,
+      "cache_read_input_tokens": 28757,
+      "output_tokens": 2173
+     },
+     "worth_usd": 0.0565417,
+     "finished": true
+    },
+    {
+     "task": "solid-letters",
+     "attempts": 3,
+     "faults": [
+      null,
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render"
+     ],
+     "seconds": 40,
+     "turns": 11,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 9192,
+      "cache_read_input_tokens": 39851,
+      "output_tokens": 3109
+     },
+     "worth_usd": 0.0718631,
+     "finished": true
+    },
+    {
+     "task": "fox",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render"
+     ],
+     "seconds": 23,
+     "turns": 8,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 6833,
+      "cache_read_input_tokens": 28339,
+      "output_tokens": 1575
+     },
+     "worth_usd": 0.0459319,
+     "finished": true
+    },
+    {
+     "task": "repair",
+     "attempts": 2,
+     "faults": [
+      "an assertion failed",
+      "an assertion failed"
+     ],
+     "first": false,
+     "third": false,
+     "last": false,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render"
+     ],
+     "seconds": 25,
+     "turns": 10,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 7152,
+      "cache_read_input_tokens": 35215,
+      "output_tokens": 2648
+     },
+     "worth_usd": 0.0586295,
+     "finished": true
+    },
+    {
+     "task": "change",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 9,
+     "turns": 4,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 3456,
+      "cache_read_input_tokens": 16039,
+      "output_tokens": 893
+     },
+     "worth_usd": 0.0243699,
+     "finished": true
+    },
+    {
+     "task": "for-a-table",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 25,
+     "turns": 11,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 8796,
+      "cache_read_input_tokens": 34762,
+      "output_tokens": 2970
+     },
+     "worth_usd": 0.0683802,
+     "finished": true
+    },
+    {
+     "task": "quote",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render"
+     ],
+     "seconds": 14,
+     "turns": 6,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 5068,
+      "cache_read_input_tokens": 25379,
+      "output_tokens": 1433
+     },
+     "worth_usd": 0.0371559,
+     "finished": true
+    },
+    {
+     "task": "card",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 10,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 3910,
+      "cache_read_input_tokens": 16791,
+      "output_tokens": 867
+     },
+     "worth_usd": 0.0260011,
+     "finished": true
+    },
+    {
+     "task": "three-parts",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 16,
+     "turns": 10,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 6765,
+      "cache_read_input_tokens": 32228,
+      "output_tokens": 1450
+     },
+     "worth_usd": 0.044802800000000004,
+     "finished": true
+    }
+   ]
+  },
+  {
+   "chitrak": "the commit that adds this file",
+   "valid_on_attempt_1": 20,
+   "valid_by_attempt_3": 20,
+   "of": 20,
+   "tasks": [
+    {
+     "task": "title",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 9,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 7918,
+      "cache_read_input_tokens": 19972,
+      "output_tokens": 583
+     },
+     "worth_usd": 0.0395152,
+     "finished": true
+    },
+    {
+     "task": "name-tag",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 17,
+     "turns": 9,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 10868,
+      "cache_read_input_tokens": 20929,
+      "output_tokens": 1779
+     },
+     "worth_usd": 0.06337089999999998,
+     "finished": true
+    },
+    {
+     "task": "countdown",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render",
+      "render",
+      "render",
+      "check",
+      "render"
+     ],
+     "seconds": 21,
+     "turns": 11,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 14170,
+      "cache_read_input_tokens": 33778,
+      "output_tokens": 1950
+     },
+     "worth_usd": 0.0795778,
+     "finished": true
+    },
+    {
+     "task": "bar-chart",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render"
+     ],
+     "seconds": 14,
+     "turns": 6,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 9294,
+      "cache_read_input_tokens": 20783,
+      "output_tokens": 1395
+     },
+     "worth_usd": 0.053220300000000005,
+     "finished": true
+    },
+    {
+     "task": "photo-story",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 24,
+     "turns": 7,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 5306,
+      "cache_read_input_tokens": 25215,
+      "output_tokens": 1089
+     },
+     "worth_usd": 0.0346515,
+     "finished": true
+    },
+    {
+     "task": "logo",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 10,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 4055,
+      "cache_read_input_tokens": 16961,
+      "output_tokens": 909
+     },
+     "worth_usd": 0.0270181,
+     "finished": true
+    },
+    {
+     "task": "phone-offer",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 13,
+     "turns": 6,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 4084,
+      "cache_read_input_tokens": 17068,
+      "output_tokens": 1022
+     },
+     "worth_usd": 0.028274799999999996,
+     "finished": true
+    },
+    {
+     "task": "hindi",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 9,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 3751,
+      "cache_read_input_tokens": 24276,
+      "output_tokens": 598
+     },
+     "worth_usd": 0.0234276,
+     "finished": true
+    },
+    {
+     "task": "circle-reveal",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 13,
+     "turns": 8,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 5474,
+      "cache_read_input_tokens": 33590,
+      "output_tokens": 1132
+     },
+     "worth_usd": 0.036595,
+     "finished": true
+    },
+    {
+     "task": "moving-ball",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 13,
+     "turns": 7,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 5159,
+      "cache_read_input_tokens": 32372,
+      "output_tokens": 1016
+     },
+     "worth_usd": 0.03405319999999999,
+     "finished": true
+    },
+    {
+     "task": "turntable",
+     "attempts": 3,
+     "faults": [
+      null,
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render",
+      "render",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 48,
+     "turns": 16,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 11377,
+      "cache_read_input_tokens": 40213,
+      "output_tokens": 2725
+     },
+     "worth_usd": 0.07679929999999999,
+     "finished": true
+    },
+    {
+     "task": "product",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 31,
+     "turns": 11,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 8829,
+      "cache_read_input_tokens": 40724,
+      "output_tokens": 2377
+     },
+     "worth_usd": 0.06317840000000001,
+     "finished": true
+    },
+    {
+     "task": "solid-letters",
+     "attempts": 5,
+     "faults": [
+      null,
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render",
+      "check",
+      "render",
+      "check",
+      "render",
+      "check",
+      "render",
+      "render"
+     ],
+     "seconds": 48,
+     "turns": 15,
+     "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 11424,
+      "cache_read_input_tokens": 65662,
+      "output_tokens": 4171
+     },
+     "worth_usd": 0.0940002,
+     "finished": true
+    },
+    {
+     "task": "fox",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 18,
+     "turns": 7,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5941,
+      "cache_read_input_tokens": 18626,
+      "output_tokens": 1323
+     },
+     "worth_usd": 0.038868599999999996,
+     "finished": true
+    },
+    {
+     "task": "repair",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "inspect",
+      "reference",
+      "check",
+      "render",
+      "render",
+      "check",
+      "render",
+      "render"
+     ],
+     "seconds": 19,
+     "turns": 9,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 7166,
+      "cache_read_input_tokens": 35309,
+      "output_tokens": 2030
+     },
+     "worth_usd": 0.052514899999999996,
+     "finished": true
+    },
+    {
+     "task": "change",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "inspect",
+      "reference",
+      "check",
+      "render"
+     ],
+     "seconds": 10,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5152,
+      "cache_read_input_tokens": 17739,
+      "output_tokens": 1044
+     },
+     "worth_usd": 0.0328339,
+     "finished": true
+    },
+    {
+     "task": "for-a-table",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render",
+      "render",
+      "check",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 22,
+     "turns": 12,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 9187,
+      "cache_read_input_tokens": 36248,
+      "output_tokens": 2736
+     },
+     "worth_usd": 0.0677528,
+     "finished": true
+    },
+    {
+     "task": "quote",
+     "attempts": 2,
+     "faults": [
+      null,
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render",
+      "check",
+      "render"
+     ],
+     "seconds": 16,
+     "turns": 7,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 5504,
+      "cache_read_input_tokens": 25328,
+      "output_tokens": 1773
+     },
+     "worth_usd": 0.0422948,
+     "finished": true
+    },
+    {
+     "task": "card",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "check",
+      "render"
+     ],
+     "seconds": 11,
+     "turns": 5,
+     "usage": {
+      "input_tokens": 8,
+      "cache_creation_input_tokens": 3935,
+      "cache_read_input_tokens": 24511,
+      "output_tokens": 877
+     },
+     "worth_usd": 0.0269771,
+     "finished": true
+    },
+    {
+     "task": "three-parts",
+     "attempts": 1,
+     "faults": [
+      null
+     ],
+     "first": true,
+     "third": true,
+     "last": true,
+     "calls": [
+      "reference",
+      "inspect",
+      "inspect",
+      "check",
+      "render",
+      "render",
+      "render",
+      "render",
+      "render"
+     ],
+     "seconds": 14,
+     "turns": 10,
+     "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 6701,
+      "cache_read_input_tokens": 32815,
+      "output_tokens": 1287
+     },
+     "worth_usd": 0.0429755,
+     "finished": true
+    }
+   ]
+  }
+ ]
+}
