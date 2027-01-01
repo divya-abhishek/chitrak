@@ -1,0 +1,10 @@
+size 1920x1080  fps 30  length 4s
+background #B8C8D8
+font "Inter.ttf"
+world
+  camera at -1,0.8,4 look 0,0.4,0
+    x: 0s -1, 4s 1 ease linear
+  sky studio power 0.4
+  light sun azimuth 50 elevation 20 power 4
+  ground fill #C9C3B8
+  text "HELLO" size 0.9 weight 800 depth 0.2 fill #D84A20 anchor bottom

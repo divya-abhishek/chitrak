@@ -1,0 +1,8 @@
+size 1920x1080  fps 30  length 4s
+background transparent
+font "Inter.ttf"
+group at 120,800
+  x: 0s -900, 0.8s 120
+  box size 760x180 fill #101418
+  text "Asha Rao" size 72 weight 700 fill #FFFFFF at 40,64
+  text "Head brewer" size 38 fill #FFFFFF at 40,130

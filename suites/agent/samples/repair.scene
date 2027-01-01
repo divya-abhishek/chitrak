@@ -1,0 +1,7 @@
+size 1920x1080  fps 30  length 4s
+background #101418
+font "Inter.ttf"
+
+text "Open late" size 180 weight 700 fill #F4EFE6 at 960,500 anchor center
+  y: 0.2s 560, 1s 500
+box size 600x10 fill #FF5A00 at 960,640 anchor center

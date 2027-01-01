@@ -1,0 +1,7 @@
+size 1920x1080  fps 30  length 3s
+background #1FB5A8
+font "Inter.ttf"
+box size 1920x1080 fill linear 90deg #1FB5A8, #5B7DB1
+box size 900x500 radius 40 fill #FFFFFF shadow 0,24 60 #00000060 at 960,540 anchor center
+text "Team lunch" size 110 weight 700 fill #101418 at 960,500 anchor center
+text "Friday, 12:30" size 56 fill #101418 at 960,620 anchor center

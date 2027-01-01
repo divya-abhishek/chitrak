@@ -1,0 +1,6 @@
+size 1920x1080  fps 30  length 3s
+background #000000
+group at 960,540
+  mask circle size 900
+    size: 0s 0, 2s 900
+  image "photo-1.jpg" size 1920x1080 anchor center

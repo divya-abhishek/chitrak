@@ -1,0 +1,6 @@
+size 1920x1080  fps 30  length 9s
+image "photo-1.jpg" size 1920x1080
+image "photo-2.jpg" size 1920x1080
+  opacity: 2.6s 0, 3.4s 1 ease in-out
+image "photo-3.jpg" size 1920x1080
+  opacity: 5.6s 0, 6.4s 1 ease in-out

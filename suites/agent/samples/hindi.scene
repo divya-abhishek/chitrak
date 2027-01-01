@@ -1,0 +1,4 @@
+size 1920x1080  fps 30  length 3s
+background #0A1A4A
+font "NotoSansDevanagari.ttf"
+text "नमस्ते दुनिया" size 200 fill #F4EFE6 at 960,540 anchor center

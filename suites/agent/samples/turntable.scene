@@ -1,0 +1,8 @@
+size 1280x720  fps 30  length 6s
+background #D8D2C6
+world
+  camera at 0,0.8,3.6 look 0,0.3,0 lens 50
+  sky studio
+  ground fill #D8D2C6
+  model "toy-car.glb" fit 1 anchor bottom
+    turn: 0s 0deg, 6s 360deg ease linear

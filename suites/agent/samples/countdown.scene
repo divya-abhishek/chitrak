@@ -1,0 +1,8 @@
+size 1080x1080  fps 30  length 5s
+background #101418
+font "Inter.ttf"
+text "5" size 900 weight 800 fill #F4EFE6 at 540,540 anchor center start 0s end 1s
+text "4" size 900 weight 800 fill #F4EFE6 at 540,540 anchor center start 1s end 2s
+text "3" size 900 weight 800 fill #F4EFE6 at 540,540 anchor center start 2s end 3s
+text "2" size 900 weight 800 fill #F4EFE6 at 540,540 anchor center start 3s end 4s
+text "1" size 900 weight 800 fill #F4EFE6 at 540,540 anchor center start 4s end 5s

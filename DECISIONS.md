@@ -230,3 +230,11 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **The README says what is not tested:** AMD, other PCs, Windows 10, a real assistant.
 - The start page pictures are made by `node bench/page.mjs guide`. `speed-clips.jpg` and `speed-close-up.jpg` were cut from the pictures of the M1 comparison.
 - The install line and the releases page work only once the repository is public and has a release.
+
+## 2027-01-01: How the assistant test (G8) is done, fixed before the first run
+
+- **20 tasks in `suites/agent/tasks.py`**, in the words of an ordinary user: 11 flat, 4 in 3D, a repair, a change, a table title, a reveal and a three-part video. Each has assertions about the pictures, the sizes and the words.
+- **The judge was tested first:** it accepts a sample solution for each task and refuses an almost empty scene (`run.py --samples`).
+- **Claude gets chitrak's four tools and nothing else**, through Claude Code without the owner's settings. It never sees the assertions.
+- **An attempt** is one scene saved with `check`. "By attempt 3" judges the third scene, or the last if there were fewer. Each task runs once.
+- If the judge turns out to be wrong about a scene, the correction and the result before it are both reported.

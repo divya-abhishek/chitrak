@@ -1,0 +1,6 @@
+size 1920x1080  fps 30  length 9s
+background #101418
+font "Inter.ttf"
+text "Fresh Press" size 180 fill #F4EFE6 at 960,540 anchor center end 3s
+image "photo-3.jpg" size 1920x1080 start 3s end 6s
+text "See you soon" size 180 fill #F4EFE6 at 960,540 anchor center start 6s

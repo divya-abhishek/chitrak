@@ -1,0 +1,11 @@
+size 1920x1080  fps 30  length 5s
+background #E9E4DA
+font "Inter.ttf"
+world
+  camera at -0.7,0.8,3.6 look -0.7,0.3,0 lens 50
+  sky studio
+  ground fill #E9E4DA
+  model "toy-car.glb" fit 1 anchor bottom
+    turn: 0s 0deg, 5s 90deg ease linear
+text "Little Racer" size 110 weight 700 fill #101418 at 120,480
+text "$24" size 70 fill #101418 at 120,600

@@ -1,0 +1,27 @@
+// Title card: a large headline to open a video.
+size 1920x1080  fps 30  length 5s
+
+// The large words in the middle
+let headline = "Winter Roast"
+// The smaller line below
+let subtitle = "Cold brew, made slowly"
+let background-colour = #101418
+let word-colour = #F4EFE6
+let line-colour = #1FB5A8
+// Height of the large letters in pixels
+let letter-size = 160
+// Drop a .ttf or .otf file for other letters or another alphabet
+let letters = "Inter.ttf"
+
+background background-colour
+font letters
+
+group
+  opacity: 4.5s 1, 5s 0 ease in-out
+  text headline size letter-size weight 700 fill word-colour at 960,560 anchor bottom align center wrap 1680
+    y: 0.2s 620, 1s 560
+    opacity: 0.2s 0, 1s 1
+  box size 480x8 fill line-colour at 960,592 anchor top
+    width: 0.7s 0, 1.6s 480 ease in-out
+  text subtitle size 48 fill word-colour at 960,640 anchor top align center wrap 1680
+    opacity: 1.2s 0, 2s 1

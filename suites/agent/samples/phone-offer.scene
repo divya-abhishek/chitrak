@@ -1,0 +1,8 @@
+size 1080x1920  fps 30  length 6s
+background #101418
+font "Inter.ttf"
+image "photo-2.jpg" size 1080x960
+text "50% off" size 230 weight 800 fill #FF5A00 at 540,1300 anchor center
+  opacity: 0.5s 0, 1s 1
+text "Only today" size 90 fill #F4EFE6 at 540,1560 anchor center
+  opacity: 1.5s 0, 2s 1

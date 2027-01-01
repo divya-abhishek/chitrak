@@ -1,0 +1,7 @@
+size 1920x1080  fps 30  length 4s
+background #101418
+font "Inter.ttf"
+let name = "Ben Cole"
+let city = "Lagos"
+text name size 130 weight 700 fill #F4EFE6 at 960,560 anchor bottom align center wrap 1680
+text city size 64 fill #F4EFE6 at 960,620 anchor top

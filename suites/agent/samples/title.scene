@@ -1,0 +1,5 @@
+size 1920x1080  fps 30  length 5s
+background #101418
+font "Inter.ttf"
+text "Morning Market" size 190 weight 700 fill #F4EFE6 at 960,540 anchor center
+  opacity: 0s 0, 1s 1

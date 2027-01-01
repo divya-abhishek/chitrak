@@ -1,0 +1,5 @@
+size 1920x1080  fps 30  length 3s
+background #FFFFFF
+image "logo.svg" size 500x500 fit contain at 960,540 anchor center
+  scale: 0s 0.2, 1.2s 1
+  opacity: 0s 0, 0.8s 1

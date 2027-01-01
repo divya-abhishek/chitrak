@@ -1,0 +1,12 @@
+size 1920x1080  fps 30  length 4s
+background #F4EFE6
+font "Inter.ttf"
+box size 240x320 fill #1FB5A8 at 500,900 anchor bottom
+  height: 0.2s 0, 1.5s 320
+text "Jan" size 48 fill #101418 at 500,960 anchor center
+box size 240x520 fill #1FB5A8 at 960,900 anchor bottom
+  height: 0.2s 0, 1.5s 520
+text "Feb" size 48 fill #101418 at 960,960 anchor center
+box size 240x720 fill #1FB5A8 at 1420,900 anchor bottom
+  height: 0.2s 0, 1.5s 720
+text "Mar" size 48 fill #101418 at 1420,960 anchor center

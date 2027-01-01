@@ -1,0 +1,5 @@
+size 1920x1080  fps 30  length 8s
+background #F4EFE6
+font "Inter.ttf"
+text "Good coffee is mostly patience. You wait for the water, you wait for the bloom, and then you wait for the cup to cool." size 84 fill #2A3A3A wrap 1500 align center at 960,460 anchor center
+text "Ines Duarte" size 48 fill #2A3A3A at 960,860 anchor center
