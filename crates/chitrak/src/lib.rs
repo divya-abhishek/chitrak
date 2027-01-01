@@ -6,6 +6,7 @@ pub const APP: &str = "chitrak";
 
 pub mod batch;
 pub mod check;
+pub mod device_report;
 pub mod doctor;
 pub mod gpu;
 mod http;

@@ -592,7 +592,7 @@ fn compact([w, h]: [u32; 2], pixels: &[u8]) -> Result<Vec<u8>, Failure> {
     Ok(out)
 }
 
-fn base64(data: &[u8]) -> String {
+pub(crate) fn base64(data: &[u8]) -> String {
     const SIGNS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for three in data.chunks(3) {

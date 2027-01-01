@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use chitrak::{APP, batch, check, doctor, inspect, mcp, render, site, templates};
+use chitrak::{APP, batch, check, device_report, doctor, inspect, mcp, render, site, templates};
 use clap::{Parser, Subcommand};
 use std::{
     io::IsTerminal,
@@ -25,6 +25,15 @@ enum Command {
         /// Print the report as JSON
         #[arg(long)]
         json: bool,
+    },
+    /// Test this PC and write one page about it, to pass on
+    ///
+    /// Draws pictures on every graphics card, makes short videos, and compares the
+    /// pictures with built-in ones. The page names no person, folder or file.
+    Report {
+        /// The page to write
+        #[arg(short, long, default_value = "chitrak-report.html")]
+        out: PathBuf,
     },
     /// Turn a scene into a video, a picture or a folder of pictures
     Render {
@@ -248,6 +257,21 @@ fn main() -> ExitCode {
             ended(&folder, made)
         }
         Command::Doctor { out, json } => doctor(&out, json),
+        Command::Report { out } => {
+            println!("This takes a few minutes. Close games first, and plug a laptop in.");
+            match device_report::run(&out, &mut |doing| println!("{doing}...")) {
+                Ok(passed) => {
+                    let result = if passed {
+                        "All tests passed"
+                    } else {
+                        "Some tests failed"
+                    };
+                    println!("{result}. The report is {}", out.display());
+                    ExitCode::from(if passed { 0 } else { 4 })
+                }
+                Err(f) => failed(&out, &f, false),
+            }
+        }
         Command::Render {
             file,
             out,

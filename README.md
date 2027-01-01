@@ -75,7 +75,7 @@ box size 480x8 fill #FF5A00 at 50%,596 anchor top
 | AMD graphics, other Windows PCs, Windows 10 | not tested yet |
 | macOS, Linux | not ready |
 
-All tests ran on one laptop. `chitrak doctor` shows what your PC offers. [Tell us how it runs on yours](https://github.com/divya-abhishek/chitrak/issues/new?template=device.yml)
+All tests ran on one laptop. `chitrak report` tests your PC and writes one page about it. [Send it to us](https://github.com/divya-abhishek/chitrak/issues/new?template=device.yml)
 
 ## Speed
 

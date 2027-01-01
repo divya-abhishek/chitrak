@@ -276,3 +276,12 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **The task sheet** says what to make, not how. It names no template and no button.
 - **Found while trying the task:** on a 1366 × 650 page, the button that makes the video was out of sight for 5 of 6 templates. The picture now leaves room for it. `node bench/page.mjs people` checks this.
 - **The PC's own part:** 26 to 31 s for the final video on the RTX 2060, 275 s on Intel UHD (draft: 27 s), machine A.
+
+## 2027-01-01: `report` tests a PC and writes one page
+
+- **One HTML file** with all pictures inside and the same facts as JSON. It can be read by anybody, compared by a program, and dropped into a GitHub form.
+- **What it does:** everything `doctor` does; five 2D templates; the 3D template twice on every device; short videos in 1920 × 1080. Each picture is drawn by a new process, so a driver that crashes or freezes becomes a line in the report.
+- **Passed** means: every picture is close to the one built into chitrak, the second 3D picture is byte-identical to the first, all videos were made, and no driver in use crashed. Exit code 4 otherwise.
+- **Close** means a mean difference of at most 1 of 255 levels, and at most 8 in the worst square of 32 pixels. Measured on A: 0 on the RTX 2060 (the right pictures came from it), 0.03 and 0.13 on Intel UHD, 0.04 and 0.25 on the processor. A test makes sure that a missing price, a shift of two pixels and a picture a tenth darker fail. This is no FLIP and does not replace G6; the pictures in the report can be compared with FLIP later.
+- **Privacy:** Windows version, processor, graphics cards and drivers. The names of the user's own, temporary and current folders are cut out of error texts. A test looks for the account name and the PC's name.
+- **Time on A:** 87 s with three devices.

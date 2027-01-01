@@ -10,6 +10,7 @@ The first version, for Windows.
 - `batch`: one video or picture for every row of a table
 - `preview`: plays a scene and follows every change
 - `new`, `check`, `inspect`, `reference`, `doctor`
+- `report`: tests a PC and writes one page about it, to pass on
 
 **Scenes**
 - Text in many scripts, shapes, photos, SVG, groups, masks, shadows, blur and animation

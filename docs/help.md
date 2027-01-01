@@ -58,6 +58,15 @@ Then try Draft, a smaller `--size`, or less glass. On a laptop, plug in the char
 **Computers**
 - Windows only for now. [What has been tested](../README.md#tested-on)
 
+## Test your PC
+
+<!-- not tested here: takes minutes. crates/chitrak/tests/report.rs tests it -->
+```powershell
+chitrak report
+```
+
+This draws pictures on every graphics card, makes short videos, and writes the page `chitrak-report.html`. Close games first; it takes a few minutes. The page shows your pictures beside the right ones. It names your Windows version, processor and graphics cards, but no person, folder or file. chitrak sends it nowhere.
+
 ## Nothing here helps
 
 Describe it [in an issue](https://github.com/divya-abhishek/chitrak/issues/new/choose). Issues are public, so leave out private files and names.
