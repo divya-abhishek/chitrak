@@ -58,6 +58,10 @@ Then try Draft, a smaller `--size`, or less glass. On a laptop, plug in the char
 **Computers**
 - Windows only for now. [What has been tested](../README.md#tested-on)
 
+## Nothing here helps
+
+Describe it [in an issue](https://github.com/divya-abhishek/chitrak/issues/new/choose). Issues are public, so leave out private files and names.
+
 ## Remove chitrak
 
 Open Settings, Apps, find **chitrak** and choose **Uninstall**. If you only extracted the `.zip`, delete that folder. Your videos and projects stay in `Videos\chitrak`.

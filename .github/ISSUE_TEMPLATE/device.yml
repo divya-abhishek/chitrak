@@ -1,0 +1,44 @@
+name: How chitrak runs on my PC
+description: Tell us about a PC or graphics card, also when everything works
+title: "PC: "
+labels: [device]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        chitrak has been tested on few PCs, so this helps a lot. Close games first, then run these in an empty folder:
+
+        ```
+        chitrak doctor --json
+        chitrak new product-spin car
+        chitrak render car/project.scene -o car.mp4
+        ```
+  - type: textarea
+    id: doctor
+    attributes:
+      label: What `chitrak doctor --json` printed
+      description: It names your graphics cards, drivers and video encoders. Read it before you send it, because this is public.
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    id: video
+    attributes:
+      label: How is car.mp4?
+      options:
+        - It looks right
+        - It looks wrong
+        - It was not made
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: Time
+      description: The last line of `render` says how long it took.
+      placeholder: made in 12.1 s
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Drop a picture here if something looks wrong.

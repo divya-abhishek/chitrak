@@ -4,8 +4,13 @@
 /BUILD_PROMPT.md
 /STATUS.md
 /REPORT*.md
-/suites/assets
-/suites/previews
+# Downloaded or drawn by scripts, but for what the tests need and cannot make
+/suites/assets/*
+!/suites/assets/models
+/suites/assets/models/*
+!/suites/assets/models/hall.glb
+/suites/previews/*
+!/suites/previews/2d-exact
 node_modules
 __pycache__
 /.claude

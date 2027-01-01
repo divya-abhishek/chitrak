@@ -1,0 +1,30 @@
+name: Something does not work
+description: An error, a crash, or a picture that looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Copy the whole message if there is one. You can drop a picture here.
+    validations:
+      required: true
+  - type: textarea
+    id: scene
+    attributes:
+      label: The scene, or the template and what you changed
+      description: The shorter, the better. This is public, so leave out anything private.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The answer to `chitrak --version`
+      placeholder: chitrak 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows version and graphics card
+      placeholder: Windows 11, NVIDIA GeForce RTX 2060

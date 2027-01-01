@@ -162,7 +162,8 @@ def follow(page, text, folder):
 
 def main():
     chosen = [a for a in sys.argv[1:] if a.endswith(".md")]
-    pages = [p for p in [ROOT / "README.md", *sorted(DOCS.glob("*.md"))] if not chosen or p.name in chosen]
+    pages = [p for p in [*(ROOT / f"{n}.md" for n in ("README", "CONTRIBUTING", "SECURITY", "CODE_OF_CONDUCT", "CHANGELOG", "THIRD_PARTY")),
+                         *sorted(DOCS.glob("*.md"))] if not chosen or p.name in chosen]
     for page in pages:
         text = page.read_text("utf8")
         new = re.sub(r"(?s)(<!-- numbers: (\w+) -->\n).*?(<!-- end -->)",

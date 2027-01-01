@@ -1,7 +1,7 @@
 //! The 12 clips against the approved Remotion code, laid out four times larger
 //! and shrunk, because at normal size a browser moves text and boxes by up to
-//! a pixel. The pictures are not in Git. To make them: `node stills.mjs large`
-//! in suites/2d/remotion, then `python suites/2d/shrink.py`.
+//! a pixel. They were made with `node stills.mjs large` in suites/2d/remotion,
+//! then `python suites/2d/shrink.py`.
 use chitrak_draw::Artist;
 use chitrak_scene::Scene;
 

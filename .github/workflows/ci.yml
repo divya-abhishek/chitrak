@@ -1,6 +1,5 @@
 name: ci
-# Started by hand only: the owner has no paid GitHub minutes. The same checks
-# run on the owner's PC with check.ps1.
+# Started by hand only. The same checks run on a PC with check.ps1.
 on: workflow_dispatch
 permissions:
   contents: read

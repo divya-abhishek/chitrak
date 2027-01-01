@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/divya-abhishek/chitrak/security/advisories/new
+    about: Please report it privately here, not as an issue.
+  - name: Help and known limits
+    url: https://github.com/divya-abhishek/chitrak/blob/main/docs/help.md
+    about: Many answers are already here.

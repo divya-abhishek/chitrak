@@ -75,7 +75,7 @@ box size 480x8 fill #FF5A00 at 50%,596 anchor top
 | AMD graphics, other Windows PCs, Windows 10 | not tested yet |
 | macOS, Linux | not ready |
 
-All tests ran on one laptop. `chitrak doctor` shows what your PC offers.
+All tests ran on one laptop. `chitrak doctor` shows what your PC offers. [Tell us how it runs on yours](https://github.com/divya-abhishek/chitrak/issues/new?template=device.yml)
 
 ## Speed
 
@@ -115,7 +115,7 @@ With [Rust](https://rustup.rs) and the Microsoft C++ Build Tools:
 cargo build --release -p chitrak
 ```
 
-`check.ps1` runs all tests. They need sample files, which `python suites/fetch.py` downloads.
+[How to run the tests and help](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
 ## Licence
 
