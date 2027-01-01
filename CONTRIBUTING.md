@@ -14,9 +14,9 @@ Please open an issue before you start something large, so that nobody works in v
 
 You need Windows, [Rust](https://rustup.rs), the Microsoft C++ Build Tools, and Python 3.11 or newer.
 
-<!-- not tested here: tested by hand in a fresh copy on 2027-01-01 -->
+<!-- not tested here: installs tools and downloads files. The tests themselves passed in a fresh copy on 2027-01-01 -->
 ```powershell
-pip install numpy Pillow opencv-contrib-python==4.11.0.86
+pip install numpy Pillow opencv-python==4.11.0.86
 cargo install cargo-deny
 python suites/fetch.py
 python suites/2d/make_data.py

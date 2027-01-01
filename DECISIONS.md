@@ -247,3 +247,12 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - All 40 results were also looked at; the judge agreed with the eye each time.
 - Tool definitions: 2,195 bytes, below 1,500 tokens.
 - **Limits of this test:** one model, one run per state, tasks written by us, short descriptions. With 20 tasks, one task is 5%. Weaker models, Claude Desktop and other assistants are not tested. The connect commands in `docs/assistants.md` were not run; the test gave Claude Code the same settings in a file.
+
+## 2027-01-01: Release pages, and a fresh copy
+
+- **History scan:** all 592 files and commits of the 39 versions so far, searched as raw bytes: no keys, no passwords, no e-mail address but those of Claude's attribution and a font's author, no Windows account name, no private planning file. Author and committer are `chitrak <noreply@localhost>` throughout. Text inside compressed pictures was not read.
+- **A fresh copy failed 2 of 189 tests**, because two things were only on the first PC. `hall.glb` and the 24 exact clip pictures (19 MB, our own work, textures CC0) are now in Git. Both tests pass in the fresh copy.
+- **Security and conduct reports** go through GitHub's private reporting form, so that no e-mail address is published. It has to be switched on when the repository becomes public.
+- **Code of conduct:** our own short text, not the Contributor Covenant.
+- **Device reports** use `chitrak doctor --json`, which holds no name of a person, account or folder.
+- Left of the release checklist: name check, a new Windows account, build attestations on GitHub, the owner's written yes. macOS and Linux programs are set aside by the owner.
