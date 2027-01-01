@@ -1,5 +1,5 @@
 // Uses the start page in a separate Edge without a window, and measures it.
-// Usage: node bench/page.mjs [0-5 ...]    (which templates; needs target/release/chitrak.exe; pictures go to out/m3/shots)
+// Usage: node bench/page.mjs people | guide | [0-5 ...]    (which templates; needs target/release/chitrak.exe; pictures go to out/m3/shots)
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -58,6 +58,32 @@ try {
     await until(`player.ready(50)`);
     await sleep(500);
     await save("project-page", 800);
+    ending = true; await send("Browser.close"); app.kill(); await sleep(1500); rmSync(temp, { recursive: true, force: true });
+    process.exit(0);
+  }
+  if (process.argv[2] === "people") {
+    // The people test (G9) on a small laptop: is the button in sight for every template, and how long does the PC itself need?
+    await send("Emulation.setDeviceMetricsOverride", { width: 1366, height: 650, deviceScaleFactor: 1, mobile: false });
+    for (let i = 0; i < 6; i++) {
+      await open(i);
+      await until(`state?.project && player.project && player.ready(player.frame)`);
+      await sleep(200);
+      const end = await run(`return Math.round($("render").getBoundingClientRect().bottom)`);
+      say(end <= 650 ? "ok" : "FAILED", `template ${i}: the button ends at ${end} of 650, the picture is ${await run(`return Math.round($("picture").getBoundingClientRect().height)`)} high`);
+      if (i === 4) {
+        const t = Date.now();
+        await drop("product", "suites/assets/models/Avocado.glb");
+        await until(`reading > 0`); await until(`reading === 0 && player.ready(player.frame)`);
+        await type("product-name", "Lunch for one"); await type("price", "$2");
+        await sleep(1500); await shot("people-filled");
+        await run(`$("render").click()`);
+        await until(`state.render?.status === "working" && state.render.done > 5`); await shot("people-working");
+        await until(`state.render?.status === "done"`, 300000); await sleep(1500); await shot("people-done");
+        say(`the task without any thinking: ${((Date.now() - t) / 1000).toFixed(0)} s, the finished video is in sight: ${await run(`const b = $("video").getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight`)}`);
+      }
+      await run(`$("back").click()`); await until(`state.project === null`);
+    }
+    say("faults on the page:", JSON.stringify(faults));
     ending = true; await send("Browser.close"); app.kill(); await sleep(1500); rmSync(temp, { recursive: true, force: true });
     process.exit(0);
   }

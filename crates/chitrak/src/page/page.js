@@ -83,6 +83,7 @@ function show() {
   }
   if (p.version !== shownVersion || p.name !== shownProject) {
     const other = p.name !== shownProject;
+    if (other) scrollTo(0, 0);
     shownProject = p.name;
     shownVersion = p.version;
     refusedRender = false;

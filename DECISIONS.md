@@ -266,3 +266,13 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Meaning:** a Sanskrit and Hindi word, best known as a medicinal plant (Plumbago zeylanica); also cheetah. Not the word for painter, which is chitrakar. Web searches will show the plant first.
 - **Not checked:** trademark registers themselves. A web search found no such mark, which proves little.
 - **Kept:** chitrak, as the owner asked. Names stay free only until somebody takes them.
+
+## 2027-01-01: Rules of the people test (G9), fixed before anybody took part
+
+- **Target unchanged:** at least 4 of 5 people who do not code finish within 10 minutes, with the start page alone, no terminal, no help.
+- **Finished** means: they have watched their own video, with another model than the template's and with their own words. Any hint counts as help, and as not passed. Everybody who starts counts.
+- **"Their own model"** is one of three they pick (avocado, radio, lantern; CC0) or a `.glb` of their own, because most people who do not code have none. This is easier than finding a model, and the report will say so.
+- **The time starts** when they see the start page. Unpacking and the Windows warning are noted separately.
+- **The task sheet** says what to make, not how. It names no template and no button.
+- **Found while trying the task:** on a 1366 × 650 page, the button that makes the video was out of sight for 5 of 6 templates. The picture now leaves room for it. `node bench/page.mjs people` checks this.
+- **The PC's own part:** 26 to 31 s for the final video on the RTX 2060, 275 s on Intel UHD (draft: 27 s), machine A.
