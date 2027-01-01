@@ -256,3 +256,13 @@ The side-by-side test with Remotion (`bench/versus.py`) was stopped after 11 of 
 - **Code of conduct:** our own short text, not the Contributor Covenant.
 - **Device reports** use `chitrak doctor --json`, which holds no name of a person, account or folder.
 - Left of the release checklist: name check, a new Windows account, build attestations on GitHub, the owner's written yes. macOS and Linux programs are set aside by the owner.
+
+## 2027-01-01: The name chitrak
+
+- **Free** (looked up, nothing registered): crates.io, npm, PyPI, winget (folder `Chitrak`), Chocolatey, Scoop Main, Homebrew.
+- **GitHub:** the account name `chitrak` is taken by an unused-looking account (since 2015, no public repositories). That does not matter for a repository under the owner's account. Of other repositories called exactly chitrak, the most visible is a walking robot (`marsiitr/chitrak`, 2 stars).
+- **Web addresses:** chitrak.com is taken (since 2004). chitrak.dev, .app and .io were not registered; .org had no registry entry, and .video did not resolve.
+- **Web search:** no video or graphics software with this name. Several Indian design firms have similar names (Chitrakaksh, Chitrakaya).
+- **Meaning:** a Sanskrit and Hindi word, best known as a medicinal plant (Plumbago zeylanica); also cheetah. Not the word for painter, which is chitrakar. Web searches will show the plant first.
+- **Not checked:** trademark registers themselves. A web search found no such mark, which proves little.
+- **Kept:** chitrak, as the owner asked. Names stay free only until somebody takes them.
